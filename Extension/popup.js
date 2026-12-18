@@ -167,19 +167,19 @@ async function refreshExport(){
     if(exportMeta){
       const lines=res.text?res.text.split(/\r?\n/).length:0;
       const chars=(res.text||'').length;
-      exportMeta.textContent=chars?`${lines} ${lines===1?'linha':'linhas'} · ${chars} chars`:'';
+      exportMeta.textContent=chars?`${lines} ${lines===1?'linha':'linhas'} · ${chars} caracteres`:'';
     }
     const parts=[`${res.count} ${res.count===1?'aba':'abas'}`];
     if(res.totalGroups>0)parts.push(`${res.totalGroups} ${res.totalGroups===1?'grupo':'grupos'}`);
     if(res.totalWindows>1)parts.push(`${res.totalWindows} janelas`);
     exportSummary.textContent=parts.join(' · ');
     const notes=[];
-    if(res.fallbackReason==='active-ungrouped')notes.push('Aba atual não pertence a nenhum grupo; exibindo apenas a aba atual.');
-    if(res.skipped>0)notes.push(`${res.skipped} aba(s) ignorada(s) por endereço não exportável.`);
+    if(res.fallbackReason==='active-ungrouped')notes.push('A aba atual não está em nenhum grupo; exibindo apenas ela.');
+    if(res.skipped>0)notes.push(`${res.skipped} aba(s) ignorada(s) por serem páginas internas do navegador.`);
     if(res.removedDuplicates>0)notes.push(`${res.removedDuplicates} duplicata(s) removida(s).`);
     exportNote.textContent=notes.join(' ');
     exportNote.hidden=!notes.length;
-    showExportStatus(res.count>0?'Prévia pronta. Copie ou baixe o arquivo.':'Nenhuma aba exportável neste escopo.',res.count>0?'idle':'error');
+    showExportStatus(res.count>0?'Pronto! Copie ou baixe o arquivo.':'Nenhuma aba exportável neste escopo.',res.count>0?'idle':'error');
   }catch{
     if(rev!==exportRevision)return;
     lastExport=null;
@@ -228,7 +228,7 @@ async function refreshImport(){
     lastImport=null;
     if(importSummary)importSummary.textContent='0 URLs';
     if(importErrors){importErrors.hidden=true;importErrors.replaceChildren();}
-    showImportStatus('Cole uma lista acima. Nenhuma aba existente será fechada.','idle');
+    showImportStatus('Cole seus links acima — suas abas atuais não serão fechadas.','idle');
     updateImportControls();
     return;
   }
@@ -259,7 +259,7 @@ async function refreshImport(){
       }
     }
     if(res.count>0){
-      showImportStatus(res.errorCount>0?`${res.count} válida(s) e ${res.errorCount} ignorada(s). Pronto para abrir.`:'Lista validada. Clique abaixo para abrir as abas.','idle');
+      showImportStatus(res.errorCount>0?`${res.count} válida(s) e ${res.errorCount} ignorada(s). Pronto para abrir.`:'Tudo certo! Clique abaixo para abrir as abas.','idle');
     }else{
       showImportStatus(res.errors?.[0]?.reason||'Nenhuma URL válida encontrada.','error');
     }
@@ -349,12 +349,12 @@ const copyOutcomes={
 async function refreshDiagnostics(initial=false){
   try{
     const {lastCommand:c,lastCopyOutcome:copy}=await chrome.storage.session.get(['lastCommand','lastCopyOutcome']);
-    $('diagnostic').textContent=c?('Último comando: '+(names[c.operation]||c.operation)+' · '+c.phase+(c.ok===null?'':c.ok?' (OK)':' (falha)')+' · '+new Date(c.at).toLocaleTimeString()+(c.code?' · '+operationMessage(c.code):'')+(typeof c.firstInWorker==='boolean'?' · '+(c.firstInWorker?'primeiro comando após iniciar worker':'worker ativo')+' · '+c.durationMs+' ms':'')):'Nenhum comando de teclado nesta sessão.';
-    $('copy-outcome').textContent=copy&&copyOutcomes[copy.code]?'Cópia: '+copyOutcomes[copy.code]:'';
+    $('diagnostic').textContent=c?('Última ação: '+(names[c.operation]||c.operation)+(c.ok===null?'':c.ok?' concluída':' não concluída')+' às '+new Date(c.at).toLocaleTimeString()+(c.code&&!c.ok?' ('+operationMessage(c.code)+')':'')):'';
+    $('copy-outcome').textContent=copy&&copy.code!=='copied'&&copy.code!=='pasted'&&copyOutcomes[copy.code]?copyOutcomes[copy.code]:'';
     if(initial&&c&&c.ok!==null&&!busy&&Date.now()-c.at<15000){
-      showStatus((names[c.operation]||'Operação')+(c.ok?' concluída.':': '+(operationMessage(c.code)||'não confirmada. Confira as abas e o diagnóstico.')),c.ok?'success':'error');
+      showStatus((names[c.operation]||'Operação')+(c.ok?' concluída.':': '+(operationMessage(c.code)||'não confirmada. Confira as abas.')),c.ok?'success':'error');
     }
-  }catch{$('diagnostic').textContent='Diagnóstico indisponível.';}
+  }catch{$('diagnostic').textContent='';}
 }
 async function refreshRecovery(){
   const revision=++recoveryRevision;
@@ -364,13 +364,13 @@ async function refreshRecovery(){
     if(revision!==recoveryRevision)return;
     list.replaceChildren();
     $('recovery-count').textContent=entries.length+'/5';
-    if(entries.length>5){const notice=document.createElement('p');notice.className='hint';notice.textContent='Histórico anterior à atualização. No próximo recorte, ficarão os 5 mais recentes, incluindo o novo.';list.append(notice);}
-    if(!entries.length){list.textContent='Nenhuma cópia local de recuperação.';return;}
+    if(entries.length>5){const notice=document.createElement('p');notice.className='hint';notice.textContent='No próximo recorte, apenas os 5 mais recentes serão mantidos.';list.append(notice);}
+    if(!entries.length){list.textContent='Nenhum recorte salvo ainda.';return;}
     for(const entry of [...entries].reverse()){
       const row=document.createElement('div');row.className='recovery-row';
       const label=document.createElement('p');
-      const state={prepared:'preparado',closing:'fechamento incerto',closed:'fechado'}[entry.state]||'estado desconhecido';
-      label.textContent=entry.records.length+' aba(s) · '+state+' · '+new Date(entry.at).toLocaleString();
+      const state={prepared:'salvo',closing:'em andamento',closed:'recortado'}[entry.state]||'salvo';
+      label.textContent=entry.records.length+(entry.records.length===1?' aba':' abas')+' · '+state+' · '+new Date(entry.at).toLocaleString();
       row.append(label);
       const addresses=document.createElement('details');
       const summary=document.createElement('summary');summary.textContent='Ver endereços';
@@ -388,7 +388,7 @@ async function refreshRecovery(){
         button.addEventListener('click',()=>{
           if(busy||windowId===null)return;
           const discard=operation==='discard-cut';
-          if(discard&&!confirm('Descartar definitivamente esta cópia de recuperação?'))return;
+          if(discard&&!confirm('Descartar definitivamente este recorte salvo?'))return;
           void perform(operation,entry.id,discard);
         });
         actions.append(button);
@@ -401,15 +401,13 @@ async function refreshRecovery(){
 async function refreshBindings(){
   try{
     const commands=await chrome.commands.getAll();
-    const {problems,custom,entries}=bindingStatus(commands);
+    const {problems,custom}=bindingStatus(commands);
     const ready=problems.length===0;
-    $('bridge-warning').hidden=ready&&!custom;
-    const details=entries.map(e=>e.label+': '+(e.actual||'não atribuída')).join(' | ');
-    $('shortcuts').textContent=(ready
-      ? (custom?'Associações personalizadas. Compare com o diagnóstico do AHK em todos os perfis.':'Associações padrão do Chrome presentes. Compare com o AHK neste computador.')
-      : 'Registros a revisar: '+problems.join(', ')+'. Confira chrome://extensions/shortcuts e o diagnóstico do AHK.')+
-      (details?' Registros técnicos (não usar diretamente): '+details:'');
-  }catch{$('bridge-warning').hidden=false;$('shortcuts').textContent='Não foi possível conferir os registros internos do Chrome.';}
+    $('bridge-warning').hidden=ready;
+    $('shortcuts').textContent=ready
+      ?(custom?'Atalhos personalizados ativos e prontos para uso.':'Atalhos do navegador configurados e prontos para uso.')
+      :'Algum atalho precisa de ajuste ('+problems.join(', ')+'). Clique em Atalhos do navegador para conferir.';
+  }catch{$('bridge-warning').hidden=true;$('shortcuts').textContent='Os botões acima estão prontos para uso.';}
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='local'&&changes.cutRecoveryV1)void refreshRecovery();

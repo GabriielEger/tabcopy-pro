@@ -109,14 +109,14 @@
         </button>
 
         <div id="file-access" class="file-access" hidden>
-          <span>Para abrir ou recortar arquivos locais, habilite acesso a URLs de arquivo neste perfil.</span>
+          <span>Para mover arquivos locais, permita acesso a URLs de arquivo neste perfil.</span>
           <button id="file-settings" type="button">Abrir detalhes</button>
         </div>
-        <p id="bridge-warning" class="status" data-state="error" hidden>Confira a compatibilidade dos registros internos. Os botões continuam disponíveis.</p>
+        <p id="bridge-warning" class="status" data-state="error" hidden>Um atalho do navegador precisa de ajuste. Os botões acima continuam funcionando normalmente.</p>
         <p id="status" class="status" role="status" data-state="idle">Pronto para copiar, recortar ou colar.</p>
         <p class="tip-inline">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          <span>Dica: clique na barra de abas e use <strong>Ctrl+C / X / V</strong> em até 3 s (funciona em Chrome, Edge, Brave, Opera, Vivaldi e Firefox).</span>
+          <span>Clique na barra de abas e use <strong>Ctrl+C / X / V</strong> em até 3 s.</span>
         </p>
       </section>
 
@@ -127,34 +127,35 @@
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path>
             </svg>
           </span>
-          <span class="summary-text"><strong>Recuperação de recortes</strong><small>Histórico local seguro dos últimos 5 recortes neste perfil</small></span>
+          <span class="summary-text"><strong>Recuperação de recortes</strong><small>Últimos 5 recortes salvos neste perfil</small></span>
           <span class="count" id="recovery-count">–</span>
         </summary>
         <div class="card-content">
-          <p class="hint">Até 5 recortes recentes por perfil. Um novo recorte substitui o mais antigo automaticamente. Confira os endereços antes de restaurar.</p>
+          <p class="hint">Fechou abas sem querer ao recortar? Restaure por aqui. Um novo recorte substitui o mais antigo automaticamente.</p>
           <div id="recovery-list"></div>
         </div>
       </details>
 
-      <details class="card diagnostic">
-        <summary>
-          <span class="summary-icon" aria-hidden="true">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-          </span>
-          <span class="summary-text"><strong>Diagnóstico e compatibilidade</strong><small>Status dos atalhos internos e conexão com o TabCopy no Windows</small></span>
-        </summary>
-        <div class="card-content">
-          <p id="shortcuts">Verificando a configuração do navegador…</p>
-          <p id="diagnostic"></p>
-          <p id="copy-outcome"></p>
-          <div class="diag-actions">
-            <button id="open-shortcuts" class="btn-inline" type="button">Abrir atalhos do navegador</button>
-          </div>
-          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas são restritas pelo navegador.</p>
+      <div class="utility-footer">
+        <div class="utility-bar">
+          <button id="open-shortcuts" class="btn-ghost" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path></svg>
+            <span>Atalhos do navegador</span>
+          </button>
+          <details class="help-drawer">
+            <summary>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span>Ajuda</span>
+            </summary>
+            <div class="help-panel">
+              <p id="shortcuts">Verificando atalhos…</p>
+              <p id="diagnostic"></p>
+              <p id="copy-outcome"></p>
+              <p class="hint"><strong>Arquivos locais:</strong> para mover abas de arquivos do computador, ative o acesso a URLs de arquivo nos detalhes da extensão.</p>
+            </div>
+          </details>
         </div>
-      </details>
+      </div>
     </div>
 
     <div id="panel-export" role="tabpanel" aria-labelledby="tab-export" class="panel" hidden>
@@ -172,7 +173,7 @@
               <option value="active">Aba atual</option>
               <option value="group">Grupo atual</option>
               <option value="window">Janela atual</option>
-              <option value="all">Todas as janelas deste perfil</option>
+              <option value="all">Todas as janelas</option>
             </select>
           </label>
           <label class="field">
@@ -183,19 +184,19 @@
               <option value="title-url-2">Título + URL (2 linhas)</option>
               <option value="title">Somente títulos</option>
               <option value="markdown">Markdown</option>
-              <option value="html-link">HTML Links (&lt;a&gt;)</option>
+              <option value="html-link">Links HTML</option>
               <option value="html-table">Tabela HTML</option>
               <option value="bbcode">BBCode (fóruns)</option>
-              <option value="csv">CSV (planilha segura)</option>
-              <option value="json">JSON PRO v1 (com grupos)</option>
-              <option value="template">Template personalizado</option>
+              <option value="csv">CSV (planilha)</option>
+              <option value="json">Backup completo (JSON com grupos)</option>
+              <option value="template">Formato personalizado</option>
             </select>
           </label>
         </div>
 
         <div id="export-template-wrap" class="field template-box" hidden>
-          <span>Template personalizado</span>
-          <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Template personalizado">
+          <span>Formato personalizado</span>
+          <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Formato personalizado">
           <div class="token-chips" aria-label="Variáveis disponíveis">
             <button type="button" class="chip" data-token="{title}">{title}</button>
             <button type="button" class="chip" data-token="{url}">{url}</button>
@@ -245,24 +246,24 @@
         <div class="import-toolbar">
           <label class="check-pill"><input id="import-dedup" type="checkbox"><span>Remover duplicatas</span></label>
           <div class="import-toolbar-btns">
-            <button id="import-paste-clip" class="btn-inline" type="button">Colar do clipboard</button>
+            <button id="import-paste-clip" class="btn-inline" type="button">Colar</button>
             <button id="import-clear" class="btn-inline" type="button">Limpar</button>
           </div>
         </div>
 
         <label class="field">
-          <span>URLs, Título + URL, Markdown, blocos [Grupo] ou JSON PRO v1</span>
+          <span>Cole links, Markdown, [Grupos] ou um backup JSON</span>
           <textarea id="import-input" class="preview" rows="8" placeholder="https://exemplo.com&#10;[Meu Grupo]&#10;- [Documentação](https://exemplo.org)" aria-label="Lista de URLs para abrir"></textarea>
         </label>
 
         <div id="import-errors" class="import-errors" hidden></div>
 
         <button id="import-open" class="btn-primary btn-full btn-icon" disabled>Abrir 0 abas</button>
-        <p id="import-status" class="status" role="status" data-state="idle">Cole uma lista acima. Nenhuma aba existente será fechada.</p>
+        <p id="import-status" class="status" role="status" data-state="idle">Cole seus links acima — suas abas atuais não serão fechadas.</p>
       </section>
     </div>
 
-    <footer>100% local · Preserva endereços e organização (formulários e sessões não são copiados).</footer>
+    <footer>100% local · Nada sai do seu computador.</footer>
   </main>
   <script type="module" src="popup.js"></script>
 </body>
