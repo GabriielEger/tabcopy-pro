@@ -1,4 +1,8 @@
-﻿#Requires AutoHotkey v2.0
+﻿;@Ahk2Exe-SetProductName TabCopy PRO
+;@Ahk2Exe-SetDescription TabCopy PRO Contextual Tab-Strip Accelerator
+;@Ahk2Exe-SetVersion 0.10.0.0
+;@Ahk2Exe-SetMainIcon TabCopy.ico
+#Requires AutoHotkey v2.0
 #SingleInstance Force
 #MaxThreadsPerHotkey 1
 #HotIfTimeout 100
@@ -63,6 +67,8 @@ try {
     CoordMode("Mouse", "Screen")
     InstallKeybdHook()
     ProofInit()
+    if !A_IsCompiled && FileExist(A_ScriptDir "\TabCopy.ico")
+        try TraySetIcon(A_ScriptDir "\TabCopy.ico")
     A_TrayMenu.Add("Ativar/desativar TabCopy", Toggle)
     A_TrayMenu.Add("Diagnóstico", ShowDiagnostic)
     A_TrayMenu.Add("Restabelecer captura (sem reiniciar)", RecoverHooks)
@@ -563,7 +569,7 @@ ResetRegions(*) {
 ; The stable AHK hotkey path is untouched. Manual closure is still required
 ; when an old instance hides behind another privilege level/title.
 IsTabCopyWindowTitle(title) {
-    return RegExMatch(title,"i)(?:^|[\\/])TabCopy\.ahk(?:\s+-\s+AutoHotkey(?:\s+.*)?)?$") != 0
+    return RegExMatch(title,"i)(?:^|[\\/])TabCopy\.(?:ahk|exe)(?:\s+-\s+AutoHotkey(?:\s+.*)?)?$") != 0
 }
 OtherTabCopyRunning() {
     previous := A_DetectHiddenWindows

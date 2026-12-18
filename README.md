@@ -44,10 +44,10 @@ Moving or exporting dozens of tabs across Chrome windows and profiles usually me
 3. *(Optional)* Repeat in any other Chrome profiles you transfer tabs between.
 4. *(Optional)* To cut/open local `file:///` tabs, enable **Allow access to file URLs** in the extension details.
 
-### 2. Start the AutoHotkey v2 accelerator *(optional, recommended)*
-1. Install **AutoHotkey v2** on Windows.
-2. Run **`Iniciar-TabCopy.cmd`** from the repository root.
-3. A TabCopy icon will appear in the system tray (`TabCopy 0.10.0 — ativo`).
+### 2. Start the Windows accelerator *(optional, recommended — standalone `.exe`)*
+1. Run **`Compilar-TabCopy.cmd`** once on a machine with AutoHotkey v2 to compile standalone **`AutoHotkey/TabCopy.exe`** + **`AutoHotkey/ProofWorker.exe`** with the official TabCopy PRO icon (`AutoHotkey/TabCopy.ico`).
+2. Run **`AutoHotkey/TabCopy.exe`** directly (or **`Iniciar-TabCopy.cmd`**) — works completely standalone without AutoHotkey installed.
+3. A TabCopy PRO icon will appear in the system tray (`TabCopy 0.10.0 — ativo`).
 
 ### 3. Daily Workflow
 - **Ultra-fast transfer (with AHK):** click a tab (or multi-select with `Ctrl+Click` / `Shift+Click`) or the empty area of the tab strip and press `Ctrl+C` or `Ctrl+X` within **3 seconds**. In the target window or profile, click the tab strip and press `Ctrl+V`.

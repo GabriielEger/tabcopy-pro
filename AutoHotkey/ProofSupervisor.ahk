@@ -27,6 +27,18 @@ ProofStopStandby() {
         DllCall("Kernel32\CloseHandle","Ptr",w.job)
     DllCall("Kernel32\CloseHandle","Ptr",w.handle)
 }
+ProofWorkerLaunch(args,fixturePath := "") {
+    if fixturePath = "" && A_IsCompiled {
+        exe := A_ScriptDir "\ProofWorker.exe"
+        if !FileExist(exe)
+            return 0
+        return {app:exe,cmd:'"' exe '" ' args}
+    }
+    path := fixturePath = "" ? A_ScriptDir "\ProofWorker.ahk" : fixturePath
+    if !FileExist(path)
+        return 0
+    return {app:A_AhkPath,cmd:'"' A_AhkPath '" "' path '" ' args}
+}
 ProofWarmup() {
     global StandbyWorker
     if IsSet(StandbyWorker) && IsObject(StandbyWorker) {
@@ -34,15 +46,15 @@ ProofWarmup() {
             return
         ProofStopStandby()
     }
-    path := A_ScriptDir "\ProofWorker.ahk"
-    if !FileExist(path)
+    launch := ProofWorkerLaunch("--standby " A_ScriptHwnd)
+    if !launch
         return
-    cmd := '"' A_AhkPath '" "' path '" --standby ' A_ScriptHwnd
+    cmd := launch.cmd
     command := Buffer(StrPut(cmd,"UTF-16"),0)
     StrPut(cmd,command,"UTF-16")
     si := Buffer(A_PtrSize=8 ? 104 : 68,0), pi := Buffer(A_PtrSize*2+8,0)
     NumPut("UInt",si.Size,si)
-    if !DllCall("Kernel32\CreateProcessW","Str",A_AhkPath,"Ptr",command.Ptr,
+    if !DllCall("Kernel32\CreateProcessW","Str",launch.app,"Ptr",command.Ptr,
         "Ptr",0,"Ptr",0,"Int",0,"UInt",4,"Ptr",0,"Ptr",0,"Ptr",si.Ptr,"Ptr",pi.Ptr,"Int")
         return
     handle := NumGet(pi,0,"Ptr"), thread := NumGet(pi,A_PtrSize,"Ptr"), pid := NumGet(pi,2*A_PtrSize,"UInt")
@@ -156,15 +168,15 @@ ProofStart(c,epoch,fixturePath := "") {
         }
     }
     ; Cold fallback (or test fixture): create suspended process OUTSIDE Critical.
-    path := fixturePath = "" ? A_ScriptDir "\ProofWorker.ahk" : fixturePath
-    if !FileExist(path)
+    launch := ProofWorkerLaunch(A_ScriptHwnd " " epoch ProofArgumentString(c),fixturePath)
+    if !launch
         return false
-    cmd := '"' A_AhkPath '" "' path '" ' A_ScriptHwnd " " epoch ProofArgumentString(c)
+    cmd := launch.cmd
     command := Buffer(StrPut(cmd,"UTF-16"),0)
     StrPut(cmd,command,"UTF-16")
     si := Buffer(A_PtrSize=8 ? 104 : 68,0), pi := Buffer(A_PtrSize*2+8,0)
     NumPut("UInt",si.Size,si)
-    if !DllCall("Kernel32\CreateProcessW","Str",A_AhkPath,"Ptr",command.Ptr,
+    if !DllCall("Kernel32\CreateProcessW","Str",launch.app,"Ptr",command.Ptr,
         "Ptr",0,"Ptr",0,"Int",0,"UInt",4,"Ptr",0,"Ptr",0,"Ptr",si.Ptr,"Ptr",pi.Ptr,"Int")
         return false
     handle := NumGet(pi,0,"Ptr"), thread := NumGet(pi,A_PtrSize,"Ptr"), pid := NumGet(pi,2*A_PtrSize,"UInt")

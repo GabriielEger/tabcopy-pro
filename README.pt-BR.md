@@ -44,10 +44,10 @@ Mover ou exportar dezenas de abas entre janelas e perfis do Chrome normalmente e
 3. *(Opcional)* Se usar vários perfis do Chrome, repita o passo nos demais perfis.
 4. *(Opcional)* Para recortar/abrir arquivos `file:///`, habilite **Permitir acesso aos URLs de arquivo** nos detalhes da extensão.
 
-### 2. Iniciar o acelerador AutoHotkey v2 *(opcional, recomendado)*
-1. Instale o **AutoHotkey v2** no Windows.
-2. Execute **`Iniciar-TabCopy.cmd`** na raiz do repositório.
-3. Um ícone do TabCopy aparecerá na bandeja do sistema (`TabCopy 0.10.0 — ativo`).
+### 2. Iniciar o acelerador Windows *(opcional, recomendado — `.exe` independente)*
+1. Execute **`Compilar-TabCopy.cmd`** uma vez em uma máquina com AutoHotkey v2 para gerar os executáveis independentes **`AutoHotkey/TabCopy.exe`** + **`AutoHotkey/ProofWorker.exe`** com o ícone oficial do TabCopy PRO (`AutoHotkey/TabCopy.ico`).
+2. Execute **`AutoHotkey/TabCopy.exe`** diretamente (ou **`Iniciar-TabCopy.cmd`**) — funciona 100% independente, sem precisar do AutoHotkey instalado.
+3. O ícone próprio do TabCopy PRO aparecerá na bandeja do sistema (`TabCopy 0.10.0 — ativo`).
 
 ### 3. Como usar no dia a dia
 - **Transferência ultrarrápida (com AHK):** clique em uma aba (ou selecione várias com `Ctrl+Clique` / `Shift+Clique`) ou na área vazia da barra de abas e pressione `Ctrl+C` ou `Ctrl+X` em até **3 segundos**. Na janela/perfil de destino, clique na barra de abas e pressione `Ctrl+V`.
