@@ -22,7 +22,7 @@ export async function captureOrganization(api,tabs){
   const groups=new Map(),records=[];
   for(const t of tabs){
     const id=groupId(t);let group=null;
-    if(id!==-1){
+    if(id!==-1&&api.tabGroups?.get){
       if(!groups.has(id)){
         const g=await api.tabGroups.get(id);
         if(g.id!==id||g.windowId!==t.windowId)throw Error('Grupo de origem mudou.');

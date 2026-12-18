@@ -5,8 +5,18 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 ### Planned
-- `0.14.0` — **TC-06:** Mozilla Firefox support & cross-browser transfer.
 - `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [0.14.0] - 2026-12-18
+### Added
+- **TC-06 Mozilla Firefox & Gecko Cross-Browser Support:** `TabCopy.ahk` (`IsSupportedBrowserWindow`) now detects `MozillaWindowClass` for **Mozilla Firefox (`firefox.exe`)**, **LibreWolf (`librewolf.exe`)**, **Zen (`zen.exe`)**, and **Waterfox (`waterfox.exe`)**, enabling native `Ctrl+C`/`Ctrl+X`/`Ctrl+V` tab transfers between Chromium browsers and Firefox.
+- **Cross-Browser Clipboard Engine (`Extension/clipboard.js`):** automatically uses `navigator.clipboard` directly with `write-verify` integrity checks when `chrome.offscreen` is absent (Firefox MV3), while preserving single-session offscreen verification on Chromium.
+- **Graceful `tabGroups` Fallback (`Extension/organization.js`):** degrades cleanly without throwing when `tabGroups` is unavailable on older Firefox builds.
+- **Firefox MV3 Packager (`Tools/Build-Firefox.py`):** generates a ready-to-load Firefox MV3 build in `dist/firefox/` with `browser_specific_settings.gecko`, ES-module `background.scripts`, and Firefox-clean permissions (without `offscreen`).
+- Automated test suite `Tests/firefox-compat.test.js` (`TC06-01`–`TC06-05`).
+
+### Verified
+- `181/181` automated Node tests passing with 0 failures.
 
 ## [0.13.0] - 2026-12-18
 ### Added

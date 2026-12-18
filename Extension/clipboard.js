@@ -1,11 +1,46 @@
 // Each service-worker generation owns its lock. A surviving renderer is not
 // proof that its message listener is ready: verify it before any clipboard IO.
-export function createClipboard({probeMs=700}={}) {
+export function createClipboard({probeMs=700, directClipboard=null}={}) {
   let inUse=false;
   const fn = async function clipboard(operation,text,api=chrome,log=console) {
     if (!['read','write','write-verify'].includes(operation)) throw Error('Operação inválida.');
     if (inUse) throw Error('Clipboard ocupado.');
     inUse=true;
+    // Firefox WebExtensions (and browsers without chrome.offscreen) use navigator.clipboard directly.
+    if (!api?.offscreen?.createDocument) {
+      const navClip = directClipboard || (typeof navigator !== 'undefined' ? navigator.clipboard : null);
+      try {
+        if (!navClip) throw Error('Clipboard indisponível neste navegador.');
+        if (operation === 'read') {
+          if (typeof navClip.readText !== 'function') throw Error('Leitura do clipboard indisponível.');
+          return await navClip.readText();
+        }
+        if (typeof navClip.writeText !== 'function') throw Error('Escrita no clipboard indisponível.');
+        try {
+          await navClip.writeText(String(text ?? ''));
+        } catch (writeErr) {
+          const err = Error(writeErr?.message || 'Falha ao gravar no clipboard.');
+          err.stage = 'write';
+          throw err;
+        }
+        if (operation === 'write-verify') {
+          if (typeof navClip.readText !== 'function') {
+            const err = Error('Falha ao verificar escrita no clipboard.');
+            err.stage = 'verify';
+            throw err;
+          }
+          const verified = await navClip.readText();
+          if (verified !== String(text ?? '')) {
+            const err = Error('Clipboard divergiu após escrita.');
+            err.stage = 'verify';
+            throw err;
+          }
+        }
+        return String(text ?? '');
+      } finally {
+        inUse = false;
+      }
+    }
     let ownsDocument=false;
     const contexts=()=>api.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT'],documentUrls:[api.runtime.getURL('offscreen.html')]});
     const create=()=>api.offscreen.createDocument({url:'offscreen.html',reasons:['CLIPBOARD'],justification:'Transferir URLs selecionadas entre perfis locais.'});
