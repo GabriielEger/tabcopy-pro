@@ -1,0 +1,9 @@
+# Arquivo histórico (não normativo)
+
+Preserva evidências e textos originais; **não** seguir instruções de instalação/gates antigos. O índice cronológico é ../HISTORY.md, estado vigente ../STATE.md. As referências relativas dos documentos arquivados remontam à estrutura original; não são links operacionais atuais.
+
+- Cycle-020/: README e STATE, Architecture, Testing, Performance, CHANGESET, test-results e SHA256SUMS originais do ZIP de validação R1, preservados sem edição (mudou apenas o caminho/nome do manifesto). ReferenceBenchmark.md original também está aqui; o canônico recebe ficha de intake e estado atualizado.
+- Evidence/: todos os logs versionados 0.1.0 a 0.8.0 existentes na baseline; conteúdo integral. O log da revisão de validação 020 fica em Cycle-020/test-results.txt. Novas evidências devem ser arquivadas aqui com identificador não ambíguo quando substituídas.
+- Foundations/: critérios originais H01–H05 e H06/H07, README 0.1.0 e Roadmap R1 original fornecidos no chat/ZIPs anteriores; recuperados para eliminar dependência de contexto. A documentação da 0.1.0/0.3.0 foi extraída dos respectivos ZIPs integrais conferidos por SHA externo e manifesto interno. R1 é a versão textual fornecida no chat.
+- A reorganização preserva integralmente o conteúdo da última base, inclusive documentação superada, dados técnicos e evidências. Não duplica todos os binários/ZIPs históricos. Os materiais anteriores recuperados são evidência seletiva, não fontes de runtime concorrentes.
+- O mapa de preservação e hashes em ../CHANGESET.md permite localizar qualquer documento movido. Não modificar arquivos históricos para fazer coincidir instruções atuais; corrigir canônicos e registrar mudança.

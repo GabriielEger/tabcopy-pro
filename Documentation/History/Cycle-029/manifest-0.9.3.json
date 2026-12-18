@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "TabCopy",
+  "version": "0.9.3",
+  "minimum_chrome_version": "116",
+  "description": "Copia e recorta abas localmente, com recuperação dos endereços.",
+  "permissions": [
+    "tabs",
+    "clipboardRead",
+    "clipboardWrite",
+    "offscreen",
+    "storage",
+    "nativeMessaging",
+    "tabGroups"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "TabCopy",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "bridge-copy-v3": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+L"
+      },
+      "description": "Sinal interno do TabCopy: copiar"
+    },
+    "bridge-paste-v3": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y"
+      },
+      "description": "Sinal interno do TabCopy: colar"
+    },
+    "bridge-cut-v3": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+F"
+      },
+      "description": "Sinal interno do TabCopy: recortar"
+    }
+  }
+}

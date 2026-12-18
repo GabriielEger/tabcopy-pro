@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TabCopy PRO</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><img class="brand-mark" src="icons/icon-64.png" width="36" height="36" alt=""><div><h1>TabCopy PRO</h1><p>Entre janelas e perfis.</p></div></div>
+    <span class="version">0.10.0</span>
+  </header>
+  <nav class="tabs-nav" role="tablist" aria-label="Áreas do TabCopy PRO">
+    <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">Transferir</button>
+    <button id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export">Exportar</button>
+  </nav>
+  <main>
+    <div id="panel-transfer" role="tabpanel" aria-labelledby="tab-transfer" class="panel">
+      <section class="actions" aria-label="Operações com abas">
+        <div class="section-title"><h2>Transferir abas</h2><span id="selection-count" class="selection" aria-live="polite">Janela atual</span></div>
+        <button id="copy" class="action primary" data-command disabled>
+          <span class="action-icon icon-copy" aria-hidden="true"></span><span class="action-label"><strong>Copiar abas</strong><small>Manter as originais</small></span><kbd>Ctrl+C</kbd>
+        </button>
+        <button id="cut" class="action cut" data-command disabled>
+          <span class="action-icon icon-cut" aria-hidden="true">✂</span><span class="action-label"><strong>Recortar abas</strong><small>Salvar e fechar as selecionadas</small></span><kbd>Ctrl+X</kbd>
+        </button>
+        <button id="paste" class="action" data-command disabled>
+          <span class="action-icon icon-paste" aria-hidden="true"></span><span class="action-label"><strong>Colar abas</strong><small>Abrir na janela atual</small></span><kbd>Ctrl+V</kbd>
+        </button>
+        <p class="hint">No Chrome, clique na barra de abas e use o atalho em até 3 segundos. Também funciona com este popup aberto.</p>
+        <div id="file-access" class="file-access" hidden><span>Para abrir ou recortar arquivos, habilite o acesso a URLs de arquivo neste perfil.</span><button id="file-settings">Abrir detalhes</button></div>
+        <p id="bridge-warning" class="status" data-state="error" hidden>Confira a compatibilidade dos registros internos. Os botões continuam disponíveis.</p>
+        <p id="status" class="status" role="status" data-state="idle">Pronto para copiar, recortar ou colar.</p>
+      </section>
+      <details class="card" id="recovery">
+        <summary><span><strong>Recuperação de recortes</strong><small>Endereços salvos neste perfil</small></span><span class="count" id="recovery-count">–</span></summary>
+        <div class="card-content"><p class="hint">Até 5 recortes recentes por perfil. Um novo recorte substitui o mais antigo automaticamente. Confira os endereços antes de restaurar.</p><div id="recovery-list"></div></div>
+      </details>
+      <section class="card legacy" id="transfer" hidden>
+        <h2>Transferência anterior</h2><p id="pending"></p>
+        <label><input id="confirm" type="checkbox"> Conferi o destino e autorizo fechar as originais.</label>
+        <button id="finish" data-command disabled>Concluir transferência antiga</button>
+        <button id="cancel" data-command disabled>Cancelar transferência antiga</button>
+      </section>
+      <details class="card diagnostic">
+        <summary><span><strong>Diagnóstico e compatibilidade</strong><small>Conexão com o TabCopy no Windows</small></span></summary>
+        <div class="card-content">
+          <p id="shortcuts">Verificando a configuração do Chrome…</p>
+          <p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p>
+          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas ou de extensões são restritas pelo Chrome.</p>
+        </div>
+      </details>
+    </div>
+
+    <div id="panel-export" role="tabpanel" aria-labelledby="tab-export" class="panel" hidden>
+      <section class="actions export-box" aria-label="Exportar abas">
+        <div class="section-title">
+          <h2>Exportar abas</h2>
+          <span id="export-summary" class="selection" aria-live="polite">0 abas</span>
+        </div>
+        <div class="field-grid">
+          <label class="field">
+            <span>Escopo</span>
+            <select id="export-scope">
+              <option value="selected">Selecionadas</option>
+              <option value="active">Aba atual</option>
+              <option value="group">Grupo atual</option>
+              <option value="window">Janela atual</option>
+              <option value="all">Todas as janelas deste perfil</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Formato</span>
+            <select id="export-format">
+              <option value="url">URLs (1 por linha)</option>
+              <option value="title-url">Título + URL (1 linha)</option>
+              <option value="title-url-2">Título + URL (2 linhas)</option>
+              <option value="title">Somente títulos</option>
+              <option value="markdown">Markdown</option>
+              <option value="csv">CSV (planilha segura)</option>
+              <option value="json">JSON PRO v1 (com grupos)</option>
+            </select>
+          </label>
+        </div>
+        <div class="export-options">
+          <label class="check"><input id="export-dedup" type="checkbox"> Remover duplicatas</label>
+          <label class="check"><input id="export-sort" type="checkbox"> Ordenar por título</label>
+        </div>
+        <p id="export-note" class="hint" hidden></p>
+        <label class="field">
+          <span>Prévia</span>
+          <textarea id="export-preview" class="preview" rows="7" readonly aria-label="Prévia da exportação"></textarea>
+        </label>
+        <div class="export-actions">
+          <button id="export-copy" class="btn-primary" disabled>Copiar</button>
+          <button id="export-download" disabled>Baixar arquivo</button>
+        </div>
+        <p id="export-status" class="status" role="status" data-state="idle">Escolha o escopo e o formato para exportar.</p>
+      </section>
+    </div>
+
+    <footer>Recuperação de endereços e organização. Formulários e sessões não são preservados.</footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

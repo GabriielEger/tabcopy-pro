@@ -1,0 +1,9 @@
+{
+  "name": "tabcopy",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test Tests/*.test.js"
+  }
+}

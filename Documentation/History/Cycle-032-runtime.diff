@@ -1,0 +1,624 @@
+--- 0.9.6/AutoHotkey/TabCopy.ahk
++++ 0.9.7/AutoHotkey/TabCopy.ahk
+@@ -39,7 +39,7 @@
+ try {
+     SelfTest()
+ } catch Error as e {
+-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.6", "Iconx")
++    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.7", "Iconx")
+     ExitApp(1)
+ }
+ if A_Args.Length = 1 && A_Args[1] = "--self-test"
+@@ -47,7 +47,7 @@
+ 
+ try {
+     if OtherTabCopyRunning() {
+-        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 0.9.6", "Icon!")
++        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 0.9.7", "Icon!")
+         ExitApp(2)
+     }
+     InitConfig()
+@@ -68,19 +68,19 @@
+     A_TrayMenu.Add("Limpar calibrações", ResetRegions)
+     A_TrayMenu.Add("Instruções", ShowHelp)
+     Enabled := BridgeConfigValid
+-    A_IconTip := Enabled ? "TabCopy 0.9.6 — ativo" : "TabCopy 0.9.6 — configuração inválida"
++    A_IconTip := Enabled ? "TabCopy 0.9.7 — ativo" : "TabCopy 0.9.7 — configuração inválida"
+     Ready := true
+     if !BridgeConfigValid
+-        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 0.9.6", "Icon!")
++        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 0.9.7", "Icon!")
+ } catch Error as e {
+     Ready := false
+     Enabled := false
+-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.6", "Iconx")
++    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.7", "Iconx")
+     ExitApp(1)
+ }
+ ; Notification is optional and must not prevent startup.
+ if Enabled
+-    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.9.6")
++    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.9.7")
+ 
+ BrowserHwnd() {
+     global Ready
+@@ -95,7 +95,13 @@
+ }
+ Context(hovered := false) {
+     try {
+-        MouseGetPos(&mx, &my, &under)
++        ; One physical mouse sample at handler entry. Window hit, semantic
++        ; point and DIP coordinates must refer to that exact same sample.
++        pt := Buffer(8,0)
++        if !DllCall("User32\GetPhysicalCursorPos", "Ptr",pt.Ptr,"Int")
++            return false
++        px := NumGet(pt,0,"Int"), py := NumGet(pt,4,"Int")
++        under := DllCall("User32\WindowFromPhysicalPoint","Int64",NumGet(pt,0,"Int64"),"Ptr")
+         if !under
+             return false
+         root := DllCall("User32\GetAncestor", "Ptr", under, "UInt", 2, "Ptr")
+@@ -112,7 +118,11 @@
+         if !dpi || ww <= 0 || wh <= 0 || mode = -1
+             return false
+         scale := dpi / 96
+-        x := (mx-wx)/scale, y := (my-wy)/scale, w := ww/scale, h := wh/scale
++        physical := PhysicalClientGeometry(hwnd)
++        if !physical
++            return false
++        x := (px-physical.x)/scale, y := (py-physical.y)/scale
++        w := physical.w/scale, h := physical.h/scale
+         if x < 0 || x >= w || y < 0 || y >= h
+             return false
+         ; Allow resize on same monitor/mode/DPI. Reject borderless fullscreen
+@@ -136,13 +146,42 @@
+             return false
+         device := RegExReplace(StrGet(mi.Ptr+40,32,"UTF-16"), "[^A-Za-z0-9_-]", "_")
+         key := Format("{}-{}-{}", device, dpi, mode)
+-        pt := Buffer(8,0)
+-        if !DllCall("User32\GetPhysicalCursorPos", "Ptr",pt.Ptr,"Int")
+-            return false
+         return {hwnd:hwnd, key:key, x:x, y:y, w:w, dpi:dpi, mode:mode,
+-            px:NumGet(pt,0,"Int"), py:NumGet(pt,4,"Int"), wx:wx, wy:wy, ww:ww, wh:wh}
++            px:px, py:py, wx:wx, wy:wy, ww:ww, wh:wh}
+     } catch {
+         return false
++    }
++}
++; Query client origin/extent in physical screen pixels. Keep the original
++; AHK window geometry snapshot separately for the unchanged epoch guard.
++; Temporary DPI context is always restored and never covers COM or waits.
++PhysicalClientGeometry(hwnd) {
++    previous := 0, wasCritical := A_IsCritical
++    if !wasCritical
++        Critical("On")
++    try {
++        previous := DllCall("User32\SetThreadDpiAwarenessContext","Ptr",-4,"Ptr")
++        if !previous
++            previous := DllCall("User32\SetThreadDpiAwarenessContext","Ptr",-3,"Ptr")
++        if !previous
++            return false
++        rect := Buffer(16,0), origin := Buffer(8,0), end := Buffer(8,0)
++        if !DllCall("User32\GetClientRect","Ptr",hwnd,"Ptr",rect.Ptr,"Int")
++            return false
++        NumPut("Int",NumGet(rect,8,"Int"),"Int",NumGet(rect,12,"Int"),end)
++        if !DllCall("User32\ClientToScreen","Ptr",hwnd,"Ptr",origin.Ptr,"Int")
++            || !DllCall("User32\ClientToScreen","Ptr",hwnd,"Ptr",end.Ptr,"Int")
++            return false
++        x := NumGet(origin,0,"Int"), y := NumGet(origin,4,"Int")
++        w := NumGet(end,0,"Int")-x, h := NumGet(end,4,"Int")-y
++        return w > 0 && h > 0 ? {x:x,y:y,w:w,h:h} : false
++    } catch {
++        return false
++    } finally {
++        if previous
++            DllCall("User32\SetThreadDpiAwarenessContext","Ptr",previous,"Ptr")
++        if !wasCritical
++            Critical("Off")
+     }
+ }
+ #Include %A_ScriptDir%\TabStrip.ahk
+@@ -169,7 +208,7 @@
+     }
+     Enabled := true
+     LastDetection := "Contingência manual configurada."
+-    A_IconTip := "TabCopy 0.9.6 — ativo"
++    A_IconTip := "TabCopy 0.9.7 — ativo"
+     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
+ }
+ ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
+@@ -292,15 +331,28 @@
+         detection := DetectCaptionStrip(c,down)
+         if !detection.region
+             detection := DetectTabStrip(c)
+-        ; One bounded re-observation of the ORIGINAL release point only
+-        ; when the provider was unavailable, never after a semantic denial.
+-        ; No key retry, added delay, new mouse sample, or deadline extension.
+-        if !detection.region && ManualFallbackAllowed(detection.status) && epoch = IntentEpoch
+-            && hook.InProgress && ClickStillCurrent(c) && TickNow()-c.releasedAt <= 1000 {
++        ; Independent native-window proof for incomplete/generic point hits.
++        ; Same released point, epoch, guard and geometry; no refreshed deadline.
++        ; A known denial never enters this route.
++        if !detection.region && RootFallbackAllowed(detection.status) && epoch = IntentEpoch
++            && hook.InProgress && ClickStillCurrent(c) && TickNow()-c.releasedAt <= 1750 {
+             first := detection
+-            detection := DetectTabStrip(c)
++            detection := DetectNativeTabFromRoot(c,() => epoch = IntentEpoch && hook.InProgress && ClickStillCurrent(c))
+             detection.firstStatus := first.status
+             detection.firstMs := first.elapsedMs
++            ; Keep the legacy opt-in manual contingency only if both automatic
++            ; providers were unavailable. A known negative root proof vetoes it.
++            if !detection.region && ManualFallbackAllowed(first.status)
++                && detection.status = "root-provider-unavailable" {
++                if epoch = IntentEpoch && hook.InProgress && ClickStillCurrent(c) && TickNow()-c.releasedAt <= 1000 {
++                    rootStatus := detection.status
++                    detection := DetectTabStrip(c)
++                    detection.firstStatus := first.status " / " rootStatus
++                    detection.firstMs := first.elapsedMs
++                } else {
++                    detection.status := first.status
++                }
++            }
+         }
+         if !detection.region && ManualFallbackAllowed(detection.status) && Regions.Has(c.key) {
+             region := ManualRegion(c,Regions[c.key])
+@@ -500,7 +552,7 @@
+     }
+     ClearIntent()
+     Enabled := !Enabled
+-    A_IconTip := Enabled ? "TabCopy 0.9.6 — ativo" : "TabCopy 0.9.6 — desativado"
++    A_IconTip := Enabled ? "TabCopy 0.9.7 — ativo" : "TabCopy 0.9.7 — desativado"
+     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
+ }
+ ResetRegions(*) {
+@@ -569,7 +621,7 @@
+     }
+     ClearIntent()
+     Enabled := false
+-    A_IconTip := "TabCopy 0.9.6 — desativado"
++    A_IconTip := "TabCopy 0.9.7 — desativado"
+     CopyLetter := x, PasteLetter := y, CutLetter := z
+     BridgeConfigValid := true
+     try {
+@@ -613,11 +665,24 @@
+     }
+     if !ManualFallbackAllowed("uia-root-unavailable") || ManualFallbackAllowed("uia-interactive-boundary-50000") || ManualFallbackAllowed("uia-not-tab-role-50021") || ManualFallbackAllowed("uia-pid-mismatch")
+         throw Error("Contingência manual inválida")
++    for status in ["uia-point-unavailable","uia-not-tab-role-50032","uia-not-tab-role-50037","uia-native-root-unverified","uia-budget-exceeded"] {
++        if !RootFallbackAllowed(status)
++            throw Error("Contingência por raiz recusada")
++    }
++    for status in ["uia-interactive-boundary-50000","uia-interactive-boundary-50030","uia-pid-mismatch","uia-tab-rectangle-invalid","uia-not-tab-role-50021"] {
++        if RootFallbackAllowed(status)
++            throw Error("Contingência por raiz indevida")
++    }
++    if !RootContainerRole(50018) || !RootContainerRole(50037) || RootContainerRole(50030) || RootContainerRole(50000)
++        throw Error("Hierarquia nativa inválida")
+     ; Pure geometry regression checks, no UIA or keyboard events in startup test.
+-    sample := {hwnd:1,key:"DISPLAY-96-0",wx:100,wy:100,ww:800,wh:600,x:120,y:22,w:800,px:220,py:122}
++    sample := {hwnd:1,key:"DISPLAY-96-0",wx:100,wy:100,ww:800,wh:600,x:120,y:22,w:800,dpi:96,px:220,py:122}
+     if !IsTabStripCandidate(sample) || IsTabStripCandidate(false)
+         throw Error("Prefiltro de abas inválido")
+     region := {kind:"auto",hwnd:1,key:sample.key,wx:100,wy:100,ww:800,wh:600,left:140,top:105,right:800,bottom:140}
++    if !RootTabRect({l:140,t:105,r:800,b:140},sample) || RootTabRect({l:140,t:105,r:800,b:250},sample)
++        || RootTabRect({l:230,t:105,r:800,b:140},sample)
++        throw Error("Retângulo de aba por raiz inválido")
+     if !RegionContains(region,sample) || !ManualRegion(sample,22)
+         throw Error("Região de abas inválida")
+     if !CaptionCandidate(sample) || !SameClick(sample,sample) || CaptionLParam(-1,-2) != 0xFFFEFFFF
+@@ -841,7 +906,7 @@
+         recent .= entry "`n"
+     c := Context()
+     contextText := c ? "Chrome reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela Chrome ativa (normal se abriu pelo menu)."
+-    MsgBox("AHK " A_AhkVersion " | TabCopy 0.9.6`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nConfiguração: " (BridgeConfigValid ? "válida (compare com Chrome)" : "inválida; desativado") "`nRegistros técnicos — não usar diretamente:`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
++    MsgBox("AHK " A_AhkVersion " | TabCopy 0.9.7`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nConfiguração: " (BridgeConfigValid ? "válida (compare com Chrome)" : "inválida; desativado") "`nRegistros técnicos — não usar diretamente:`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
+ }
+ ShowHelp(*) {
+     MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual salva a recuperação local e fecha as abas selecionadas imediatamente; Ctrl+V abre no destino sem fechar outras abas. Confira o popup para recuperação. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva só é usada se a detecção automática estiver inicialmente indisponível; é específica por monitor, DPI e modo.", "TabCopy")
+--- 0.9.6/AutoHotkey/TabStrip.ahk
++++ 0.9.7/AutoHotkey/TabStrip.ahk
+@@ -233,3 +233,188 @@
+             ObjRelease(rootElement)
+     }
+ }
++
++; Cycle 032: point-hit failure does not always mean absence of a native tab.
++; Only incomplete/generic observations may proceed to the independent,
++; root-scoped native TabList/TabItem proof. Never override a positive denial.
++RootFallbackAllowed(status) {
++    return ManualFallbackAllowed(status)
++        || status = "uia-no-tab-ancestor" || status = "uia-native-root-unverified"
++        || status = "uia-wrapper-no-tab-item" || status = "uia-budget-exceeded"
++        || status = "uia-error-role" || status = "uia-error-ancestry"
++        || status = "uia-not-tab-role-50032" || status = "uia-not-tab-role-50037"
++}
++RootContainerRole(role) {
++    ; Group, Custom, Pane, Window, TitleBar, TabList only.
++    return role = 50026 || role = 50025 || role = 50033
++        || role = 50032 || role = 50037 || role = 50018
++}
++RootRectContains(rect,c) {
++    return rect.r > rect.l && rect.b > rect.t
++        && c.px >= rect.l && c.px < rect.r && c.py >= rect.t && c.py < rect.b
++}
++RootTabRect(rect,c) {
++    scale := c.dpi/96
++    return RootRectContains(rect,c) && rect.b-rect.t <= 70*scale
++        && c.y+(rect.t-c.py)/scale >= -12 && c.y+(rect.b-c.py)/scale <= 75
++}
++ReadUiaRect(node, cached := false) {
++    buf := Buffer(16,0)
++    ; IUIAutomationElement CurrentBoundingRectangle / CachedBoundingRectangle.
++    ComCall(cached ? 75 : 43,node,"Ptr",buf.Ptr)
++    return {l:NumGet(buf,0,"Int"),t:NumGet(buf,4,"Int"),
++        r:NumGet(buf,8,"Int"),b:NumGet(buf,12,"Int")}
++}
++RootSearchAlive(st) {
++    return TickNow() <= st.deadline && st.visited <= 512 && st.current.Call()
++}
++RootSearchChildren(node,c,st,cache,condition,depth,inList,inItem) {
++    if depth > 12 || !RootSearchAlive(st) {
++        st.status := "root-budget-or-context"
++        return false
++    }
++    children := 0
++    try {
++        ; TreeScope_Children only. No document subtree, desktop search or FindAll
++        ; descendants. Cached metadata keeps sibling scanning local and bounded.
++        ComCall(8,node,"Int",2,"Ptr",condition,"Ptr",cache,"Ptr*",&children)
++        if !children {
++            st.status := "root-children-unavailable"
++            return false
++        }
++        ComCall(3,children,"Int*",&length := 0)
++        if length < 0 || length > 512-st.visited {
++            st.status := "root-budget-or-context"
++            return false
++        }
++        Loop length {
++            if TickNow() > st.deadline {
++                st.status := "root-budget-or-context"
++                return false
++            }
++            st.visited += 1
++            child := 0
++            try {
++                ComCall(4,children,"Int",A_Index-1,"Ptr*",&child)
++                if !child {
++                    st.status := "root-child-unavailable"
++                    return false
++                }
++                rect := ReadUiaRect(child,true)
++                if !RootRectContains(rect,c)
++                    continue
++                ComCall(70,child,"Int*",&offscreen := 0)
++                if offscreen
++                    continue
++                ComCall(52,child,"Int*",&pid := 0)
++                ComCall(53,child,"Int*",&role := 0)
++                ComCall(68,child,"Ptr*",&native := 0)
++                st.roles.Push(role)
++                ; Every intersecting branch must be native to the same window.
++                ; A sibling overlay/interactive child is a veto, not a fallback.
++                if pid != st.pid || (native && native != c.hwnd) {
++                    st.status := "root-foreign-branch"
++                    return false
++                }
++                if role = 50019 {
++                    if !inList || inItem || !RootTabRect(rect,c) || st.item {
++                        st.status := "root-ambiguous-tab"
++                        return false
++                    }
++                    ; Keep one ref until the complete sibling scan is finished.
++                    ObjAddRef(child)
++                    st.item := child
++                    st.rect := rect
++                    if !RootSearchChildren(child,c,st,cache,condition,depth+1,true,true)
++                        return false
++                } else if RootContainerRole(role) {
++                    if !RootSearchChildren(child,c,st,cache,condition,depth+1,inList || role = 50018,inItem)
++                        return false
++                } else if inItem && (role = 50020 || role = 50006) {
++                    ; Text/image leaves can represent a tab label or favicon.
++                    ; Inspect their children too, so a nested button cannot hide.
++                    if !RootSearchChildren(child,c,st,cache,condition,depth+1,true,true)
++                        return false
++                } else {
++                    ; Never walk into Document, Edit, Toolbar, menu, button,
++                    ; unknown role, group header text or another actionable area.
++                    st.status := "root-blocked-role-" role
++                    return false
++                }
++            } finally {
++                if child
++                    ObjRelease(child)
++            }
++        }
++        if !RootSearchAlive(st) {
++            st.status := "root-budget-or-context"
++            return false
++        }
++        return true
++    } finally {
++        if children
++            ObjRelease(children)
++    }
++}
++DetectNativeTabFromRoot(c,current) {
++    started := A_TickCount
++    st := {status:"root-no-tab-proof",roles:[],visited:0,item:0,rect:0,
++        pid:0,current:current,deadline:Min(c.releasedAt+2700,TickNow()+1200)}
++    root := 0, cache := 0, condition := 0, scanStarted := false
++    try {
++        if !RootSearchAlive(st)
++            return TabProof("root-budget-or-context",false,st.roles,started)
++        uia := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}","{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")
++        ComCall(61,uia,"UInt",250)
++        ComCall(63,uia,"UInt",250)
++        ComCall(6,uia,"Ptr",c.hwnd,"Ptr*",&root)
++        if !root
++            return TabProof("root-provider-unavailable",false,st.roles,started)
++        st.pid := WinGetPID("ahk_id " c.hwnd)
++        ComCall(20,root,"Int*",&pid := 0)
++        ComCall(36,root,"Ptr*",&native := 0)
++        if pid != st.pid || native != c.hwnd
++            return TabProof("root-identity-mismatch",false,st.roles,started)
++        ; Cache only role, PID, physical bounds, visibility and native HWND.
++        ; Names, titles, values, text and URLs are never requested.
++        ComCall(20,uia,"Ptr*",&cache)
++        ComCall(21,uia,"Ptr*",&condition)
++        if !cache || !condition
++            return TabProof("root-provider-unavailable",false,st.roles,started)
++        for property in [30002,30003,30001,30022,30020]
++            ComCall(3,cache,"Int",property)
++        scanStarted := true
++        if !RootSearchChildren(root,c,st,cache,condition,0,false,false)
++            return TabProof(st.status,false,st.roles,started)
++        if !st.item
++            return TabProof("root-no-tab-proof",false,st.roles,started)
++        ; The scan itself may span layout changes. Re-read the chosen item
++        ; after all containing siblings were inspected; never use stale bounds.
++        ComCall(20,st.item,"Int*",&pid := 0)
++        ComCall(21,st.item,"Int*",&role := 0)
++        ComCall(38,st.item,"Int*",&offscreen := 0)
++        rect := ReadUiaRect(st.item)
++        old := st.rect
++        if pid != st.pid || role != 50019 || offscreen || !RootTabRect(rect,c)
++            || rect.l != old.l || rect.t != old.t || rect.r != old.r || rect.b != old.b
++            return TabProof("root-tab-changed",false,st.roles,started)
++        if !RootSearchAlive(st)
++            return TabProof("root-budget-or-context",false,st.roles,started)
++        region := {kind:"auto",hwnd:c.hwnd,key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,
++            left:rect.l,top:rect.t,right:rect.r,bottom:rect.b}
++        return TabProof("root-tab-confirmed",region,st.roles,started)
++    } catch {
++        ; Initial provider failure is absence of evidence. Any failure after
++        ; scanning starts is inconclusive and cannot authorize manual bypass.
++        return TabProof(scanStarted ? "root-provider-error" : "root-provider-unavailable",false,st.roles,started)
++    } finally {
++        if st.item
++            ObjRelease(st.item)
++        if condition
++            ObjRelease(condition)
++        if cache
++            ObjRelease(cache)
++        if root
++            ObjRelease(root)
++    }
++}
+--- 0.9.6/Extension/manifest.json
++++ 0.9.7/Extension/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "manifest_version": 3,
+   "name": "TabCopy PRO",
+-  "version": "0.9.6",
++  "version": "0.9.7",
+   "minimum_chrome_version": "116",
+   "description": "Copia e recorta abas localmente, com recuperação dos endereços.",
+   "permissions": [
+--- 0.9.6/Extension/popup.html
++++ 0.9.7/Extension/popup.html
+@@ -9,7 +9,7 @@
+ <body>
+   <header class="header">
+     <div class="brand"><img class="brand-mark" src="icons/icon-64.png" width="36" height="36" alt=""><div><h1>TabCopy PRO</h1><p>Entre janelas e perfis.</p></div></div>
+-    <span class="version">0.9.6</span>
++    <span class="version">0.9.7</span>
+   </header>
+   <main>
+     <section class="actions" aria-label="Operações com abas">
+--- 0.9.6/Iniciar-TabCopy.cmd
++++ 0.9.7/Iniciar-TabCopy.cmd
+@@ -13,10 +13,10 @@
+  pause
+  exit /b 1
+ )
+-echo Iniciando TabCopy 0.9.6...
++echo Iniciando TabCopy 0.9.7...
+ rem AHK verifies ABI internally and reports startup errors in a dialog.
+ rem Do not launch a separate self-test process or depend on console handles.
+-start "TabCopy 0.9.6" "%AHK%" "%SCRIPT%"
++start "TabCopy 0.9.7" "%AHK%" "%SCRIPT%"
+ if errorlevel 1 (
+  echo Nao foi possivel iniciar o AutoHotkey.
+  pause
+--- 0.9.6/Tests/ahk-auto.test.js
++++ 0.9.7/Tests/ahk-auto.test.js
+@@ -5,7 +5,7 @@
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+ test('static: automatic mode starts enabled with no required regions',()=>{
+- assert.match(s,/Enabled := BridgeConfigValid\s*A_IconTip := Enabled \? "TabCopy 0\.9\.6 — ativo"/);
++ assert.match(s,/Enabled := BridgeConfigValid\s*A_IconTip := Enabled \? "TabCopy 0\.9\.7 — ativo"/);
+  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
+  assert.match(section('ResetRegions(*) {','IsTabCopyWindowTitle(title) {'),/IniDelete\(ConfigPath, "Regions"\)/);
+ });
+@@ -14,6 +14,8 @@
+  assert.equal((section('MouseUp() {','TabIntent(key').match(/DetectTabStrip\(c\)/g)||[]).length,2);
+  assert.match(section('MouseUp() {','TabIntent(key'),/DetectTabStrip\(c\)/);
+  assert.doesNotMatch(section('ClickStillCurrent(click) {','RecordOperation(key,message) {'),/DetectTabStrip|DetectTabStrip|ComCall/);
++ assert.equal((s.match(/DetectNativeTabFromRoot\(c,/g)||[]).length,1);
++ assert.match(section('MouseUp() {','TabIntent(key'),/DetectNativeTabFromRoot\(c,/);
+  assert.doesNotMatch(s,/SetTimer\(/);
+ });
+ test('static: semantic types use Windows SDK constants and reject document ancestry',()=>{
+--- 0.9.6/Tests/context-proof.test.js
++++ 0.9.7/Tests/context-proof.test.js
+@@ -61,11 +61,13 @@
+ 
+ test('a transient UIA failure permits at most one re-observation of stored click; semantic denials and expired/context-changed clicks never recheck',()=>{
+  const mouse=block(a,'MouseUp() {','ClickFailureDetail(reason,down,up) {');
+- const condition=/if !detection.region && ManualFallbackAllowed\(detection.status\) && epoch = IntentEpoch\s*&& hook.InProgress && ClickStillCurrent\(c\) && TickNow\(\)-c.releasedAt <= 1000/;
++ const condition=/if !detection.region && RootFallbackAllowed\(detection.status\) && epoch = IntentEpoch\s*&& hook.InProgress && ClickStillCurrent\(c\) && TickNow\(\)-c.releasedAt <= 1750/;
+  assert.match(mouse,condition);
+  assert.equal((mouse.match(/DetectTabStrip\(c\)/g)||[]).length,2);
+  assert.equal((mouse.match(/releasedAt := TickNow\(\)/g)||[]).length,1);
+  assert.match(mouse,/detection.firstStatus := first.status/);
++ assert.match(mouse,/ManualFallbackAllowed\(first.status\)\s*&& detection.status = "root-provider-unavailable"/);
++ assert.match(mouse,/epoch = IntentEpoch && hook.InProgress && ClickStillCurrent\(c\) && TickNow\(\)-c.releasedAt <= 1000/);
+  assert.match(mouse,/if epoch != IntentEpoch\s*return\s*region := detection.region/);
+  assert.match(mouse,/if hook.InProgress && region && BrowserHwnd\(\) = pressedHwnd && RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
+  for(const status of ['uia-point-unavailable','uia-root-unavailable','uia-error-create','uia-error-point','uia-error-root'])assert.ok(manual.has(status));
+--- 0.9.6/Tests/native-tab-proof.test.js
++++ 0.9.7/Tests/native-tab-proof.test.js
+@@ -0,0 +1,108 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
++const s=read('../AutoHotkey/TabStrip.ahk'),a=read('../AutoHotkey/TabCopy.ahk');
++const blocks=(src,x,y)=>src.slice(src.indexOf(x),src.indexOf(y,src.indexOf(x)+x.length));
++const allow=blocks(s,'RootFallbackAllowed(status) {','RootContainerRole(role) {');
++const container=blocks(s,'RootContainerRole(role) {','RootRectContains(rect,c) {');
++const containers=new Set([...container.matchAll(/role = (\d+)/g)].map(m=>+m[1]));
++const alternate=new Set([...allow.matchAll(/status = "([^"]+)"/g)].map(m=>m[1]));
++const click={px:115,py:25,dpi:96,y:25,hwnd:9};
++const bounds=[0,0,240,40], outside=[250,0,300,40];
++const n=(role,children=[],options={})=>({role,children,rect:bounds,pid:7,hwnd:0,visible:true,...options});
++const root=(...children)=>n(50032,children,{hwnd:9});
++const tab=(children=[],options={})=>n(50019,children,options);
++const list=(...children)=>n(50018,children);
++// Independent policy model for fixtures: NOT a COM/Windows execution.
++function prove(tree,{point=click,limit=512,maxDepth=12,active=()=>true,live=true}={}){
++ let selected=0,seen=0;
++ const hit=([l,t,r,b])=>l<r&&t<b&&point.px>=l&&point.px<r&&point.py>=t&&point.py<b;
++ const valid=([l,t,r,b])=>hit([l,t,r,b])&&b-t<=70*point.dpi/96&&point.y+(t-point.py)/(point.dpi/96)>=-12&&point.y+(b-point.py)/(point.dpi/96)<=75;
++ function scan(node,depth,inList,inItem){
++  if(!active()||depth>maxDepth||node.children.length>limit-seen)return false;
++  for(const ch of node.children){
++   seen++;
++   if(!hit(ch.rect)||!ch.visible)continue;
++   if(ch.pid!==7||ch.hwnd&&ch.hwnd!==point.hwnd)return false;
++   if(ch.role===50019){
++    if(!inList||inItem||selected||!valid(ch.rect))return false;
++    selected++;
++    if(!scan(ch,depth+1,true,true))return false;
++   }else if(containers.has(ch.role)){
++    if(!scan(ch,depth+1,inList||ch.role===50018,inItem))return false;
++   }else if(inItem&&[50020,50006].includes(ch.role)){
++    if(!scan(ch,depth+1,true,true))return false;
++   }else return false;
++  }
++  return active();
++ }
++ return tree.pid===7&&tree.hwnd===point.hwnd&&scan(tree,0,false,false)&&selected===1&&live&&active();
++}
++test('root proof accepts actual tab, label, favicon, nested grouped/pinned tab, not generic wrappers alone',()=>{
++ const cases=[root(list(tab())),root(n(50025,[n(50033,[list(n(50026,[tab([n(50020),n(50006)])]))])])),root(list(tab(),tab([],{rect:outside})))];
++ for(const tree of cases)assert.equal(prove(tree),true);
++ for(const tree of [root(n(50025)),root(list(n(50025))),root(tab()),root(list(n(50020))),root(list(tab([],{rect:[0,0,240,80]})))])assert.equal(prove(tree),false);
++ assert.deepEqual([...containers].sort(),[50018,50025,50026,50032,50033,50037]);
++});
++test('root proof rejects close control, overlapping interactive siblings, page tabs, other process/window, occlusion and ambiguous items',()=>{
++ for(const tree of [
++  root(list(tab([n(50000)]))),root(list(tab([n(50020,[n(50000)])]))),root(list(tab(),n(50000))),
++  root(list(tab(),n(50020))),root(n(50030,[list(tab())])),root(n(50004,[list(tab())])),root(n(50021,[list(tab())])),
++  root(list(tab([],{pid:8}))),root(list(tab([],{hwnd:10}))),root(list(tab([],{visible:false}))),
++  root(list(tab(),tab())),root(list(tab([tab()]))),root(list(tab(),n(99999)))
++ ])assert.equal(prove(tree),false);
++ assert.equal(prove(root(list(tab([n(50000,[],{rect:outside})])))),true);
++ assert.equal(prove(root(list(tab())),{live:false}),false);
++});
++test('same remembered point proof, invalidation and finite scan limits',()=>{
++ const tree=root(list(tab()));
++ assert.equal(prove(tree,{point:{...click,liveMouse:{x:9999,y:-9999}}}),true);
++ assert.equal(prove(tree,{active:()=>false}),false);
++ let checks=0;assert.equal(prove(tree,{active:()=>++checks<4}),false);
++ assert.equal(prove(tree,{maxDepth:1}),false);
++ assert.equal(prove(tree,{limit:1}),false);
++ assert.equal(prove(tree,{point:{...click,hwnd:10}}),false);
++});
++test('root alternate only for incomplete and generic hit, with positive deny and manual fallback veto',()=>{
++ for(const status of ['uia-no-tab-ancestor','uia-native-root-unverified','uia-wrapper-no-tab-item','uia-budget-exceeded','uia-error-role','uia-error-ancestry','uia-not-tab-role-50032','uia-not-tab-role-50037'])assert.ok(alternate.has(status));
++ for(const status of ['uia-interactive-boundary-50000','uia-not-tab-role-50030','uia-not-tab-role-50004','uia-not-tab-role-50005','uia-not-tab-role-50021','uia-pid-mismatch','uia-other-native-window','uia-tab-rectangle-invalid','root-blocked-role-50000'])assert.ok(!alternate.has(status));
++ const mouse=blocks(a,'MouseUp() {','ClickFailureDetail(reason,down,up) {');
++ assert.match(mouse,/!detection.region && RootFallbackAllowed\(detection.status\)/);
++ assert.match(mouse,/DetectNativeTabFromRoot\(c,\(\) => epoch = IntentEpoch && hook.InProgress && ClickStillCurrent\(c\)\)/);
++ assert.match(mouse,/ManualFallbackAllowed\(first.status\)\s*&& detection.status = "root-provider-unavailable"/);
++ assert.equal((mouse.match(/DetectNativeTabFromRoot\(/g)||[]).length,1);
++ assert.match(s,/deadline:Min\(c.releasedAt\+2700,TickNow\(\)\+1200\)/);
++ assert.match(s,/depth > 12 \|\| !RootSearchAlive\(st\)/);
++ assert.match(s,/length > 512-st.visited/);
++ assert.match(s,/scanStarted := true\s*if !RootSearchChildren/);
++ assert.match(s,/scanStarted \? "root-provider-error" : "root-provider-unavailable"/);
++ assert.match(s,/ComCall\(8,node,"Int",2,"Ptr",condition,"Ptr",cache/);
++ assert.match(s,/if !inList \|\| inItem \|\| !RootTabRect\(rect,c\) \|\| st.item/);
++ assert.match(s,/pid != st.pid \|\| \(native && native != c.hwnd\)/);
++ assert.match(s,/rect.l != old.l \|\| rect.t != old.t \|\| rect.r != old.r \|\| rect.b != old.b/);
++ assert.match(s,/if !RootSearchAlive\(st\)\s*return TabProof\("root-budget-or-context"/);
++});
++test('point capture is one physical sample and DPI context is restored; guard does not inspect later mouse',()=>{
++ const context=blocks(a,'Context(hovered := false) {','PhysicalClientGeometry(hwnd) {');
++ assert.equal((context.match(/GetPhysicalCursorPos/g)||[]).length,1);
++ assert.doesNotMatch(context,/MouseGetPos/);
++ assert.match(context,/WindowFromPhysicalPoint","Int64",NumGet\(pt,0,"Int64"\)/);
++ assert.match(context,/x := \(px-physical.x\)\/scale, y := \(py-physical.y\)\/scale/);
++ const geometry=blocks(a,'PhysicalClientGeometry(hwnd) {','IsTabStripCandidate(c) {');
++ assert.match(geometry,/finally \{\s*if previous\s*DllCall\("User32\\SetThreadDpiAwarenessContext","Ptr",previous,"Ptr"\)/);
++ assert.doesNotMatch(blocks(a,'ClickStillCurrent(click) {','RecordOperation(key,message) {'),/MouseGetPos|\bContext\(|GetPhysicalCursorPos|WindowFromPhysicalPoint/);
++});
++test('new root proof requests numeric metadata only; no commands, keyboard or text access in proof',()=>{
++ const proof=s.slice(s.indexOf('RootFallbackAllowed(status) {'));
++ assert.match(proof,/for property in \[30002,30003,30001,30022,30020\]/);
++ assert.doesNotMatch(proof,/CurrentName|A_Clipboard|WinGetTitle|SendInput|SendChord|SetTimer|FileAppend/);
++ assert.match(proof,/if st.item\s*ObjRelease\(st.item\)/);
++ assert.match(proof,/if children\s*ObjRelease\(children\)/);
++});
++
++test('startup root-geometry fixture provides the DPI and point fields required by the pure proof',()=>{
++ const self=blocks(a,'SelfTest() {','SendChord(letter) {');
++ assert.match(self,/sample := \{[^}]*dpi:96[^}]*px:220[^}]*py:122/);
++ assert.match(self,/RootTabRect\([^\n]+sample\)/);
++});
+--- 0.9.6/Tests/stable-baseline-regression.test.js
++++ 0.9.7/Tests/stable-baseline-regression.test.js
+@@ -15,7 +15,8 @@
+ test('unchanged portions of accepted 0.8.3 click guard, Win32 emission, hotkeys and event routing are preserved exactly',()=>{
+  const source=normal('../AutoHotkey/TabCopy.ahk');
+  const blocks=[
+-  ['BrowserHwnd() {','Calibrate() {','2c723049adafda367db585469a194489c263ce500cbe7600245a98cca3173552'],
++  ['BrowserHwnd() {','Context(hovered := false) {','ccdd91e2a82887c53998e81b865985993065406842225e1de0e718931f46fa0c'],
++  ['IsTabStripCandidate(c) {','Calibrate() {','c91a59adb315759bfbb2341c9a9fa25916370d9410545708db97e2e65f8bb74b'],
+   ['ClearIntent(*) {','MouseUp() {','baa3fac55df09c9f954907514350877b90d6aef083f5832528016ca5ddb9f0b5'],
+   ['TickNow() {','Toggle(*) {','1d4797c8c290783ebc098bf9919bc82e25d860140ec01bd4ef20db7c1f72bf17'],
+   ['BuildChord(letter,','SelfTest() {','9bd16be41dc7c791f5c392ebcb45e19f4d914ed04df2e840b757a13b5d1a5b1c'],
+@@ -28,6 +29,9 @@
+  }
+  assert.equal(hash(source.slice(source.indexOf('#HotIf IntentActive()'))),'a1188ac7330a5a62bd1d66e2d8283f4945b0ed394954c57c409cc93fdae329b6');
+  assert.equal(hash(read('../Documentation/History/Cycle-030/TabStrip-0.9.4.ahk.txt')),'25cba54482e09ee3c1c29d87e0de6e7dd925b07efd4fcd7482ae020b9452e001');
++ // Cycle 032 preserves the complete point/caption detector from verified 0.9.6.
++ const original=read('../AutoHotkey/TabStrip.ahk').subarray(0,11052);
++ assert.equal(hash(original),'2c03d7b8441b7315f262ce8a4a28dfa8c6a5359e3f7b10f46402d9b4f25dc135');
+  const detector=normal('../AutoHotkey/TabStrip.ahk');
+  assert.equal(hash(detector.slice(0,detector.indexOf('; UIA TabItem can contain'))),'9552c565ad2421f696a215c7da245b51091457033acc35c39c7413f4172c582e');
+  const worker=normal('../Extension/background.js');
+--- 0.9.6/package.json
++++ 0.9.7/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "tabcopy",
+-  "version": "0.9.6",
++  "version": "0.9.7",
+   "private": true,
+   "type": "module",
+   "scripts": {

@@ -1,0 +1,775 @@
+--- 0.8.2/AutoHotkey/TabCopy.ahk
++++ 0.8.3/AutoHotkey/TabCopy.ahk
+@@ -9,7 +9,6 @@
+ Enabled := false
+ Regions := Map()
+ ConfigPath := A_ScriptDir "\TabCopy.ini"
+-ArmedRegion := 0
+ ArmedClick := 0
+ ResolvingClick := 0
+ PendingCommand := 0
+@@ -39,7 +38,7 @@
+ try {
+     SelfTest()
+ } catch Error as e {
+-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.2", "Iconx")
++    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.3", "Iconx")
+     ExitApp(1)
+ }
+ if A_Args.Length = 1 && A_Args[1] = "--self-test"
+@@ -61,16 +60,16 @@
+     A_TrayMenu.Add("Limpar calibrações", ResetRegions)
+     A_TrayMenu.Add("Instruções", ShowHelp)
+     Enabled := true
+-    A_IconTip := "TabCopy 0.8.2 — ativo"
++    A_IconTip := "TabCopy 0.8.3 — ativo"
+     Ready := true
+ } catch Error as e {
+     Ready := false
+     Enabled := false
+-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.2", "Iconx")
++    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.3", "Iconx")
+     ExitApp(1)
+ }
+ ; Notification is optional and must not prevent startup.
+-try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X. Calibração somente se necessário.", "TabCopy 0.8.2")
++try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.8.3")
+ 
+ BrowserHwnd() {
+     global Ready
+@@ -155,43 +154,42 @@
+     }
+     Enabled := true
+     LastDetection := "Contingência manual configurada."
+-    A_IconTip := "TabCopy 0.8.2 — ativo"
++    A_IconTip := "TabCopy 0.8.3 — ativo"
+     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
+-}
+-InTabStrip(hovered := false) {
+-    global Ready, Enabled, Regions, ArmedRegion
+-    if !IsSet(Ready) || !Ready || !IsSet(Enabled) || !Enabled || !IsSet(Regions)
+-        return false
+-    c := Context(hovered)
+-    if hovered
+-        return IsTabStripCandidate(c)
+-    return IsSet(ArmedRegion) && IsObject(ArmedRegion) && RegionContains(ArmedRegion,c)
+ }
+ ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
+ ; Hovering alone does not arm. Every other click clears the previous intent.
+ ClearIntent(*) {
+-    global ArmedHwnd, IntentHook, PressHwnd, Busy, CancelDispatch, ArmedRegion, IntentEpoch, Resolving, ResolvingHwnd, PressContext, ArmedClick, ResolvingClick, PendingCommand, LastDispatch
+-    if IsObject(PendingCommand)
+-        RecordOperation(PendingCommand.key, PendingCommand.operation " | cancelado: clique invalidado durante detecção")
+-    PendingCommand := 0
+-    ArmedClick := 0
+-    ResolvingClick := 0
+-    IntentEpoch += 1
+-    Resolving := false
+-    ResolvingHwnd := 0
+-    PressContext := 0
+-    ArmedRegion := 0
+-    if IsSet(Busy) && Busy
+-        CancelDispatch := true
+-    ArmedHwnd := 0
+-    PressHwnd := 0
+-    if IsSet(IntentHook) && IsObject(IntentHook) && IntentHook.InProgress
+-        IntentHook.Stop()
++    global ArmedHwnd, IntentHook, PressHwnd, Busy, CancelDispatch, IntentEpoch, Resolving, ResolvingHwnd, PressContext, ArmedClick, ResolvingClick, PendingCommand, LastDispatch
++    ; A later click cannot interleave with invalidation of the previous epoch.
++    wasCritical := A_IsCritical
++    if !wasCritical
++        Critical("On")
++    try {
++        if IsObject(PendingCommand)
++            RecordOperation(PendingCommand.key, PendingCommand.operation " | cancelado: clique invalidado durante detecção")
++        PendingCommand := 0
++        ArmedClick := 0
++        ResolvingClick := 0
++        IntentEpoch += 1
++        Resolving := false
++        ResolvingHwnd := 0
++        PressContext := 0
++        if IsSet(Busy) && Busy
++            CancelDispatch := true
++        ArmedHwnd := 0
++        PressHwnd := 0
++        if IsSet(IntentHook) && IsObject(IntentHook) && IntentHook.InProgress
++            IntentHook.Stop()
++    } finally {
++        if !wasCritical
++            Critical("Off")
++    }
+ }
+ NewIntentHook() {
+     ; New instance per click. No asynchronous callbacks may invalidate a
+     ; later selection or race with Ctrl+C/V. Other keys end the guard.
+-    hook := InputHook("V L0 I1 T30")
++    hook := InputHook("V L0 I1 T3")
+     hook.KeyOpt("{All}", "E")
+     hook.KeyOpt("{Ctrl}{LCtrl}{RCtrl}{Shift}{LShift}{RShift}{c}{v}{x}", "-E")
+     ; Remove E from both VK and SC: options are cumulative in InputHook.
+@@ -228,7 +226,7 @@
+     }
+ }
+ MouseUp() {
+-    global PressHwnd, ArmedHwnd, IntentHook, Ready, ArmedRegion, IntentEpoch, Resolving, LastDetection, Regions, PressContext, ResolvingHwnd, ArmedClick, ResolvingClick, PendingCommand
++    global PressHwnd, ArmedHwnd, IntentHook, Ready, IntentEpoch, Resolving, LastDetection, Regions, PressContext, ResolvingHwnd, ArmedClick, ResolvingClick, PendingCommand
+     if !IsSet(Ready) || !Ready || !IsSet(PressHwnd)
+         return
+     ; Eliminate the interval with neither a press nor a resolving guard.
+@@ -247,10 +245,13 @@
+             LastDetection := "clique não concluído na mesma janela"
+             return
+         }
+-        ; Rapid routing is available only after an actual stationary release,
+-        ; never from hover, drag, or optional manual geometry.
++        ; All three shortcuts require an actual click, never a drag/hover.
++        ; A manual fallback is valid only through its explicit region proof.
++        if !SameClick(c,down) {
++            LastDetection := "arraste ou geometria mudou; clique não armado"
++            return
++        }
+         c.releasedAt := releasedAt
+-        c.rapidEligible := SameClick(c,down) && !Regions.Has(c.key)
+         ResolvingHwnd := pressedHwnd
+         ResolvingClick := c
+         IntentHook := NewIntentHook()
+@@ -291,8 +292,7 @@
+                 return
+             region := detection.region
+             LastDetection := detection.status
+-            if hook.InProgress && region && BrowserHwnd() = pressedHwnd && RegionContains(region,c) && ClickWindowCurrent(c) {
+-                ArmedRegion := region
++            if hook.InProgress && region && BrowserHwnd() = pressedHwnd && RegionContains(region,c) && ClickStillCurrent(c) {
+                 ArmedClick := c
+                 ArmedHwnd := pressedHwnd
+             } else {
+@@ -332,11 +332,11 @@
+     ; Resume a captured shortcut only after this click's proof was published.
+     ; No waiting on an interrupted detector, no timer or repeated command.
+     if IsObject(request)
+-        Dispatch(request.operation,request.key,epoch,request.route)
++        Dispatch(request.operation,request.key,epoch)
+ }
+ ; A proven click, its foreground window and generation remain the authority.
+-; No cursor requirement during proof publication. At keydown, a stationary
+-; auto/caption click gets a short off-row route; normal row routing remains.
++; The last valid completed click, never live pointer position, determines
++; contextual eligibility for 3000 ms. No on-row extension or alternate route.
+ TickNow() {
+     return DllCall("Kernel32\GetTickCount64","UInt64")
+ }
+@@ -354,31 +354,14 @@
+         return false
+     }
+ }
+-CursorInClickRow(click, wide := false) {
+-    try {
+-        MouseGetPos(&mx,&my,&under)
+-        if !under || DllCall("User32\GetAncestor", "Ptr",under,"UInt",2,"Ptr") != click.hwnd
+-            return false
+-        x := (mx-click.wx)*96/click.dpi, y := (my-click.wy)*96/click.dpi
+-        return KeyboardRowContains(click,x,y,wide)
+-    } catch {
+-        return false
+-    }
+-}
+-ClickStillCurrent(click, wide := false, allowRapid := false) {
+-    if !ClickWindowCurrent(click)
+-        return false
+-    if CursorInClickRow(click,wide)
+-        return "faixa"
+-    if allowRapid && RapidClickEligible(click,TickNow())
+-        return "rapida"
+-    return false
++ClickStillCurrent(click) {
++    return ClickWithinWindow(click,TickNow()) && ClickWindowCurrent(click)
+ }
+ TabIntent(key := "v") {
+     global ArmedHwnd, IntentHook, ArmedClick, Ready, Enabled
+     if !Ready || !Enabled || !IsSet(ArmedHwnd) || !ArmedHwnd || !IsSet(IntentHook) || !IsObject(IntentHook) || !IntentHook.InProgress
+         return false
+-    return ClickStillCurrent(ArmedClick,true,true)
++    return ClickStillCurrent(ArmedClick)
+ }
+ IntentActive() {
+     global ArmedHwnd, IntentHook, Resolving
+@@ -392,27 +375,16 @@
+     ; Suppress auto-repeat of the already captured shortcut while waiting.
+     if IsSet(Busy) && Busy && DispatchKey = key && BrowserHwnd() = DispatchHwnd
+         return true
+-    if Resolving && PendingShortcutContext()
+-        return true
+-    if TabIntent(key)
+-        return true
+-    ; Paste retains its additional protection against leaking a packet.
+-    return key = "v" && ProtectedPasteContext()
++    ; Same gate for C, X and V. A pending candidate reserves at most one
++    ; command; it may only be delivered after the semantic region is proven.
++    return Resolving ? PendingShortcutContext() : TabIntent(key)
+ }
+ PendingShortcutContext() {
+     global Resolving, ResolvingClick, IntentHook
+-    if !Resolving || !IsObject(IntentHook) || !IntentHook.InProgress || !IsObject(ResolvingClick) || ResolvingClick.y > 55
+-        return false
+-    return ClickStillCurrent(ResolvingClick,true,CaptionCandidate(ResolvingClick))
+-}
+-ProtectedPasteContext() {
+-    global Resolving, ResolvingClick, ArmedClick, IntentHook
+-    click := Resolving ? ResolvingClick : ArmedClick
+-    if !IsObject(click) || !IsObject(IntentHook) || !IntentHook.InProgress
+-        return false
+-    ; Unproven clicks outside the conservative caption candidate band
+-    ; retain only original row protection. Actual proof is still required.
+-    return ClickStillCurrent(click,true,!Resolving || CaptionCandidate(click))
++    if !Resolving || !IsObject(IntentHook) || !IntentHook.InProgress || !IsObject(ResolvingClick)
++        return false
++    ; The upper candidate is only provisional, not proof of a valid tab click.
++    return IsTabStripCandidate(ResolvingClick) && ClickStillCurrent(ResolvingClick)
+ }
+ RecordOperation(key,message) {
+     global OperationLog, RecentOperations, LastDispatch, LastDetection
+@@ -426,10 +398,15 @@
+ }
+ NativeShortcut(key) {
+     global ArmedHwnd, IntentHook, Resolving
+-    status := Resolving ? "reconhecimento pendente" : !ArmedHwnd ? "sem clique confirmado" : !IsObject(IntentHook) ? "sem guard" : !IntentHook.InProgress ? "guard encerrado: " IntentHook.EndReason : "janela/faixa inválida ou intenção rápida expirada"
+-    status .= NativeGeometry()
+-    RecordOperation(key, key " | nativo: " status)
+-    ClearIntent()
++    Critical("On")
++    try {
++        status := Resolving ? "reconhecimento pendente" : !ArmedHwnd ? "sem clique confirmado" : !IsObject(IntentHook) ? "sem guard" : !IntentHook.InProgress ? "guard encerrado: " IntentHook.EndReason : "janela inválida ou intenção de 3 s expirada"
++        status .= NativeGeometry()
++        RecordOperation(key, key " | nativo: " status)
++        ClearIntent()
++    } finally {
++        Critical("Off")
++    }
+ }
+ NativeGeometry() {
+     global ArmedClick, ResolvingClick
+@@ -478,7 +455,7 @@
+     global Enabled, Regions
+     ClearIntent()
+     Enabled := !Enabled
+-    A_IconTip := Enabled ? "TabCopy 0.8.2 — ativo" : "TabCopy 0.8.2 — desativado"
++    A_IconTip := Enabled ? "TabCopy 0.8.3 — ativo" : "TabCopy 0.8.3 — desativado"
+     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
+ }
+ ResetRegions(*) {
+@@ -517,7 +494,7 @@
+     }
+     ClearIntent()
+     Enabled := false
+-    A_IconTip := "TabCopy 0.8.2 — desativado"
++    A_IconTip := "TabCopy 0.8.3 — desativado"
+     CopyLetter := x, PasteLetter := y, CutLetter := z
+     try {
+         IniWrite(x, ConfigPath, "Shortcuts", "Copy")
+@@ -556,10 +533,6 @@
+     captionRegion := {kind:"caption",hwnd:1,key:sample.key,wx:100,wy:100,ww:800,wh:600,center:22}
+     if !RegionContains(captionRegion,sample)
+         throw Error("Região de espaço vazio inválida")
+-    if !KeyboardRowContains(sample,300,33) || KeyboardRowContains(sample,300,60) || KeyboardRowContains(sample,-1,22)
+-        throw Error("Faixa contextual de teclado inválida")
+-    if !KeyboardRowContains(sample,300,48,true) || KeyboardRowContains(sample,300,60,true)
+-        throw Error("Faixa comum de atalhos inválida")
+     sample.x := 700
+     if CaptionCandidate(sample) || RegionContains(captionRegion,sample)
+         throw Error("Controles da janela não excluídos")
+@@ -570,12 +543,11 @@
+     sample.py := 122, sample.ww := 900
+     if RegionContains(region,sample)
+         throw Error("Geometria antiga aceita")
+-    recent := {rapidEligible:true,releasedAt:10000}
+-    if !RapidClickEligible(recent,10000) || !RapidClickEligible(recent,11500) || RapidClickEligible(recent,11501) || RapidClickEligible(recent,9999)
+-        throw Error("Validade da intenção rápida inválida")
+-    recent.rapidEligible := false
+-    if RapidClickEligible(recent,10000) || RapidClickEligible({},10000)
+-        throw Error("Intenção não comprovada ampliada")
++    recent := {releasedAt:10000}
++    if !ClickWithinWindow(recent,10000) || !ClickWithinWindow(recent,12999) || !ClickWithinWindow(recent,13000) || ClickWithinWindow(recent,13001) || ClickWithinWindow(recent,9999)
++        throw Error("Validade de 3 s da intenção inválida")
++    if ClickWithinWindow(0,10000) || ClickWithinWindow({},10000)
++        throw Error("Intenção sem clique aceito")
+     if !SourceClipboardReady(-1,0) || SourceClipboardReady(42,42) || SourceClipboardReady(42,0) || SourceClipboardReady(0,42) || !SourceClipboardReady(42,43)
+         throw Error("Proteção de clipboard inválida")
+     for letter in ["K","U","X"] {
+@@ -624,7 +596,7 @@
+         return 0
+     }
+ }
+-Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {
++Dispatch(operation, key, expectedEpoch := 0) {
+     global CopyLetter, PasteLetter, CutLetter, LastDispatch, Busy, DispatchKey, DispatchHwnd, CancelDispatch, Resolving, PendingCommand, IntentEpoch, ArmedClick, IntentHook, SourceClipboardSeq
+     ; Bind the command to the proven click, not a fresh foreground window
+     ; which could differ after #HotIf. Publish Busy before yielding.
+@@ -645,17 +617,14 @@
+             ; The hotkey can interrupt MouseUp while COM is resolving. Return
+             ; immediately so that thread can resume. Keep only the first command.
+             if !IsObject(PendingCommand) {
+-                route := PendingShortcutContext()
+-                if !route && key = "v"
+-                    route := ProtectedPasteContext()
+-                if !route {
++                if !PendingShortcutContext() {
+                     RecordOperation(key, operation " | cancelado: contexto pendente mudou")
+                     return
+                 }
+-                PendingCommand := {operation:operation,key:key,route:route}
++                PendingCommand := {operation:operation,key:key}
+                 if operation != "paste"
+                     SourceClipboardSeq := ClipboardSequence()
+-                RecordOperation(key, operation " | aguardando reconhecimento do clique | rota: " route)
++                RecordOperation(key, operation " | aguardando reconhecimento do clique")
+             }
+             return
+         }
+@@ -666,17 +635,12 @@
+         }
+         ; Consume intent immediately, before sending or waiting.
+         intended := TabIntent(key)
+-        ; The physical shortcut was already accepted during the lookup. It
+-        ; may finish after the rapid interval, but only for that same epoch,
+-        ; live guard and confirmed window. No pointer/timing re-guess.
+-        if expectedEpoch && IsObject(ArmedClick) && IsObject(IntentHook) && IntentHook.InProgress && ClickWindowCurrent(ArmedClick) {
+-            if acceptedRoute = "faixa" || (acceptedRoute = "rapida" && ArmedClick.rapidEligible)
+-                intended := acceptedRoute
+-        }
++        ; Revalidate queued commands using the exact same deadline and proof.
++        ; No accepted-route bypass after expiry or a newer click.
+         target := IsObject(ArmedClick) ? ArmedClick.hwnd : 0
+         if operation != "paste"
+             SourceClipboardSeq := ClipboardSequence()
+-        RecordOperation(key, operation " | interceptado | intenção: " (intended ? intended : "não"))
++        RecordOperation(key, operation " | interceptado | intenção: " (intended ? "clique" : "não"))
+         ClearIntent()
+         DispatchKey := key
+         DispatchHwnd := target
+@@ -689,6 +653,11 @@
+         hwnd := DispatchHwnd
+         if !hwnd {
+             RecordOperation(key, operation " | cancelado: sem janela ativa")
++            return
++        }
++        if !intended {
++            RecordOperation(key, operation " | cancelado: intenção não confirmada")
++            TrayTip("Clique na barra de abas e repita o atalho. Atalho não enviado à extensão.", "TabCopy")
+             return
+         }
+         ; An intercepted shortcut must never be replayed as native copy/cut
+@@ -739,11 +708,6 @@
+             RecordOperation(key, operation " | nativo: clipboard comum")
+             return
+         }
+-        if !intended {
+-            RecordOperation(key, operation " | cancelado: intenção não confirmada")
+-            TrayTip("Clique na barra de abas e repita o atalho. Atalho não enviado à extensão.", "TabCopy")
+-            return
+-        }
+         letter := operation = "copy" ? CopyLetter : operation = "cut" ? CutLetter : PasteLetter
+         if operation != "paste"
+             SourceClipboardSeq := ClipboardSequence()
+@@ -785,10 +749,10 @@
+         recent .= entry "`n"
+     c := Context()
+     contextText := c ? "Chrome reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela Chrome ativa (normal se abriu pelo menu)."
+-    MsgBox("AHK " A_AhkVersion " | TabCopy 0.8.2`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
++    MsgBox("AHK " A_AhkVersion " | TabCopy 0.8.3`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
+ }
+ ShowHelp(*) {
+-    MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique habilita uma operação por até 30 segundos na faixa. Depois de clique automático reconhecido, você pode já mover o cursor e apertar Ctrl+C/V/X em até 1,5 s, enquanto a janela clicada continuar ativa.`nClique em texto ou use outras teclas para voltar à edição normal. Fora da faixa após 1,5 s, o atalho é nativo. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual prepara transferência; Ctrl+V abre no destino; o fechamento é automático quando o canal local confirma; caso contrário, confira e conclua pelo popup da origem. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva é específica por monitor, DPI e modo.", "TabCopy")
++    MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual prepara transferência; Ctrl+V abre no destino; o fechamento é automático quando o canal local confirma; caso contrário, confira e conclua pelo popup da origem. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva é específica por monitor, DPI e modo.", "TabCopy")
+ }
+ #HotIf IntentActive()
+ ~$c::ClearIntent()
+--- 0.8.2/AutoHotkey/TabStrip.ahk
++++ 0.8.3/AutoHotkey/TabStrip.ahk
+@@ -41,19 +41,11 @@
+         return c.x >= 40 && c.x <= c.w-100 && c.y >= 0 && c.y <= 55 && Abs(c.y-r.center) <= 16
+     return c.px >= r.left && c.px < r.right && c.py >= r.top && c.py < r.bottom
+ }
+-; Pure row check for keyboard routing AFTER a verified click. A pointer may
+-; move horizontally between tabs or blank space. RapidClickEligible is a
+-; separate, bounded exception after a stationary release in automatic mode.
+-KeyboardRowContains(click,x,y,wide := false) {
+-    if x < 0 || x >= click.w || y < 0 || y > 70
+-        return false
+-    return y <= Max(55,click.y) && (wide || Abs(y-click.y) <= 16)
+-}
+-; Pure policies; time is monotonic milliseconds since boot, supplied by
+-; caller. The 1500 ms budget is from release, never from delayed proof.
+-RapidClickEligible(click, now) {
+-    return IsObject(click) && click.HasOwnProp("rapidEligible") && click.rapidEligible
+-        && click.HasOwnProp("releasedAt") && now >= click.releasedAt && now-click.releasedAt <= 1500
++; Pure click deadline; monotonic time from actual release, never proof or hover.
++; Caller must separately establish a valid completed click and window proof.
++ClickWithinWindow(click, now) {
++    return IsObject(click) && click.HasOwnProp("releasedAt")
++        && now >= click.releasedAt && now-click.releasedAt <= 3000
+ }
+ ; -1: session did not capture a source command; 0: sequence unknown.
+ ; Any changed nonzero sequence is only a lower-bound freshness check.
+--- 0.8.2/Extension/manifest.json
++++ 0.8.3/Extension/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "manifest_version": 3,
+   "name": "TabCopy",
+-  "version": "0.8.2",
++  "version": "0.8.3",
+   "minimum_chrome_version": "116",
+   "description": "Copia e move abas localmente, com confirmação nativa de recebimento.",
+   "permissions": [
+--- 0.8.2/Extension/popup.html
++++ 0.8.3/Extension/popup.html
+@@ -1 +1 @@
+-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>TabCopy</title><style>body{font:14px system-ui;min-width:290px;padding:12px}button{display:block;width:100%;padding:10px;margin:8px 0}p{overflow-wrap:anywhere}#transfer{border-top:1px solid #888;padding-top:8px}#finish{font-weight:bold}</style></head><body><h2>TabCopy 0.8.2</h2><button id="copy">Copiar abas</button><button id="paste">Colar abas</button><button id="cut">Preparar transferência</button><section id="transfer" hidden><p id="pending"></p><label><input id="confirm" type="checkbox"> Conferi todas as abas no destino e autorizo fechar as originais (inclusive a janela, se forem todas).</label><button id="finish" disabled>Concluir transferência</button><button id="cancel">Cancelar transferência</button></section><p id="shortcuts"></p><p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p><p id="status" role="status">Somente HTTP/HTTPS. Preserva fixação e grupos selecionados; não preserva formulários ou sessões.</p><script src="popup.js"></script></body></html>
++<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>TabCopy</title><style>body{font:14px system-ui;min-width:290px;padding:12px}button{display:block;width:100%;padding:10px;margin:8px 0}p{overflow-wrap:anywhere}#transfer{border-top:1px solid #888;padding-top:8px}#finish{font-weight:bold}</style></head><body><h2>TabCopy 0.8.3</h2><button id="copy">Copiar abas</button><button id="paste">Colar abas</button><button id="cut">Preparar transferência</button><section id="transfer" hidden><p id="pending"></p><label><input id="confirm" type="checkbox"> Conferi todas as abas no destino e autorizo fechar as originais (inclusive a janela, se forem todas).</label><button id="finish" disabled>Concluir transferência</button><button id="cancel">Cancelar transferência</button></section><p id="shortcuts"></p><p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p><p id="status" role="status">Somente HTTP/HTTPS. Preserva fixação e grupos selecionados; não preserva formulários ou sessões.</p><script src="popup.js"></script></body></html>
+--- 0.8.2/Iniciar-TabCopy.cmd
++++ 0.8.3/Iniciar-TabCopy.cmd
+@@ -13,10 +13,10 @@
+  pause
+  exit /b 1
+ )
+-echo Iniciando TabCopy 0.8.2...
++echo Iniciando TabCopy 0.8.3...
+ rem AHK verifies ABI internally and reports startup errors in a dialog.
+ rem Do not launch a separate self-test process or depend on console handles.
+-start "TabCopy 0.8.2" "%AHK%" "%SCRIPT%"
++start "TabCopy 0.8.3" "%AHK%" "%SCRIPT%"
+ if errorlevel 1 (
+  echo Nao foi possivel iniciar o AutoHotkey.
+  pause
+--- 0.8.2/Tests/ahk-auto.test.js
++++ 0.8.3/Tests/ahk-auto.test.js
+@@ -5,14 +5,14 @@
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+ test('static: automatic mode starts enabled with no required regions',()=>{
+- assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.8\.2 — ativo"\s*Ready := true/);
++ assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.8\.3 — ativo"\s*Ready := true/);
+  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
+  assert.match(section('ResetRegions(*) {','ReadLetter(name, fallback) {'),/IniDelete\(ConfigPath, "Regions"\)/);
+ });
+ test('static: UIA consulted only in completed click handler, never in HotIf predicates',()=>{
+  assert.equal((s.match(/DetectTabStrip\(c\)/g)||[]).length,1);
+  assert.match(section('MouseUp() {','TabIntent(key'),/DetectTabStrip\(c\)/);
+- assert.doesNotMatch(section('InTabStrip(hovered := false) {','ClearIntent(*) {'),/DetectTabStrip|ComCall/);
++ assert.doesNotMatch(section('ClickStillCurrent(click) {','RecordOperation(key,message) {'),/DetectTabStrip|ComCall/);
+  assert.doesNotMatch(s,/SetTimer\(/);
+ });
+ test('static: semantic types use Windows SDK constants and reject document ancestry',()=>{
+--- 0.8.2/Tests/ahk-caption.test.js
++++ 0.8.3/Tests/ahk-caption.test.js
+@@ -31,19 +31,18 @@
+  assert.doesNotMatch(start,/DllCall|DetectCaptionStrip/);
+ });
+ test('static: guarded paste never sends native Ctrl+V for a TabCopy packet or read failure',()=>{
+- const d=part(s,'Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++ const d=part(s,'Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+  assert.match(d,/native := false\s*if operation = "paste" \{\s*before := ClipboardSequence\(\)\s*try native := SubStr\(A_Clipboard,1,9\) != "TABCOPY::"\s*catch \{[\s\S]*?return\s*\}/);
+- assert.match(d,/if native \{\s*SourceClipboardSeq := -1\s*SendEvent\("\^v"\)[\s\S]*?return\s*\}\s*if !intended \{[\s\S]*?return\s*\}\s*letter :=/);
++ assert.match(d,/if !intended \{[\s\S]*?return\s*\}[\s\S]*if native \{\s*SourceClipboardSeq := -1\s*SendEvent\("\^v"\)[\s\S]*?return\s*\}\s*letter :=/);
+  assert.equal((d.match(/SendEvent\(/g)||[]).length,1);
+  assert.ok(d.indexOf('WaitRelease(key)')<d.indexOf('SubStr(A_Clipboard'));
+  assert.doesNotMatch(d,/native := !intended/);
+ });
+-test('static: protected paste captures unresolved or imprecise top click, not hover or other window',()=>{
+- const p=part(s,'ProtectedPasteContext() {','CancellationPending() {');
+- assert.match(s,/return key = "v" && ProtectedPasteContext\(\)/);
+- assert.match(p,/click := Resolving \? ResolvingClick : ArmedClick/);
+- assert.match(p,/!IsObject\(click\) \|\| !IsObject\(IntentHook\) \|\| !IntentHook.InProgress/);
+- assert.match(p,/ClickStillCurrent\(click,true,!Resolving \|\| CaptionCandidate\(click\)\)/);
++test('static: shared provisional capture protects paste but needs a completed click and real proof',()=>{
++ const p=part(s,'PendingShortcutContext() {','RecordOperation(key,message) {');
++ assert.match(s,/return Resolving \? PendingShortcutContext\(\) : TabIntent\(key\)/);
++ assert.match(p,/!Resolving \|\| !IsObject\(IntentHook\) \|\| !IntentHook.InProgress \|\| !IsObject\(ResolvingClick\)/);
++ assert.match(p,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
+  assert.match(part(s,'ClearIntent(*) {','NewIntentHook() {'),/ResolvingHwnd := 0[\s\S]*ArmedHwnd := 0/);
+ });
+ test('static: existing cut chord can be configured, default remains X and all three differ',()=>{
+--- 0.8.2/Tests/ahk-intent.test.js
++++ 0.8.3/Tests/ahk-intent.test.js
+@@ -6,7 +6,7 @@
+ test('static: both contextual shortcuts require intent, not geometry alone',()=>{
+   assert.match(s,/#HotIf ShortcutContext\("c"\)\s*\$\^c::Dispatch/);
+   assert.match(s,/#HotIf ShortcutContext\("v"\)\s*\$\^v::Dispatch/);
+-  assert.match(section('TabIntent(key := "v") {','IntentActive() {'),/ClickStillCurrent\(ArmedClick,true,true\)/);
++  assert.match(section('TabIntent(key := "v") {','IntentActive() {'),/ClickStillCurrent\(ArmedClick\)/);
+   assert.match(section('TabIntent(key := "v") {','IntentActive() {'),/!IntentHook\.InProgress/);
+ });
+ test('static: only complete click on same window can arm',()=>{
+@@ -16,14 +16,14 @@
+   assert.match(s,/#HotIf MouseDownNeeded\(\)\s*~\*LButton::MouseDown\(\)\s*#HotIf MouseUpNeeded\(\)\s*~\*LButton Up::MouseUp\(\)/);
+ });
+ test('static: input guard is visible, text buffer disabled, bounded and stopped',()=>{
+-  assert.match(s,/InputHook\("V L0 I1 T30"\)/);
++  assert.match(s,/InputHook\("V L0 I1 T3"\)/);
+   assert.match(s,/KeyOpt\("\{All\}", "E"\)/);
+   assert.match(s,/KeyOpt\("\{Ctrl\}\{LCtrl\}\{RCtrl\}\{Shift\}\{LShift\}\{RShift\}\{c\}\{v\}\{x\}", "-E"\)/);
+   assert.match(section('ClearIntent(*) {','NewIntentHook() {'),/IntentHook\.Stop\(\)/);
+   assert.doesNotMatch(s,/\.OnChar\s*:=|\.Input\b|SetTimer\(/);
+ });
+ test('static: capture consumes intent, repeat is guarded, click/focus changes cancel',()=>{
+-  const d=section('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++  const d=section('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+   assert.ok(d.indexOf('ClearIntent()')<d.indexOf('WaitRelease(key)'));
+   assert.match(d,/CancelDispatch \|\| BrowserHwnd\(\) != hwnd/);
+   assert.match(d,/SubStr\(A_Clipboard,1,9\) != "TABCOPY::"/);
+@@ -42,9 +42,9 @@
+   assert.doesNotMatch(s,/\.OnKeyDown\s*:=|\.OnEnd\s*:=/);
+   for(const key of ['c','v','x','+c','+v','+x','^+c','^+v','^+x']) assert.ok(s.includes('~$'+key+'::ClearIntent()'));
+ });
+-test('static: shared detected region for all operations',()=>{
+-  assert.match(section('InTabStrip(hovered := false) {','ClearIntent(*) {'),/RegionContains\(ArmedRegion,c\)/);
+-  assert.doesNotMatch(s,/InCopyStrip/);
++test('static: shared detected region proof for all operations',()=>{
++  assert.match(section('MouseUp() {','TickNow() {'),/region && BrowserHwnd\(\) = pressedHwnd && RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
++  assert.doesNotMatch(s,/InCopyStrip|InTabStrip\(/);
+ });
+ test('static: native fallback variants follow contextual variants and clear intent',()=>{
+   for (const key of ['c','v','x']) {
+@@ -54,7 +54,7 @@
+   assert.match(s,/#HotIf Ready && Enabled && BrowserHwnd\(\)\s*~\$\^c::NativeShortcut\("c"\)\s*~\$\^v::NativeShortcut\("v"\)/);
+ });
+ test('static: accepted operation is not redirected by subsequent mouse movement',()=>{
+-  const d=section('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++  const d=section('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+   assert.match(d,/intended := TabIntent\(key\)/);
+   assert.doesNotMatch(d.slice(d.indexOf('WaitRelease(key)')), /InTabStrip\(/);
+   assert.match(d,/CancelDispatch \|\| BrowserHwnd\(\) != hwnd/);
+--- 0.8.2/Tests/ahk-keyboard-routing.test.js
++++ 0.8.3/Tests/ahk-keyboard-routing.test.js
+@@ -4,35 +4,33 @@
+ const s=readFileSync(new URL('../AutoHotkey/TabCopy.ahk',import.meta.url),'utf8');
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const part=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+-test('static: C/V/X share capture while recognition is pending; only paste has extra packet protection',()=>{
++test('static: C/V/X share capture while recognition is pending and after proof',()=>{
+  const p=part('ShortcutContext(key) {','PendingShortcutContext() {');
+- assert.match(p,/if Resolving && PendingShortcutContext\(\)\s*return true\s*if TabIntent\(key\)\s*return true/);
+- assert.match(p,/return key = "v" && ProtectedPasteContext\(\)/);
+- const q=part('PendingShortcutContext() {','ProtectedPasteContext() {');
+- assert.match(q,/ResolvingClick.y > 55[\s\S]*return false\s*return ClickStillCurrent\(ResolvingClick,true,CaptionCandidate\(ResolvingClick\)\)/);
++ assert.match(p,/return Resolving \? PendingShortcutContext\(\) : TabIntent\(key\)/);
++ const q=part('PendingShortcutContext() {','RecordOperation(key,message) {');
++ assert.match(q,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
++ assert.doesNotMatch(p+q,/ProtectedPasteContext|MouseGetPos|CursorInClickRow/);
+ });
+ test('static: interrupted click lookup is allowed to finish; first captured command only, no polling',()=>{
+- const d=part('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
+- assert.match(d,/if Resolving \{[\s\S]*if !IsObject\(PendingCommand\) \{[\s\S]*PendingCommand := \{operation:operation,key:key,route:route\}[\s\S]*?return\s*\}/);
++ const d=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
++ assert.match(d,/if Resolving \{[\s\S]*if !IsObject\(PendingCommand\) \{[\s\S]*PendingCommand := \{operation:operation,key:key\}[\s\S]*?return\s*\}/);
+  assert.ok(d.indexOf('if Resolving')<d.indexOf('ClearIntent()'));
+  const m=part('MouseUp() {','ClickStillCurrent(click');
+- assert.match(m,/finally \{[\s\S]*Critical\("On"\)[\s\S]*if epoch = IntentEpoch \{\s*Resolving := false[\s\S]*if IsObject\(PendingCommand\)\s*request := PendingCommand[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch,request.route\)/);
++ assert.match(m,/finally \{[\s\S]*Critical\("On"\)[\s\S]*if epoch = IntentEpoch \{\s*Resolving := false[\s\S]*if IsObject\(PendingCommand\)\s*request := PendingCommand[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch\)/);
+  assert.doesNotMatch(s,/SetTimer\(/);
+ });
+ test('static: queued operation cannot survive a canceled click or different generation',()=>{
+  const c=part('ClearIntent(*) {','NewIntentHook() {');
+  assert.match(c,/PendingCommand := 0[\s\S]*ArmedClick := 0[\s\S]*ResolvingClick := 0[\s\S]*IntentEpoch \+= 1/);
+  assert.match(s,/expectedEpoch && expectedEpoch != IntentEpoch/);
+- assert.match(s,/hook.InProgress && region && BrowserHwnd\(\) = pressedHwnd && RegionContains\(region,c\) && ClickWindowCurrent\(c\)/);
++ assert.match(s,/hook.InProgress && region && BrowserHwnd\(\) = pressedHwnd && RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
+ });
+-test('static: confirmed click uses same window, geometry and DPI; row or bounded rapid route',()=>{
++test('static: confirmed click uses same window, geometry, DPI and deadline, no cursor query',()=>{
+  const p=part('ClickWindowCurrent(click) {','TabIntent(key');
+  assert.match(p,/GetForegroundWindow[\s\S]*WinGetClientPos[\s\S]*wx != click.wx \|\| wy != click.wy \|\| ww != click.ww \|\| wh != click.wh[\s\S]*GetDpiForWindow[\s\S]*WinGetMinMax/);
+- assert.match(p,/GetAncestor[\s\S]*KeyboardRowContains\(click,x,y,wide\)/);
+- assert.match(p,/if !ClickWindowCurrent\(click\)\s*return false[\s\S]*RapidClickEligible\(click,TickNow\(\)\)/);
+- assert.doesNotMatch(p,/DetectTabStrip|DetectCaptionStrip|GetMonitorInfo|RegionContains/);
+- assert.match(u,/return y <= Max\(55,click.y\) && \(wide \|\| Abs\(y-click.y\) <= 16\)/);
+- assert.match(s,/!KeyboardRowContains\(sample,300,33\) \|\| KeyboardRowContains\(sample,300,60\)/);
++ assert.match(p,/return ClickWithinWindow\(click,TickNow\(\)\) && ClickWindowCurrent\(click\)/);
++ assert.doesNotMatch(p,/MouseGetPos|DetectTabStrip|DetectCaptionStrip|GetMonitorInfo|RegionContains/);
++ assert.match(u,/now-click.releasedAt <= 3000/);
+ });
+ test('static: input guard explicitly exempts C/V/X VK and layout scan codes',()=>{
+  assert.match(s,/KeyOpt\("\{vk43\}\{vk56\}\{vk58\}\{vk11\}\{vkA2\}\{vkA3\}\{vk10\}\{vkA0\}\{vkA1\}", "-E"\)/);
+--- /dev/null
++++ 0.8.3/Tests/ahk-last-click.test.js
+@@ -0,0 +1,52 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++const s=readFileSync(new URL('../AutoHotkey/TabCopy.ahk',import.meta.url),'utf8');
++const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
++function part(a,b) { const i=s.indexOf(a), j=s.indexOf(b,i+a.length); assert.ok(i>=0&&j>i); return s.slice(i,j); }
++test('static: C, X and V have identical deadline, even while pointer remains over tabs',()=>{
++ const p=part('ClickStillCurrent(click) {','RecordOperation(key,message) {');
++ assert.match(p,/ClickWithinWindow\(click,TickNow\(\)\) && ClickWindowCurrent\(click\)/);
++ assert.match(p,/return Resolving \? PendingShortcutContext\(\) : TabIntent\(key\)/);
++ for (const [key,op] of [['c','copy'],['x','cut'],['v','paste']]) {
++   assert.ok(s.includes('#HotIf ShortcutContext("'+key+'")\n$^'+key+'::Dispatch("'+op+'", "'+key+'")'));
++   assert.ok(s.includes('~$^'+key+'::NativeShortcut("'+key+'")'));
++ }
++ assert.doesNotMatch(p,/MouseGetPos|\bContext\(|InTabStrip|CursorInClickRow|KeyboardRowContains|ProtectedPasteContext/);
++ assert.doesNotMatch(s+u,/T30|<= 1500|rapidEligible|KeyboardRowContains|CursorInClickRow/);
++});
++test('static: every new left press invalidates epoch before validating its own candidate',()=>{
++ const down=part('MouseDown() {','MouseUp() {');
++ assert.ok(down.indexOf('ClearIntent()')<down.indexOf('Context(true)'));
++ assert.match(down,/ClearIntent\(\)\s*if !Enabled\s*return\s*c := Context\(true\)/);
++ assert.match(part('MouseDownNeeded() {','MouseUpNeeded() {'),/CancellationPending\(\) \|\| \(Enabled && BrowserUnderPointer\(\)\)/);
++ const clear=part('ClearIntent(*) {','NewIntentHook() {');
++ assert.match(clear,/wasCritical := A_IsCritical\s*if !wasCritical\s*Critical\("On"\)/);
++ assert.match(clear,/PendingCommand := 0[\s\S]*ArmedClick := 0[\s\S]*ResolvingClick := 0[\s\S]*IntentEpoch \+= 1[\s\S]*CancelDispatch := true[\s\S]*IntentHook.Stop\(\)/);
++ assert.match(clear,/finally \{\s*if !wasCritical\s*Critical\("Off"\)/);
++});
++test('static: a drag, invalid region or expired resolution cannot arm any of the three commands',()=>{
++ const up=part('MouseUp() {','TickNow() {');
++ assert.match(up,/if !SameClick\(c,down\) \{[\s\S]*return\s*\}\s*c.releasedAt := releasedAt/);
++ assert.match(up,/if hook.InProgress && region && BrowserHwnd\(\) = pressedHwnd && RegionContains\(region,c\) && ClickStillCurrent\(c\) \{\s*ArmedClick := c\s*ArmedHwnd := pressedHwnd\s*\} else \{[\s\S]*ClearIntent\(\)/);
++ assert.ok(up.indexOf('if Regions.Has(c.key)')<up.indexOf('if hook.InProgress && region'));
++ assert.match(up,/ManualRegion\(c,Regions\[c.key\]\)/);
++ assert.equal((s.match(/ArmedClick := c/g)||[]).length,1);
++});
++test('static: even queued commands must pass deadline again; no proof means no clipboard action',()=>{
++ const d=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
++ assert.match(d,/if expectedEpoch && expectedEpoch != IntentEpoch\s*return/);
++ assert.match(d,/if expectedEpoch \{\s*if !IsObject\(PendingCommand\)\s*return\s*PendingCommand := 0\s*\}[\s\S]*intended := TabIntent\(key\)/);
++ assert.ok(d.indexOf('ClearIntent()')<d.indexOf('WaitRelease(key)'));
++ assert.match(d,/if !intended \{[\s\S]*return\s*\}/);
++ assert.ok(d.indexOf('if !intended {')<d.indexOf('WaitRelease(key)'));
++ assert.ok(d.indexOf('if !intended {')<d.indexOf('SubStr(A_Clipboard'));
++ assert.doesNotMatch(d,/acceptedRoute|request.route/);
++});
++test('static: startup test includes both edges of 3000ms plus absent click and clock reversal',()=>{
++ const t=part('SelfTest() {','SendChord(letter) {');
++ assert.match(t,/!ClickWithinWindow\(recent,10000\) \|\| !ClickWithinWindow\(recent,12999\) \|\| !ClickWithinWindow\(recent,13000\) \|\| ClickWithinWindow\(recent,13001\) \|\| ClickWithinWindow\(recent,9999\)/);
++ assert.match(t,/ClickWithinWindow\(0,10000\) \|\| ClickWithinWindow\(\{\},10000\)/);
++ assert.match(s,/InputHook\("V L0 I1 T3"\)/);
++ assert.doesNotMatch(s,/SetTimer\(/);
++});
+--- 0.8.2/Tests/ahk-rapid-intent.test.js
++++ 0.8.3/Tests/ahk-rapid-intent.test.js
+@@ -5,37 +5,36 @@
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const part=(a,b)=>{ const start=s.indexOf(a), end=s.indexOf(b,start+a.length); assert.ok(start>=0&&end>start); return s.slice(start,end); };
+ const up=part('MouseUp() {','TickNow() {');
+-const dispatch=part('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
+-test('static: delayed semantic publication is anchored to release snapshot, not current pointer',()=>{
+- assert.match(up,/releasedAt := TickNow\(\)[\s\S]*c := Context\(\)[\s\S]*c.releasedAt := releasedAt/);
+- assert.match(up,/c.rapidEligible := SameClick\(c,down\) && !Regions.Has\(c.key\)/);
+- assert.match(up,/DetectCaptionStrip\(c,down\)[\s\S]*DetectTabStrip\(c\)[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch[\s\S]*RegionContains\(region,c\) && ClickWindowCurrent\(c\)/);
+- assert.doesNotMatch(up,/ClickStillCurrent\(|CursorInClickRow\(/);
++const dispatch=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
++test('static: delayed semantic publication is anchored to completed stationary release, not current pointer',()=>{
++ assert.match(up,/releasedAt := TickNow\(\)[\s\S]*c := Context\(\)[\s\S]*if !SameClick\(c,down\) \{[\s\S]*return\s*\}\s*c.releasedAt := releasedAt/);
++ assert.match(up,/DetectCaptionStrip\(c,down\)[\s\S]*DetectTabStrip\(c\)[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch[\s\S]*RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
++ assert.doesNotMatch(up,/CursorInClickRow\(|KeyboardRowContains\(/);
+ });
+-test('static: rapid budget is monotonic from actual release, never refreshed at publication',()=>{
++test('static: 3000 ms budget is monotonic from actual release, never refreshed at publication',()=>{
+  assert.match(s,/TickNow\(\) \{\s*return DllCall\("Kernel32\\GetTickCount64","UInt64"\)/);
+- assert.match(u,/RapidClickEligible\(click, now\) \{\s*return IsObject\(click\) && click.HasOwnProp\("rapidEligible"\) && click.rapidEligible\s*&& click.HasOwnProp\("releasedAt"\) && now >= click.releasedAt && now-click.releasedAt <= 1500/);
++ assert.match(u,/ClickWithinWindow\(click, now\) \{\s*return IsObject\(click\) && click.HasOwnProp\("releasedAt"\)\s*&& now >= click.releasedAt && now-click.releasedAt <= 3000/);
+  assert.equal((s.match(/\.releasedAt :=/g)||[]).length,1);
+- assert.match(s,/RapidClickEligible\(recent,11500\) \|\| RapidClickEligible\(recent,11501\) \|\| RapidClickEligible\(recent,9999\)/);
++ assert.match(s,/!ClickWithinWindow\(recent,12999\) \|\| !ClickWithinWindow\(recent,13000\) \|\| ClickWithinWindow\(recent,13001\) \|\| ClickWithinWindow\(recent,9999\)/);
+ });
+-test('static: off-row route needs window proof and active guard; pending uses narrower candidate',()=>{
+- assert.match(part('ClickStillCurrent(click','TabIntent(key'),/if !ClickWindowCurrent\(click\)\s*return false\s*if CursorInClickRow\(click,wide\)\s*return "faixa"\s*if allowRapid && RapidClickEligible\(click,TickNow\(\)\)\s*return "rapida"/);
+- assert.match(part('TabIntent(key','IntentActive() {'),/!IntentHook.InProgress\s*return false\s*return ClickStillCurrent\(ArmedClick,true,true\)/);
+- assert.match(part('PendingShortcutContext() {','ProtectedPasteContext() {'),/ClickStillCurrent\(ResolvingClick,true,CaptionCandidate\(ResolvingClick\)\)/);
++test('static: all routes need window proof and live guard; pending uses candidate only',()=>{
++ assert.match(part('ClickStillCurrent(click','TabIntent(key'),/return ClickWithinWindow\(click,TickNow\(\)\) && ClickWindowCurrent\(click\)/);
++ assert.match(part('TabIntent(key','IntentActive() {'),/!IntentHook.InProgress\s*return false\s*return ClickStillCurrent\(ArmedClick\)/);
++ assert.match(part('PendingShortcutContext() {','RecordOperation(key,message) {'),/IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
+  assert.match(u,/CaptionCandidate\(c\) \{\s*return c && c.y >= 8 && c.y <= 45 && c.x >= 48 && c.x <= c.w-140/);
+ });
+-test('static: invalidation cannot replay captured route or overwrite a newer epoch',()=>{
+- assert.match(up,/request := 0[\s\S]*Critical\("On"\)[\s\S]*if epoch = IntentEpoch \{\s*Resolving := false[\s\S]*request := PendingCommand[\s\S]*Critical\("Off"\)[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch,request.route\)/);
++test('static: invalidation cannot replay captured command or overwrite a newer epoch',()=>{
++ assert.match(up,/request := 0[\s\S]*Critical\("On"\)[\s\S]*if epoch = IntentEpoch \{\s*Resolving := false[\s\S]*request := PendingCommand[\s\S]*Critical\("Off"\)[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch\)/);
+  assert.match(dispatch,/expectedEpoch && expectedEpoch != IntentEpoch\s*return/);
+  assert.match(dispatch,/if !Resolving && IsObject\(PendingCommand\) && !expectedEpoch\s*return/);
+  assert.match(dispatch,/if expectedEpoch \{\s*if !IsObject\(PendingCommand\)\s*return\s*PendingCommand := 0/);
+- assert.match(dispatch,/expectedEpoch && IsObject\(ArmedClick\) && IsObject\(IntentHook\) && IntentHook.InProgress && ClickWindowCurrent\(ArmedClick\)/);
+- assert.match(dispatch,/acceptedRoute = "faixa" \|\| \(acceptedRoute = "rapida" && ArmedClick.rapidEligible\)/);
++ assert.match(dispatch,/intended := TabIntent\(key\)/);
++ assert.doesNotMatch(dispatch,/acceptedRoute|rapidEligible/);
+ });
+ test('static: clipboard freshness sampled at capture and again at source emission',()=>{
+  assert.match(s,/SourceClipboardSeq := -1/);
+  assert.match(u,/return previous = -1 \|\| \(previous > 0 && current > 0 && current != previous\)/);
+- assert.match(dispatch,/PendingCommand := \{operation:operation,key:key,route:route\}\s*if operation != "paste"\s*SourceClipboardSeq := ClipboardSequence\(\)/);
++ assert.match(dispatch,/PendingCommand := \{operation:operation,key:key\}\s*if operation != "paste"\s*SourceClipboardSeq := ClipboardSequence\(\)/);
+  assert.match(dispatch,/if operation != "paste"\s*SourceClipboardSeq := ClipboardSequence\(\)[\s\S]*result := SendChord\(letter\)/);
+  assert.match(s,/GetClipboardSequenceNumber","UInt"/);
+  assert.match(s,/SourceClipboardReady\(42,42\) \|\| SourceClipboardReady\(42,0\) \|\| SourceClipboardReady\(0,42\) \|\| !SourceClipboardReady\(42,43\)/);
+--- 0.8.2/Tests/ahk-reliability.test.js
++++ 0.8.3/Tests/ahk-reliability.test.js
+@@ -19,7 +19,7 @@
+  assert.doesNotMatch(d.slice(0,end),/DetectCaptionStrip\(|DetectTabStrip\(|KeyWait\(|Sleep\(/);
+ });
+ test('static: both paste paths revalidate focus/cancel after clipboard access',()=>{
+- const d=part('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++ const d=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+  const read=d.indexOf('SubStr(A_Clipboard');
+  const check=d.indexOf('if CancelDispatch || BrowserHwnd() != hwnd',read);
+  assert.ok(read>=0 && check>read && check<d.indexOf('SendEvent("^v")') && check<d.indexOf('SendChord(letter)'));
+@@ -31,7 +31,7 @@
+  assert.doesNotMatch(d,/A_Clipboard|WinGetTitle|FileAppend|IniWrite|click\.hwnd/);
+ });
+ test('static: dispatch binds to proven click window, never a fresh foreground guess; publishes Busy before yielding',()=>{
+- const d=part('Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++ const d=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+  const off=d.indexOf('Critical("Off")');
+  assert.match(d.slice(0,off),/intended := TabIntent\(key\)[\s\S]*target := IsObject\(ArmedClick\) \? ArmedClick.hwnd : 0[\s\S]*ClearIntent\(\)[\s\S]*DispatchHwnd := target[\s\S]*Busy := true/);
+  assert.doesNotMatch(d.slice(0,off),/target := BrowserHwnd\(|KeyWait\(|A_Clipboard|SendChord\(/);
+--- 0.8.2/Tests/ahk-startup.test.js
++++ 0.8.3/Tests/ahk-startup.test.js
+@@ -9,7 +9,8 @@
+ });
+ test('static: both HotIf predicates guard readiness and state',()=>{
+   assert.match(ahk,/BrowserHwnd\(\) \{\s*global Ready\s*if !IsSet\(Ready\) \|\| !Ready/);
+-  assert.match(ahk,/InTabStrip\(hovered := false\) \{\s*global Ready, Enabled, Regions, ArmedRegion\s*if !IsSet\(Ready\) \|\| !Ready \|\| !IsSet\(Enabled\) \|\| !Enabled \|\| !IsSet\(Regions\)/);
++  assert.match(ahk,/TabIntent\(key := "v"\) \{\s*global ArmedHwnd, IntentHook, ArmedClick, Ready, Enabled\s*if !Ready \|\| !Enabled \|\| !IsSet\(ArmedHwnd\)/);
++  assert.match(ahk,/ShortcutContext\(key\) \{[\s\S]*if !Ready \|\| !Enabled\s*return false/);
+ });
+ test('static: no console write or secondary test process at startup',()=>{
+   assert.doesNotMatch(ahk,/FileAppend\s*\(/i);
+--- 0.8.2/Tests/ahk-tab-recognition.test.js
++++ 0.8.3/Tests/ahk-tab-recognition.test.js
+@@ -18,12 +18,12 @@
+  assert.match(u,/if !verifiedWindow \|\| A_TickCount > deadline\s*return \{status:"uia-native-root-unverified",region:false\}/);
+  assert.match(u,/if rootElement\s*ObjRelease\(rootElement\)/);
+ });
+-test('static: same post-proof broad row is used for C/V/X, bounded below address bar',()=>{
++test('static: same last-click deadline is used for C/V/X after proof',()=>{
+  const t=part(s,'TabIntent(key := "v") {','IntentActive() {');
+- assert.match(t,/return ClickStillCurrent\(ArmedClick,true,true\)/);
++ assert.match(t,/return ClickStillCurrent\(ArmedClick\)/);
+  assert.match(s,/intended := TabIntent\(key\)/);
+- assert.match(u,/return y <= Max\(55,click.y\) && \(wide \|\| Abs\(y-click.y\) <= 16\)/);
+- assert.match(s,/!KeyboardRowContains\(sample,300,48,true\) \|\| KeyboardRowContains\(sample,300,60,true\)/);
++ assert.match(u,/now-click.releasedAt <= 3000/);
++ assert.doesNotMatch(s,/KeyboardRowContains|CursorInClickRow/);
+ });
+ test('static: mouse candidate context is evaluated once after cheap Chrome-only prefilter',()=>{
+  const down=part(s,'MouseDown() {','MouseUp() {');
+@@ -42,7 +42,7 @@
+  assert.doesNotMatch(part(s,'RecordOperation(key,message) {','CancellationPending() {'),/A_Clipboard|WinGetTitle|FileAppend/);
+ });
+ test('static: all dispatch outcomes are logged by operation, no implicit retries or native copy/cut',()=>{
+- const d=part(s,'Dispatch(operation, key, expectedEpoch := 0, acceptedRoute := "") {','ShowDiagnostic(*) {');
++ const d=part(s,'Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
+  for(const text of ['interceptado','aguardando reconhecimento','teclas permaneceram','janela ativa mudou','clipboard indisponível','intenção não confirmada','SendInput','falha local']) assert.ok(d.includes(text));
+  assert.equal((d.match(/SendChord\(letter\)/g)||[]).length,1);
+  assert.equal((d.match(/SendEvent\(/g)||[]).length,1);
+--- 0.8.2/package.json
++++ 0.8.3/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "tabcopy",
+-  "version": "0.8.2",
++  "version": "0.8.3",
+   "private": true,
+   "type": "module",
+   "scripts": {

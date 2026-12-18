@@ -1,0 +1,222 @@
+TabCopy 0.8.3-last-click | ciclo 024 | validação técnica
+Ambiente Linux; Node v24.24.0; Python 3.12.16.
+Resultado final: 145/145 Node; 16/16 verificador. 140 testes anteriores preservados e adaptados aos contratos atuais, +5 estáticos de prazo/cancelamento/consumo. Primeiro reteste após ajuste de contratos: 140/140; depois 145/145.
+Autoteste AHK novo limite 3000 ms: NÃO EXECUTADO aqui, sem AHK/Windows. K01–K11 aguardam homologação; relato qualitativo de melhora 0.8.2 não é aprovação formal.
+Host e lógica de organização/transferência inalterados, smoke anterior bloqueado não repetido; não há medição instrumental atual. Checksum, manifesto, CRC e extração limpa são validados depois do fechamento deste documento, sem auto-hash circular.
+
+33 arquivos JS node --check; 5 arquivos Python AST; 33 links locais e âncoras; 13 originais arquivados idênticos. Host, extensão (exceto campos de versão), instalação, estudos e evidências de referência idênticos por bytes.
+
+--- BASELINE INTEGRAL ---
+External SHA-256 OK: 36365b43bd20eefb2b2e8b2f1dd4083bb3f3529f6c863ec6947f2e8d84ecd04e
+Release OK: 133 files, 132 internal hashes
+Added: 0
+Removed: 0
+Modified: 0
+Same path and hash: 133
+
+--- npm test ---
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> tabcopy@0.8.3 test
+> node --test Tests/*.test.js
+
+✔ static: automatic mode starts enabled with no required regions (0.815496ms)
+✔ static: UIA consulted only in completed click handler, never in HotIf predicates (0.242231ms)
+✔ static: semantic types use Windows SDK constants and reject document ancestry (0.18769ms)
+✔ static: window identity, geometry, physical screen rectangle and epoch gate (0.17469ms)
+✔ static: optional fallback persists in local user settings; no generated geometry for unknown provider (0.184605ms)
+✔ static: startup includes pure geometry self-test, with no UIA calls (0.134701ms)
+✔ static: blank row requires actual native HTCAPTION, bounded point and complete stationary click (0.949015ms)
+✔ static: native caption precedes semantic lookup, only after mouse-up and not in HotIf (0.358745ms)
+✔ static: signed native screen point and pure geometry startup checks (0.197524ms)
+✔ static: guarded paste never sends native Ctrl+V for a TabCopy packet or read failure (0.333467ms)
+✔ static: shared provisional capture protects paste but needs a completed click and real proof (0.209432ms)
+✔ static: existing cut chord can be configured, default remains X and all three differ (0.218236ms)
+✔ static: both contextual shortcuts require intent, not geometry alone (1.073611ms)
+✔ static: only complete click on same window can arm (0.61724ms)
+✔ static: input guard is visible, text buffer disabled, bounded and stopped (0.2879ms)
+✔ static: capture consumes intent, repeat is guarded, click/focus changes cancel (0.177094ms)
+✔ static: removes diagnostic chords; Ctrl+X is contextual (0.219237ms)
+✔ static: fresh guard per click, no asynchronous callbacks on C/V (0.224785ms)
+✔ static: shared detected region proof for all operations (0.172277ms)
+✔ static: native fallback variants follow contextual variants and clear intent (0.230834ms)
+✔ static: accepted operation is not redirected by subsequent mouse movement (0.170104ms)
+✔ static: wheel and auxiliary clicks are conditional, not global (4.090409ms)
+✔ static: native hotkey rate protection is not disabled or raised (0.248481ms)
+✔ static: C/V/X share capture while recognition is pending and after proof (1.103966ms)
+✔ static: interrupted click lookup is allowed to finish; first captured command only, no polling (0.463261ms)
+✔ static: queued operation cannot survive a canceled click or different generation (0.258936ms)
+✔ static: confirmed click uses same window, geometry, DPI and deadline, no cursor query (0.354178ms)
+✔ static: input guard explicitly exempts C/V/X VK and layout scan codes (0.218015ms)
+✔ static: native path reports context rejection without exposing clipboard (0.17419ms)
+✔ static: C, X and V have identical deadline, even while pointer remains over tabs (1.784441ms)
+✔ static: every new left press invalidates epoch before validating its own candidate (0.421389ms)
+✔ static: a drag, invalid region or expired resolution cannot arm any of the three commands (0.347959ms)
+✔ static: even queued commands must pass deadline again; no proof means no clipboard action (0.326337ms)
+✔ static: startup test includes both edges of 3000ms plus absent click and clock reversal (0.28161ms)
+✔ static: no direct assignment shadows a project function name (2.904531ms)
+✔ static: MouseUp stores HWND separately from callable predicate (0.255371ms)
+✔ static: startup self-test explicitly exercises the candidate predicate (0.243784ms)
+✔ static: delayed semantic publication is anchored to completed stationary release, not current pointer (0.928545ms)
+✔ static: 3000 ms budget is monotonic from actual release, never refreshed at publication (0.253467ms)
+✔ static: all routes need window proof and live guard; pending uses candidate only (0.271815ms)
+✔ static: invalidation cannot replay captured command or overwrite a newer epoch (0.202893ms)
+✔ static: clipboard freshness sampled at capture and again at source emission (0.143303ms)
+✔ static: paste refuses known stale or changing clipboard before either replay path (0.246567ms)
+✔ static: release and focus guards remain before source command; no retry (0.201781ms)
+✔ static: native diagnostics report click age without recording clipboard or hwnd data (0.197144ms)
+✔ static: down snapshot is published before critical region ends; no UIA or waits there (2.193671ms)
+✔ static: release guard is published before leaving short critical section; semantic lookup remains interruptible (0.330833ms)
+✔ static: both paste paths revalidate focus/cancel after clipboard access (0.149213ms)
+✔ static: bounded diagnostic ring and local geometry contain no content or persistent logging (0.287809ms)
+✔ static: dispatch binds to proven click window, never a fresh foreground guess; publishes Busy before yielding (0.244715ms)
+✔ static: initial state precedes hook and readiness (0.590771ms)
+✔ static: both HotIf predicates guard readiness and state (0.263963ms)
+✔ static: no console write or secondary test process at startup (0.198495ms)
+✔ static: a TabItem is an independent semantic proof, not conditioned on finding TabList (0.676208ms)
+✔ static: raw ancestry can prove exact native root but rejects Document and other windows (0.204635ms)
+✔ static: same last-click deadline is used for C/V/X after proof (0.191275ms)
+✔ static: mouse candidate context is evaluated once after cheap Chrome-only prefilter (0.208631ms)
+✔ static: per-operation diagnostics remain available even when no intent was armed (0.242141ms)
+✔ static: all dispatch outcomes are logged by operation, no implicit retries or native copy/cut (0.105758ms)
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+✔ integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes (14.474723ms)
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+✔ command captures focus immediately and runs while diagnostic write is pending (9.077205ms)
+✔ command uses event window without fallback (0.550601ms)
+✔ missing tab resolves focused normal window only (0.412736ms)
+✔ rejects unfocused (0.272617ms)
+✔ rejects popup (0.076905ms)
+✔ rejects invalid (0.051587ms)
+✔ rejects absent (0.038648ms)
+TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 1 }
+TabCopy operation { operation: 'copy-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'copy-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 0 }
+✔ copy failure diagnostics and safe replacement of prior clipboard; no removal (5.932506ms)
+✔ ordem e duplicatas (1.224095ms)
+✔ texto comum e JSON inválido (0.205075ms)
+✔ esquemas proibidos (0.135612ms)
+✔ cópia falha integralmente se houver URL não permitida (0.091667ms)
+✔ limites (0.088562ms)
+✔ versão e operação desconhecidas (0.116113ms)
+✔ janela explícita e criação sequencial (0.331304ms)
+✔ falha parcial explícita e interrupção (0.296331ms)
+✔ janela inválida (0.145417ms)
+✔ 20 abas em ordem (0.264334ms)
+TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 5 }
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+TabCopy operation { operation: 'finish-tabs', ok: true, durationMs: 0 }
+TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 2 }
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 0 }
+✔ worker: cut command, paste, explicit popup confirmation and sender restriction (29.84443ms)
+✔ static: closing requires checkbox in popup, no keyboard command for finish (0.592534ms)
+✔ move: cut does not close; cross-profile same numeric window ID works; explicit finish only (13.786527ms)
+✔ move: cannot finish before paste (0.675728ms)
+✔ move: same window rejected, same profile different window allowed (1.215373ms)
+✔ move: partial creation produces no receipt and no closure, no retry in same profile (1.615589ms)
+✔ move: clipboard overwritten during creation is not replaced with receipt (1.452636ms)
+✔ move: receipt write failure preserves source (4.493159ms)
+✔ move: cut write failure clears pending transaction (0.640235ms)
+✔ move: expiry prevents paste and finish (0.766974ms)
+✔ move: wrong ID, wrong source window and wrong digest/count rejected (1.062774ms)
+✔ move: changed URL, moved tab, closed tab, newly pinned/grouped tab block all deletion (1.598964ms)
+✔ move: unsupported source tabs never create a pending operation (0.326187ms)
+✔ move: cancelled or replaced transaction cannot close origin (0.889446ms)
+✔ move: destination disappears before receipt, no closure (0.332486ms)
+✔ move: remove failure consumes transaction and never retries (0.528458ms)
+✔ auto: cross-profile complete receipt closes only selected source IDs (0.957047ms)
+✔ auto: same profile avoids callback deadlock (0.738581ms)
+✔ auto: changed URL or invalidated source preserves originals (0.612363ms)
+✔ auto: partial creation or changed destination cannot request commit (0.908064ms)
+✔ auto: forged proof and clipboard-only receipt do not authorize automatic closure (1.252938ms)
+✔ local: same profile closes originals without native host, no native commit (0.608837ms)
+✔ local: guard lost (worker restart or source event) preserves all originals (0.618923ms)
+✔ local: changed original URL and changed destination prevent automatic closing (0.926692ms)
+✔ local: failed creation and same-window paste do not close source (0.695507ms)
+✔ local: one-shot guard rejects altered snapshot and replay (0.109714ms)
+✔ local: clipboard-only receipt cannot authorize automatic finish after guard lost (0.47625ms)
+✔ local: lost native connection does not block verified same-profile paste (0.378124ms)
+✔ local: removal error consumes pending state and never retries (0.432996ms)
+✔ local: destination mismatch disarms local authorization and native registration (0.34869ms)
+✔ local: only highlighted original IDs are removed, unselected source remains (0.362932ms)
+✔ local: invalidation during pending-state consumption blocks removal (0.772863ms)
+✔ local: clipboard overwrite during creation does not authorize removal (0.591652ms)
+✔ local: tampered packet rejected before creating any destination tab (0.36893ms)
+✔ local: destination change during source revalidation prevents removal (0.612994ms)
+✔ local: destination disappears during pending-state consumption prevents removal (0.426886ms)
+✔ native: one correlated commit, only metadata, no replay (4.577576ms)
+✔ native: bad proof is refused before callback (0.410713ms)
+✔ native: source mutation disconnects guard (0.251845ms)
+✔ native: authorized removal does not invalidate reply port (0.202021ms)
+✔ native: destination result checked, disconnect uncertain, host missing fallback (0.501648ms)
+✔ native: group changes disarm before consumption, authorized group removal preserves reply port (0.352626ms)
+TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 6 }
+TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 0 }
+TabCopy operation { operation: 'auto-finish', ok: true, durationMs: 0 }
+✔ worker: native proof is the sole automatic close path; source mutation disables it (16.12276ms)
+✔ TC04 capture and copy: partial groups, distinct same names, pin, order, collapsed and legacy read (2.111569ms)
+✔ TC04 copy: append pinned after existing pins, new groups only, normal tabs at end (0.985259ms)
+✔ TC04 invalid metadata rejects discontinuity, pin after normal, pin in group, inconsistent group, invalid color (0.332125ms)
+✔ TC04 local move: preserve all organization and close only selected tabs (9.897118ms)
+✔ TC04 failure of group update: no receipt or source removal, no retry (1.532234ms)
+✔ TC04 source changed group metadata, pin, group membership or order: no source removal (3.772385ms)
+✔ TC04 destination group update silently ignored or unwanted member: no receipt (0.935816ms)
+✔ TC04 group invalidation is scoped and prevents automatic authorization (0.601928ms)
+✔ TC04 cross-profile proof uses same native envelope and new receipt version (0.853954ms)
+✔ TC04 rejects wrong receipt version and rich metadata without permission before opening (0.917057ms)
+✔ TC04 destination revalidation catches order, pin, membership and collapse changes (0.634156ms)
+✔ TC04 source revalidation after pending consumption blocks late group change (0.620856ms)
+✔ clipboard cria, lê e encerra imediatamente (1.083807ms)
+✔ clipboard reutiliza documento existente e encerra (0.104626ms)
+✔ clipboard encerra mesmo quando mensagem falha (0.434318ms)
+✔ falha de criação não fecha documento inexistente e libera lock (0.121541ms)
+✔ falha de limpeza não invalida leitura e libera lock (0.284024ms)
+✔ clipboard rejeita operação concorrente (0.165166ms)
+✔ single flight descarta comandos repetidos, sem fila (0.218375ms)
+✔ single flight libera após erro (0.104776ms)
+✔ abertura imediata mantém ordem e não usa pausas (0.441248ms)
+✔ 20 e 500 abas: ordem e nenhuma concorrência de chamadas create (1.701968ms)
+✔ falha parcial interrompe criação sem remover abas (0.238436ms)
+✔ limite operacional interrompe novas criações sem remover abas (0.103154ms)
+ℹ tests 145
+ℹ suites 0
+ℹ pass 145
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 365.169705
+
+--- python -B Tools/test_verify_release.py ---
+test_case_collision (__main__.ReleaseTests.test_case_collision) ... ok
+test_comparison_and_protection (__main__.ReleaseTests.test_comparison_and_protection) ... ok
+test_corrupt_tree (__main__.ReleaseTests.test_corrupt_tree) ... ok
+test_duplicate_manifest (__main__.ReleaseTests.test_duplicate_manifest) ... ok
+test_duplicate_zip (__main__.ReleaseTests.test_duplicate_zip) ... ok
+test_extra_tree_member (__main__.ReleaseTests.test_extra_tree_member) ... ok
+test_flat_zip (__main__.ReleaseTests.test_flat_zip) ... ok
+test_missing_zip_member (__main__.ReleaseTests.test_missing_zip_member) ... ok
+test_outer_sha (__main__.ReleaseTests.test_outer_sha) ... ok
+test_outside_root (__main__.ReleaseTests.test_outside_root) ... ok
+test_parent_case_collision (__main__.ReleaseTests.test_parent_case_collision) ... ok
+test_symlink_tree (__main__.ReleaseTests.test_symlink_tree) ... ok
+test_symlink_zip (__main__.ReleaseTests.test_symlink_zip) ... ok
+test_unsafe_names (__main__.ReleaseTests.test_unsafe_names) ... ok
+test_wrong_sidecar_name (__main__.ReleaseTests.test_wrong_sidecar_name) ... ok
+test_zip_and_tree_equivalence (__main__.ReleaseTests.test_zip_and_tree_equivalence) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.006s
+
+OK

@@ -1,0 +1,796 @@
+Ciclo 019 — 0.8.0
+v22.16.0
+Linux: 126 testes Node, 113 anteriores (contrato de elegibilidade atualizado) + 13 novos simulados. AHK estático. Sintaxe JS/Python OK. Host e AHK byte a byte preservados; Go não repetido. Smoke real Chromium: timeout 35s, código 124, sem saída/assertions; inconclusivo. Windows pendente.
+
+> tabcopy@0.8.0 test
+> node --test Tests/*.test.js
+
+TAP version 13
+# Subtest: static: automatic mode starts enabled with no required regions
+ok 1 - static: automatic mode starts enabled with no required regions
+  ---
+  duration_ms: 0.928919
+  type: 'test'
+  ...
+# Subtest: static: UIA consulted only in completed click handler, never in HotIf predicates
+ok 2 - static: UIA consulted only in completed click handler, never in HotIf predicates
+  ---
+  duration_ms: 0.226822
+  type: 'test'
+  ...
+# Subtest: static: semantic types use Windows SDK constants and reject document ancestry
+ok 3 - static: semantic types use Windows SDK constants and reject document ancestry
+  ---
+  duration_ms: 0.42496
+  type: 'test'
+  ...
+# Subtest: static: window identity, geometry, physical screen rectangle and epoch gate
+ok 4 - static: window identity, geometry, physical screen rectangle and epoch gate
+  ---
+  duration_ms: 0.280923
+  type: 'test'
+  ...
+# Subtest: static: optional fallback persists in local user settings; no generated geometry for unknown provider
+ok 5 - static: optional fallback persists in local user settings; no generated geometry for unknown provider
+  ---
+  duration_ms: 0.236336
+  type: 'test'
+  ...
+# Subtest: static: startup includes pure geometry self-test, with no UIA calls
+ok 6 - static: startup includes pure geometry self-test, with no UIA calls
+  ---
+  duration_ms: 0.192259
+  type: 'test'
+  ...
+# Subtest: static: blank row requires actual native HTCAPTION, bounded point and complete stationary click
+ok 7 - static: blank row requires actual native HTCAPTION, bounded point and complete stationary click
+  ---
+  duration_ms: 1.644065
+  type: 'test'
+  ...
+# Subtest: static: native caption precedes semantic lookup, only after mouse-up and not in HotIf
+ok 8 - static: native caption precedes semantic lookup, only after mouse-up and not in HotIf
+  ---
+  duration_ms: 0.346882
+  type: 'test'
+  ...
+# Subtest: static: signed native screen point and pure geometry startup checks
+ok 9 - static: signed native screen point and pure geometry startup checks
+  ---
+  duration_ms: 0.178649
+  type: 'test'
+  ...
+# Subtest: static: guarded paste never sends native Ctrl+V for a TabCopy packet or read failure
+ok 10 - static: guarded paste never sends native Ctrl+V for a TabCopy packet or read failure
+  ---
+  duration_ms: 0.618001
+  type: 'test'
+  ...
+# Subtest: static: protected paste captures unresolved or imprecise top click, not hover or other window
+ok 11 - static: protected paste captures unresolved or imprecise top click, not hover or other window
+  ---
+  duration_ms: 0.240882
+  type: 'test'
+  ...
+# Subtest: static: existing cut chord can be configured, default remains X and all three differ
+ok 12 - static: existing cut chord can be configured, default remains X and all three differ
+  ---
+  duration_ms: 0.237928
+  type: 'test'
+  ...
+# Subtest: static: both contextual shortcuts require intent, not geometry alone
+ok 13 - static: both contextual shortcuts require intent, not geometry alone
+  ---
+  duration_ms: 1.059996
+  type: 'test'
+  ...
+# Subtest: static: only complete click on same window can arm
+ok 14 - static: only complete click on same window can arm
+  ---
+  duration_ms: 0.397278
+  type: 'test'
+  ...
+# Subtest: static: input guard is visible, text buffer disabled, bounded and stopped
+ok 15 - static: input guard is visible, text buffer disabled, bounded and stopped
+  ---
+  duration_ms: 0.296687
+  type: 'test'
+  ...
+# Subtest: static: capture consumes intent, repeat is guarded, click/focus changes cancel
+ok 16 - static: capture consumes intent, repeat is guarded, click/focus changes cancel
+  ---
+  duration_ms: 0.214764
+  type: 'test'
+  ...
+# Subtest: static: removes diagnostic chords; Ctrl+X is contextual
+ok 17 - static: removes diagnostic chords; Ctrl+X is contextual
+  ---
+  duration_ms: 0.231969
+  type: 'test'
+  ...
+# Subtest: static: fresh guard per click, no asynchronous callbacks on C/V
+ok 18 - static: fresh guard per click, no asynchronous callbacks on C/V
+  ---
+  duration_ms: 0.200322
+  type: 'test'
+  ...
+# Subtest: static: shared detected region for all operations
+ok 19 - static: shared detected region for all operations
+  ---
+  duration_ms: 0.154072
+  type: 'test'
+  ...
+# Subtest: static: native fallback variants follow contextual variants and clear intent
+ok 20 - static: native fallback variants follow contextual variants and clear intent
+  ---
+  duration_ms: 0.272259
+  type: 'test'
+  ...
+# Subtest: static: accepted operation is not redirected by subsequent mouse movement
+ok 21 - static: accepted operation is not redirected by subsequent mouse movement
+  ---
+  duration_ms: 0.335315
+  type: 'test'
+  ...
+# Subtest: static: wheel and auxiliary clicks are conditional, not global
+ok 22 - static: wheel and auxiliary clicks are conditional, not global
+  ---
+  duration_ms: 0.492171
+  type: 'test'
+  ...
+# Subtest: static: native hotkey rate protection is not disabled or raised
+ok 23 - static: native hotkey rate protection is not disabled or raised
+  ---
+  duration_ms: 0.324218
+  type: 'test'
+  ...
+# Subtest: static: C/V/X share capture while recognition is pending; only paste has extra packet protection
+ok 24 - static: C/V/X share capture while recognition is pending; only paste has extra packet protection
+  ---
+  duration_ms: 2.27095
+  type: 'test'
+  ...
+# Subtest: static: interrupted click lookup is allowed to finish; first captured command only, no polling
+ok 25 - static: interrupted click lookup is allowed to finish; first captured command only, no polling
+  ---
+  duration_ms: 0.290988
+  type: 'test'
+  ...
+# Subtest: static: queued operation cannot survive a canceled click or different generation
+ok 26 - static: queued operation cannot survive a canceled click or different generation
+  ---
+  duration_ms: 0.231348
+  type: 'test'
+  ...
+# Subtest: static: confirmed click uses same window, geometry, DPI and row, not exact tab rectangle at keydown
+ok 27 - static: confirmed click uses same window, geometry, DPI and row, not exact tab rectangle at keydown
+  ---
+  duration_ms: 0.395606
+  type: 'test'
+  ...
+# Subtest: static: input guard explicitly exempts C/V/X VK and layout scan codes
+ok 28 - static: input guard explicitly exempts C/V/X VK and layout scan codes
+  ---
+  duration_ms: 0.198348
+  type: 'test'
+  ...
+# Subtest: static: native path reports context rejection without exposing clipboard
+ok 29 - static: native path reports context rejection without exposing clipboard
+  ---
+  duration_ms: 0.211899
+  type: 'test'
+  ...
+# Subtest: static: no direct assignment shadows a project function name
+ok 30 - static: no direct assignment shadows a project function name
+  ---
+  duration_ms: 3.571628
+  type: 'test'
+  ...
+# Subtest: static: MouseUp stores HWND separately from callable predicate
+ok 31 - static: MouseUp stores HWND separately from callable predicate
+  ---
+  duration_ms: 0.322696
+  type: 'test'
+  ...
+# Subtest: static: startup self-test explicitly exercises the candidate predicate
+ok 32 - static: startup self-test explicitly exercises the candidate predicate
+  ---
+  duration_ms: 0.193281
+  type: 'test'
+  ...
+# Subtest: static: initial state precedes hook and readiness
+ok 33 - static: initial state precedes hook and readiness
+  ---
+  duration_ms: 0.937933
+  type: 'test'
+  ...
+# Subtest: static: both HotIf predicates guard readiness and state
+ok 34 - static: both HotIf predicates guard readiness and state
+  ---
+  duration_ms: 1.225335
+  type: 'test'
+  ...
+# Subtest: static: no console write or secondary test process at startup
+ok 35 - static: no console write or secondary test process at startup
+  ---
+  duration_ms: 0.367864
+  type: 'test'
+  ...
+# Subtest: static: a TabItem is an independent semantic proof, not conditioned on finding TabList
+ok 36 - static: a TabItem is an independent semantic proof, not conditioned on finding TabList
+  ---
+  duration_ms: 2.621266
+  type: 'test'
+  ...
+# Subtest: static: raw ancestry can prove exact native root but rejects Document and other windows
+ok 37 - static: raw ancestry can prove exact native root but rejects Document and other windows
+  ---
+  duration_ms: 0.390868
+  type: 'test'
+  ...
+# Subtest: static: same post-proof broad row is used for C/V/X, bounded below address bar
+ok 38 - static: same post-proof broad row is used for C/V/X, bounded below address bar
+  ---
+  duration_ms: 0.326221
+  type: 'test'
+  ...
+# Subtest: static: mouse candidate context is evaluated once after cheap Chrome-only prefilter
+ok 39 - static: mouse candidate context is evaluated once after cheap Chrome-only prefilter
+  ---
+  duration_ms: 0.293572
+  type: 'test'
+  ...
+# Subtest: static: per-operation diagnostics remain available even when no intent was armed
+ok 40 - static: per-operation diagnostics remain available even when no intent was armed
+  ---
+  duration_ms: 0.441225
+  type: 'test'
+  ...
+# Subtest: static: all dispatch outcomes are logged by operation, no implicit retries or native copy/cut
+ok 41 - static: all dispatch outcomes are logged by operation, no implicit retries or native copy/cut
+  ---
+  duration_ms: 0.221734
+  type: 'test'
+  ...
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# Subtest: integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+ok 42 - integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+  ---
+  duration_ms: 21.377208
+  type: 'test'
+  ...
+# Subtest: command uses event window without fallback
+ok 43 - command uses event window without fallback
+  ---
+  duration_ms: 1.091444
+  type: 'test'
+  ...
+# Subtest: missing tab resolves focused normal window only
+ok 44 - missing tab resolves focused normal window only
+  ---
+  duration_ms: 1.10263
+  type: 'test'
+  ...
+# Subtest: rejects unfocused
+ok 45 - rejects unfocused
+  ---
+  duration_ms: 2.467545
+  type: 'test'
+  ...
+# Subtest: rejects popup
+ok 46 - rejects popup
+  ---
+  duration_ms: 0.113761
+  type: 'test'
+  ...
+# Subtest: rejects invalid
+ok 47 - rejects invalid
+  ---
+  duration_ms: 0.097757
+  type: 'test'
+  ...
+# Subtest: rejects absent
+ok 48 - rejects absent
+  ---
+  duration_ms: 0.114552
+  type: 'test'
+  ...
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'copy-tabs', ok: false, durationMs: 1 }
+# TabCopy operation { operation: 'copy-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 0 }
+# Subtest: copy failure diagnostics and safe replacement of prior clipboard; no removal
+ok 49 - copy failure diagnostics and safe replacement of prior clipboard; no removal
+  ---
+  duration_ms: 14.63061
+  type: 'test'
+  ...
+# Subtest: ordem e duplicatas
+ok 50 - ordem e duplicatas
+  ---
+  duration_ms: 1.611907
+  type: 'test'
+  ...
+# Subtest: texto comum e JSON inválido
+ok 51 - texto comum e JSON inválido
+  ---
+  duration_ms: 0.456407
+  type: 'test'
+  ...
+# Subtest: esquemas proibidos
+ok 52 - esquemas proibidos
+  ---
+  duration_ms: 0.569167
+  type: 'test'
+  ...
+# Subtest: cópia falha integralmente se houver URL não permitida
+ok 53 - cópia falha integralmente se houver URL não permitida
+  ---
+  duration_ms: 0.166831
+  type: 'test'
+  ...
+# Subtest: limites
+ok 54 - limites
+  ---
+  duration_ms: 0.135945
+  type: 'test'
+  ...
+# Subtest: versão e operação desconhecidas
+ok 55 - versão e operação desconhecidas
+  ---
+  duration_ms: 0.324258
+  type: 'test'
+  ...
+# Subtest: janela explícita e criação sequencial
+ok 56 - janela explícita e criação sequencial
+  ---
+  duration_ms: 1.662774
+  type: 'test'
+  ...
+# Subtest: falha parcial explícita e interrupção
+ok 57 - falha parcial explícita e interrupção
+  ---
+  duration_ms: 0.497679
+  type: 'test'
+  ...
+# Subtest: janela inválida
+ok 58 - janela inválida
+  ---
+  duration_ms: 0.525612
+  type: 'test'
+  ...
+# Subtest: 20 abas em ordem
+ok 59 - 20 abas em ordem
+  ---
+  duration_ms: 1.263573
+  type: 'test'
+  ...
+# TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 6 }
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'finish-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'paste-tabs', ok: false, durationMs: 0 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 0 }
+# Subtest: worker: cut command, paste, explicit popup confirmation and sender restriction
+ok 60 - worker: cut command, paste, explicit popup confirmation and sender restriction
+  ---
+  duration_ms: 38.803548
+  type: 'test'
+  ...
+# Subtest: static: closing requires checkbox in popup, no keyboard command for finish
+ok 61 - static: closing requires checkbox in popup, no keyboard command for finish
+  ---
+  duration_ms: 0.958353
+  type: 'test'
+  ...
+# Subtest: move: cut does not close; cross-profile same numeric window ID works; explicit finish only
+ok 62 - move: cut does not close; cross-profile same numeric window ID works; explicit finish only
+  ---
+  duration_ms: 12.99721
+  type: 'test'
+  ...
+# Subtest: move: cannot finish before paste
+ok 63 - move: cannot finish before paste
+  ---
+  duration_ms: 0.66356
+  type: 'test'
+  ...
+# Subtest: move: same window rejected, same profile different window allowed
+ok 64 - move: same window rejected, same profile different window allowed
+  ---
+  duration_ms: 1.208029
+  type: 'test'
+  ...
+# Subtest: move: partial creation produces no receipt and no closure, no retry in same profile
+ok 65 - move: partial creation produces no receipt and no closure, no retry in same profile
+  ---
+  duration_ms: 1.071103
+  type: 'test'
+  ...
+# Subtest: move: clipboard overwritten during creation is not replaced with receipt
+ok 66 - move: clipboard overwritten during creation is not replaced with receipt
+  ---
+  duration_ms: 0.944322
+  type: 'test'
+  ...
+# Subtest: move: receipt write failure preserves source
+ok 67 - move: receipt write failure preserves source
+  ---
+  duration_ms: 1.561556
+  type: 'test'
+  ...
+# Subtest: move: cut write failure clears pending transaction
+ok 68 - move: cut write failure clears pending transaction
+  ---
+  duration_ms: 0.559713
+  type: 'test'
+  ...
+# Subtest: move: expiry prevents paste and finish
+ok 69 - move: expiry prevents paste and finish
+  ---
+  duration_ms: 2.099357
+  type: 'test'
+  ...
+# Subtest: move: wrong ID, wrong source window and wrong digest/count rejected
+ok 70 - move: wrong ID, wrong source window and wrong digest/count rejected
+  ---
+  duration_ms: 1.500534
+  type: 'test'
+  ...
+# Subtest: move: changed URL, moved tab, closed tab, newly pinned/grouped tab block all deletion
+ok 71 - move: changed URL, moved tab, closed tab, newly pinned/grouped tab block all deletion
+  ---
+  duration_ms: 9.044829
+  type: 'test'
+  ...
+# Subtest: move: unsupported source tabs never create a pending operation
+ok 72 - move: unsupported source tabs never create a pending operation
+  ---
+  duration_ms: 0.438821
+  type: 'test'
+  ...
+# Subtest: move: cancelled or replaced transaction cannot close origin
+ok 73 - move: cancelled or replaced transaction cannot close origin
+  ---
+  duration_ms: 2.815029
+  type: 'test'
+  ...
+# Subtest: move: destination disappears before receipt, no closure
+ok 74 - move: destination disappears before receipt, no closure
+  ---
+  duration_ms: 1.110011
+  type: 'test'
+  ...
+# Subtest: move: remove failure consumes transaction and never retries
+ok 75 - move: remove failure consumes transaction and never retries
+  ---
+  duration_ms: 5.11405
+  type: 'test'
+  ...
+# Subtest: auto: cross-profile complete receipt closes only selected source IDs
+ok 76 - auto: cross-profile complete receipt closes only selected source IDs
+  ---
+  duration_ms: 1.44772
+  type: 'test'
+  ...
+# Subtest: auto: same profile avoids callback deadlock
+ok 77 - auto: same profile avoids callback deadlock
+  ---
+  duration_ms: 4.005081
+  type: 'test'
+  ...
+# Subtest: auto: changed URL or invalidated source preserves originals
+ok 78 - auto: changed URL or invalidated source preserves originals
+  ---
+  duration_ms: 1.225595
+  type: 'test'
+  ...
+# Subtest: auto: partial creation or changed destination cannot request commit
+ok 79 - auto: partial creation or changed destination cannot request commit
+  ---
+  duration_ms: 1.032495
+  type: 'test'
+  ...
+# Subtest: auto: forged proof and clipboard-only receipt do not authorize automatic closure
+ok 80 - auto: forged proof and clipboard-only receipt do not authorize automatic closure
+  ---
+  duration_ms: 0.650529
+  type: 'test'
+  ...
+# Subtest: local: same profile closes originals without native host, no native commit
+ok 81 - local: same profile closes originals without native host, no native commit
+  ---
+  duration_ms: 0.894667
+  type: 'test'
+  ...
+# Subtest: local: guard lost (worker restart or source event) preserves all originals
+ok 82 - local: guard lost (worker restart or source event) preserves all originals
+  ---
+  duration_ms: 1.417774
+  type: 'test'
+  ...
+# Subtest: local: changed original URL and changed destination prevent automatic closing
+ok 83 - local: changed original URL and changed destination prevent automatic closing
+  ---
+  duration_ms: 2.775018
+  type: 'test'
+  ...
+# Subtest: local: failed creation and same-window paste do not close source
+ok 84 - local: failed creation and same-window paste do not close source
+  ---
+  duration_ms: 5.088712
+  type: 'test'
+  ...
+# Subtest: local: one-shot guard rejects altered snapshot and replay
+ok 85 - local: one-shot guard rejects altered snapshot and replay
+  ---
+  duration_ms: 0.246631
+  type: 'test'
+  ...
+# Subtest: local: clipboard-only receipt cannot authorize automatic finish after guard lost
+ok 86 - local: clipboard-only receipt cannot authorize automatic finish after guard lost
+  ---
+  duration_ms: 1.674802
+  type: 'test'
+  ...
+# Subtest: local: lost native connection does not block verified same-profile paste
+ok 87 - local: lost native connection does not block verified same-profile paste
+  ---
+  duration_ms: 0.724581
+  type: 'test'
+  ...
+# Subtest: local: removal error consumes pending state and never retries
+ok 88 - local: removal error consumes pending state and never retries
+  ---
+  duration_ms: 0.743599
+  type: 'test'
+  ...
+# Subtest: local: destination mismatch disarms local authorization and native registration
+ok 89 - local: destination mismatch disarms local authorization and native registration
+  ---
+  duration_ms: 0.726865
+  type: 'test'
+  ...
+# Subtest: local: only highlighted original IDs are removed, unselected source remains
+ok 90 - local: only highlighted original IDs are removed, unselected source remains
+  ---
+  duration_ms: 1.376007
+  type: 'test'
+  ...
+# Subtest: local: invalidation during pending-state consumption blocks removal
+ok 91 - local: invalidation during pending-state consumption blocks removal
+  ---
+  duration_ms: 1.229681
+  type: 'test'
+  ...
+# Subtest: local: clipboard overwrite during creation does not authorize removal
+ok 92 - local: clipboard overwrite during creation does not authorize removal
+  ---
+  duration_ms: 0.932133
+  type: 'test'
+  ...
+# Subtest: local: tampered packet rejected before creating any destination tab
+ok 93 - local: tampered packet rejected before creating any destination tab
+  ---
+  duration_ms: 1.750526
+  type: 'test'
+  ...
+# Subtest: local: destination change during source revalidation prevents removal
+ok 94 - local: destination change during source revalidation prevents removal
+  ---
+  duration_ms: 1.123181
+  type: 'test'
+  ...
+# Subtest: local: destination disappears during pending-state consumption prevents removal
+ok 95 - local: destination disappears during pending-state consumption prevents removal
+  ---
+  duration_ms: 1.176412
+  type: 'test'
+  ...
+# Subtest: native: one correlated commit, only metadata, no replay
+ok 96 - native: one correlated commit, only metadata, no replay
+  ---
+  duration_ms: 4.055576
+  type: 'test'
+  ...
+# Subtest: native: bad proof is refused before callback
+ok 97 - native: bad proof is refused before callback
+  ---
+  duration_ms: 0.282375
+  type: 'test'
+  ...
+# Subtest: native: source mutation disconnects guard
+ok 98 - native: source mutation disconnects guard
+  ---
+  duration_ms: 0.183046
+  type: 'test'
+  ...
+# Subtest: native: authorized removal does not invalidate reply port
+ok 99 - native: authorized removal does not invalidate reply port
+  ---
+  duration_ms: 0.206401
+  type: 'test'
+  ...
+# Subtest: native: destination result checked, disconnect uncertain, host missing fallback
+ok 100 - native: destination result checked, disconnect uncertain, host missing fallback
+  ---
+  duration_ms: 0.430217
+  type: 'test'
+  ...
+# Subtest: native: group changes disarm before consumption, authorized group removal preserves reply port
+ok 101 - native: group changes disarm before consumption, authorized group removal preserves reply port
+  ---
+  duration_ms: 0.583709
+  type: 'test'
+  ...
+# TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 11 }
+# TabCopy operation { operation: 'cut-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'auto-finish', ok: true, durationMs: 1 }
+# Subtest: worker: native proof is the sole automatic close path; source mutation disables it
+ok 102 - worker: native proof is the sole automatic close path; source mutation disables it
+  ---
+  duration_ms: 30.310729
+  type: 'test'
+  ...
+# Subtest: TC04 capture and copy: partial groups, distinct same names, pin, order, collapsed and legacy read
+ok 103 - TC04 capture and copy: partial groups, distinct same names, pin, order, collapsed and legacy read
+  ---
+  duration_ms: 4.212914
+  type: 'test'
+  ...
+# Subtest: TC04 copy: append pinned after existing pins, new groups only, normal tabs at end
+ok 104 - TC04 copy: append pinned after existing pins, new groups only, normal tabs at end
+  ---
+  duration_ms: 2.723261
+  type: 'test'
+  ...
+# Subtest: TC04 invalid metadata rejects discontinuity, pin after normal, pin in group, inconsistent group, invalid color
+ok 105 - TC04 invalid metadata rejects discontinuity, pin after normal, pin in group, inconsistent group, invalid color
+  ---
+  duration_ms: 1.412737
+  type: 'test'
+  ...
+# Subtest: TC04 local move: preserve all organization and close only selected tabs
+ok 106 - TC04 local move: preserve all organization and close only selected tabs
+  ---
+  duration_ms: 13.586407
+  type: 'test'
+  ...
+# Subtest: TC04 failure of group update: no receipt or source removal, no retry
+ok 107 - TC04 failure of group update: no receipt or source removal, no retry
+  ---
+  duration_ms: 2.925886
+  type: 'test'
+  ...
+# Subtest: TC04 source changed group metadata, pin, group membership or order: no source removal
+ok 108 - TC04 source changed group metadata, pin, group membership or order: no source removal
+  ---
+  duration_ms: 6.877395
+  type: 'test'
+  ...
+# Subtest: TC04 destination group update silently ignored or unwanted member: no receipt
+ok 109 - TC04 destination group update silently ignored or unwanted member: no receipt
+  ---
+  duration_ms: 3.714794
+  type: 'test'
+  ...
+# Subtest: TC04 group invalidation is scoped and prevents automatic authorization
+ok 110 - TC04 group invalidation is scoped and prevents automatic authorization
+  ---
+  duration_ms: 2.143107
+  type: 'test'
+  ...
+# Subtest: TC04 cross-profile proof uses same native envelope and new receipt version
+ok 111 - TC04 cross-profile proof uses same native envelope and new receipt version
+  ---
+  duration_ms: 2.837903
+  type: 'test'
+  ...
+# Subtest: TC04 rejects wrong receipt version and rich metadata without permission before opening
+ok 112 - TC04 rejects wrong receipt version and rich metadata without permission before opening
+  ---
+  duration_ms: 3.325207
+  type: 'test'
+  ...
+# Subtest: TC04 destination revalidation catches order, pin, membership and collapse changes
+ok 113 - TC04 destination revalidation catches order, pin, membership and collapse changes
+  ---
+  duration_ms: 1.220268
+  type: 'test'
+  ...
+# Subtest: TC04 source revalidation after pending consumption blocks late group change
+ok 114 - TC04 source revalidation after pending consumption blocks late group change
+  ---
+  duration_ms: 5.395424
+  type: 'test'
+  ...
+# Subtest: clipboard cria, lê e encerra imediatamente
+ok 115 - clipboard cria, lê e encerra imediatamente
+  ---
+  duration_ms: 1.570565
+  type: 'test'
+  ...
+# Subtest: clipboard reutiliza documento existente e encerra
+ok 116 - clipboard reutiliza documento existente e encerra
+  ---
+  duration_ms: 0.268955
+  type: 'test'
+  ...
+# Subtest: clipboard encerra mesmo quando mensagem falha
+ok 117 - clipboard encerra mesmo quando mensagem falha
+  ---
+  duration_ms: 0.574726
+  type: 'test'
+  ...
+# Subtest: falha de criação não fecha documento inexistente e libera lock
+ok 118 - falha de criação não fecha documento inexistente e libera lock
+  ---
+  duration_ms: 0.283186
+  type: 'test'
+  ...
+# Subtest: falha de limpeza não invalida leitura e libera lock
+ok 119 - falha de limpeza não invalida leitura e libera lock
+  ---
+  duration_ms: 0.197878
+  type: 'test'
+  ...
+# Subtest: clipboard rejeita operação concorrente
+ok 120 - clipboard rejeita operação concorrente
+  ---
+  duration_ms: 0.274142
+  type: 'test'
+  ...
+# Subtest: single flight descarta comandos repetidos, sem fila
+ok 121 - single flight descarta comandos repetidos, sem fila
+  ---
+  duration_ms: 0.382907
+  type: 'test'
+  ...
+# Subtest: single flight libera após erro
+ok 122 - single flight libera após erro
+  ---
+  duration_ms: 0.972735
+  type: 'test'
+  ...
+# Subtest: abertura imediata mantém ordem e não usa pausas
+ok 123 - abertura imediata mantém ordem e não usa pausas
+  ---
+  duration_ms: 1.666259
+  type: 'test'
+  ...
+# Subtest: 20 e 500 abas: ordem e nenhuma concorrência de chamadas create
+ok 124 - 20 e 500 abas: ordem e nenhuma concorrência de chamadas create
+  ---
+  duration_ms: 4.92782
+  type: 'test'
+  ...
+# Subtest: falha parcial interrompe criação sem remover abas
+ok 125 - falha parcial interrompe criação sem remover abas
+  ---
+  duration_ms: 0.390468
+  type: 'test'
+  ...
+# Subtest: limite operacional interrompe novas criações sem remover abas
+ok 126 - limite operacional interrompe novas criações sem remover abas
+  ---
+  duration_ms: 0.310868
+  type: 'test'
+  ...
+1..126
+# tests 126
+# suites 0
+# pass 126
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 486.692205

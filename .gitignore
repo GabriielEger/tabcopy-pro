@@ -1,0 +1,24 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Runtime local / configurações por máquina
+AutoHotkey/TabCopy.ini
+AutoHotkey/Keyboard.ini
+*.log
+
+# Node & Python
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Builds / Releases empacotadas
+dist/
+releases/
+*.zip
+*.sha256

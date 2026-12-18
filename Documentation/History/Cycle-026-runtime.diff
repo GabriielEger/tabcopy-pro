@@ -1,0 +1,163 @@
+--- a/AutoHotkey/TabCopy.ahk
++++ b/AutoHotkey/TabCopy.ahk
+@@ -38,7 +38,7 @@
+ try {
+     SelfTest()
+ } catch Error as e {
+-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.0", "Iconx")
++    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.1", "Iconx")
+     ExitApp(1)
+ }
+ if A_Args.Length = 1 && A_Args[1] = "--self-test"
+@@ -60,16 +60,16 @@
+     A_TrayMenu.Add("Limpar calibrações", ResetRegions)
+     A_TrayMenu.Add("Instruções", ShowHelp)
+     Enabled := true
+-    A_IconTip := "TabCopy 0.9.0 — ativo"
++    A_IconTip := "TabCopy 0.9.1 — ativo"
+     Ready := true
+ } catch Error as e {
+     Ready := false
+     Enabled := false
+-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.0", "Iconx")
++    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.9.1", "Iconx")
+     ExitApp(1)
+ }
+ ; Notification is optional and must not prevent startup.
+-try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.9.0")
++try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.9.1")
+ 
+ BrowserHwnd() {
+     global Ready
+@@ -154,7 +154,7 @@
+     }
+     Enabled := true
+     LastDetection := "Contingência manual configurada."
+-    A_IconTip := "TabCopy 0.9.0 — ativo"
++    A_IconTip := "TabCopy 0.9.1 — ativo"
+     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
+ }
+ ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
+@@ -455,7 +455,7 @@
+     global Enabled, Regions
+     ClearIntent()
+     Enabled := !Enabled
+-    A_IconTip := Enabled ? "TabCopy 0.9.0 — ativo" : "TabCopy 0.9.0 — desativado"
++    A_IconTip := Enabled ? "TabCopy 0.9.1 — ativo" : "TabCopy 0.9.1 — desativado"
+     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
+ }
+ ResetRegions(*) {
+@@ -494,7 +494,7 @@
+     }
+     ClearIntent()
+     Enabled := false
+-    A_IconTip := "TabCopy 0.9.0 — desativado"
++    A_IconTip := "TabCopy 0.9.1 — desativado"
+     CopyLetter := x, PasteLetter := y, CutLetter := z
+     try {
+         IniWrite(x, ConfigPath, "Shortcuts", "Copy")
+@@ -749,10 +749,10 @@
+         recent .= entry "`n"
+     c := Context()
+     contextText := c ? "Chrome reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela Chrome ativa (normal se abriu pelo menu)."
+-    MsgBox("AHK " A_AhkVersion " | TabCopy 0.9.0`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
++    MsgBox("AHK " A_AhkVersion " | TabCopy 0.9.1`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
+ }
+ ShowHelp(*) {
+-    MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual prepara transferência; Ctrl+V abre no destino; o fechamento é automático quando o canal local confirma; caso contrário, confira e conclua pelo popup da origem. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva é específica por monitor, DPI e modo.", "TabCopy")
++    MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual salva recuperação local e fecha as abas selecionadas; Ctrl+V abre no destino. Confira o popup para recuperação. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva é específica por monitor, DPI e modo.", "TabCopy")
+ }
+ #HotIf IntentActive()
+ ~$c::ClearIntent()
+--- a/AutoHotkey/TabStrip.ahk
++++ b/AutoHotkey/TabStrip.ahk
+@@ -112,9 +112,7 @@
+         ComCall(20,element,"Int*",&pid := 0)
+         if pid != pidExpected
+             return {status:"uia-pid-mismatch",region:false}
+-        ComCall(21,element,"Int*",&role := 0)
+-        if role != 50018 && role != 50019 && role != 50020 && role != 50006
+-            return {status:"uia-not-tab-role-" role,region:false}
++        ; Child roles vary with Chrome versions. Verify ancestry and boundaries below.
+         stage := "root"
+         ComCall(6,uia,"Ptr",c.hwnd,"Ptr*",&rootElement)
+         ComCall(16,uia,"Ptr*",&walker) ; RawViewWalker preserves native ancestry.
+--- a/Extension/manifest.json
++++ b/Extension/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "manifest_version": 3,
+   "name": "TabCopy",
+-  "version": "0.9.0",
++  "version": "0.9.1",
+   "minimum_chrome_version": "116",
+   "description": "Copia e recorta abas localmente, com recuperação dos endereços.",
+   "permissions": [
+--- a/Extension/popup.html
++++ b/Extension/popup.html
+@@ -6,7 +6,7 @@
+ p{overflow-wrap:anywhere}section,details{border-top:1px solid #888;padding-top:8px}
+ #finish{font-weight:bold}small{display:block}
+ </style></head><body>
+-<h2>TabCopy 0.9.0</h2>
++<h2>TabCopy 0.9.1</h2>
+ <button id="copy" data-command>Copiar abas</button>
+ <button id="paste" data-command>Colar abas</button>
+ <button id="cut" data-command>Recortar e fechar agora</button>
+--- a/Iniciar-TabCopy.cmd
++++ b/Iniciar-TabCopy.cmd
+@@ -13,10 +13,10 @@
+  pause
+  exit /b 1
+ )
+-echo Iniciando TabCopy 0.9.0...
++echo Iniciando TabCopy 0.9.1...
+ rem AHK verifies ABI internally and reports startup errors in a dialog.
+ rem Do not launch a separate self-test process or depend on console handles.
+-start "TabCopy 0.9.0" "%AHK%" "%SCRIPT%"
++start "TabCopy 0.9.1" "%AHK%" "%SCRIPT%"
+ if errorlevel 1 (
+  echo Nao foi possivel iniciar o AutoHotkey.
+  pause
+--- a/Tests/ahk-auto.test.js
++++ b/Tests/ahk-auto.test.js
+@@ -5,7 +5,7 @@
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+ test('static: automatic mode starts enabled with no required regions',()=>{
+- assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.9\.0 — ativo"\s*Ready := true/);
++ assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.9\.1 — ativo"\s*Ready := true/);
+  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
+  assert.match(section('ResetRegions(*) {','ReadLetter(name, fallback) {'),/IniDelete\(ConfigPath, "Regions"\)/);
+ });
+@@ -16,7 +16,7 @@
+  assert.doesNotMatch(s,/SetTimer\(/);
+ });
+ test('static: semantic types use Windows SDK constants and reject document ancestry',()=>{
+- assert.match(u,/role != 50018 && role != 50019/);
++ assert.doesNotMatch(u,/uia-not-tab-role-/);
+  assert.match(u,/if !region && \(role = 50018 \|\| role = 50019\)/);
+  assert.match(u,/role = 50030 \|\| role = 50004/);
+  assert.match(u,/nativeHwnd = c.hwnd/);
+@@ -46,3 +46,11 @@
+  assert.match(self,/Geometria antiga aceita/);
+  assert.doesNotMatch(self,/DetectTabStrip|SendInput|ComCall/);
+ });
++
++test('static: nested noninteractive UIA roles may reach a verified tab ancestor',()=>{
++ const detector=u.slice(u.indexOf('DetectTabStrip(c) {'));
++ assert.doesNotMatch(detector,/uia-not-tab-role-/);
++ assert.match(detector,/role = 50030 \|\| role = 50004 \|\| role = 50000 \|\| role = 50005/);
++ assert.match(detector,/if !region && \(role = 50018 \|\| role = 50019\)/);
++ assert.match(detector,/if !verifiedWindow/);
++});
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "tabcopy",
+-  "version": "0.9.0",
++  "version": "0.9.1",
+   "private": true,
+   "type": "module",
+   "scripts": {

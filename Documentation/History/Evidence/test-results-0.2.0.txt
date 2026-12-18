@@ -1,0 +1,158 @@
+
+> tabcopy@0.2.0 test
+> node --test Tests/*.test.js
+
+TAP version 13
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 251 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# Subtest: integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+ok 1 - integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+  ---
+  duration_ms: 259.864824
+  type: 'test'
+  ...
+# Subtest: ordem e duplicatas
+ok 2 - ordem e duplicatas
+  ---
+  duration_ms: 2.366549
+  type: 'test'
+  ...
+# Subtest: texto comum e JSON inválido
+ok 3 - texto comum e JSON inválido
+  ---
+  duration_ms: 0.240473
+  type: 'test'
+  ...
+# Subtest: esquemas proibidos
+ok 4 - esquemas proibidos
+  ---
+  duration_ms: 0.430499
+  type: 'test'
+  ...
+# Subtest: cópia falha integralmente se houver URL não permitida
+ok 5 - cópia falha integralmente se houver URL não permitida
+  ---
+  duration_ms: 0.150277
+  type: 'test'
+  ...
+# Subtest: limites
+ok 6 - limites
+  ---
+  duration_ms: 0.127963
+  type: 'test'
+  ...
+# Subtest: versão e operação desconhecidas
+ok 7 - versão e operação desconhecidas
+  ---
+  duration_ms: 0.183497
+  type: 'test'
+  ...
+# Subtest: janela explícita e criação sequencial
+ok 8 - janela explícita e criação sequencial
+  ---
+  duration_ms: 252.752739
+  type: 'test'
+  ...
+# Subtest: falha parcial explícita e interrupção
+ok 9 - falha parcial explícita e interrupção
+  ---
+  duration_ms: 251.999884
+  type: 'test'
+  ...
+# Subtest: janela inválida
+ok 10 - janela inválida
+  ---
+  duration_ms: 0.435897
+  type: 'test'
+  ...
+# Subtest: 20 abas em ordem
+ok 11 - 20 abas em ordem
+  ---
+  duration_ms: 0.652925
+  type: 'test'
+  ...
+# Subtest: clipboard cria, lê e encerra imediatamente
+ok 12 - clipboard cria, lê e encerra imediatamente
+  ---
+  duration_ms: 1.81662
+  type: 'test'
+  ...
+# Subtest: clipboard reutiliza documento existente e encerra
+ok 13 - clipboard reutiliza documento existente e encerra
+  ---
+  duration_ms: 0.13936
+  type: 'test'
+  ...
+# Subtest: clipboard encerra mesmo quando mensagem falha
+ok 14 - clipboard encerra mesmo quando mensagem falha
+  ---
+  duration_ms: 0.560295
+  type: 'test'
+  ...
+# Subtest: falha de criação não fecha documento inexistente e libera lock
+ok 15 - falha de criação não fecha documento inexistente e libera lock
+  ---
+  duration_ms: 0.191449
+  type: 'test'
+  ...
+# Subtest: falha de limpeza não invalida leitura e libera lock
+ok 16 - falha de limpeza não invalida leitura e libera lock
+  ---
+  duration_ms: 0.183687
+  type: 'test'
+  ...
+# Subtest: clipboard rejeita operação concorrente
+ok 17 - clipboard rejeita operação concorrente
+  ---
+  duration_ms: 0.221614
+  type: 'test'
+  ...
+# Subtest: single flight descarta comandos repetidos, sem fila
+ok 18 - single flight descarta comandos repetidos, sem fila
+  ---
+  duration_ms: 0.649369
+  type: 'test'
+  ...
+# Subtest: single flight libera após erro
+ok 19 - single flight libera após erro
+  ---
+  duration_ms: 0.217608
+  type: 'test'
+  ...
+# Subtest: cadência mantém ordem, não pausa após última aba
+ok 20 - cadência mantém ordem, não pausa após última aba
+  ---
+  duration_ms: 1.15372
+  type: 'test'
+  ...
+# Subtest: cadência 20 e 500 abas: custo planejado e nenhum paralelismo
+ok 21 - cadência 20 e 500 abas: custo planejado e nenhum paralelismo
+  ---
+  duration_ms: 5.917413
+  type: 'test'
+  ...
+# Subtest: falha parcial interrompe cadência e não remove abas
+ok 22 - falha parcial interrompe cadência e não remove abas
+  ---
+  duration_ms: 0.387214
+  type: 'test'
+  ...
+# Subtest: limite operacional interrompe novas criações sem remover abas
+ok 23 - limite operacional interrompe novas criações sem remover abas
+  ---
+  duration_ms: 0.29819
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 567.938339
+
+Checks: node --check all Extension/*.js and Tests/*.js PASS; Python syntax browser-smoke.py PASS.
+Browser smoke: Chromium 144.0.7559.96 on Linux, Playwright + Xvfb. Two attempts, no assertions reached; startup/evaluation timed out. Second attempt exit 124. INCONCLUSIVE, not a browser failure or success.
+Windows AutoHotkey v2 and PowerShell execution: NOT TESTED (no Windows runtime, no AutoHotkey executable, no PowerShell available).

@@ -1,0 +1,15 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {encode,decode,PREFIX,validURL} from '../Extension/protocol.js';
+import {appendTabs} from '../Extension/tabs.js';
+const a={url:'https://a.example/',index:4}, b={url:'https://b.example/',index:1};
+test('ordem e duplicatas',()=>assert.deepEqual(decode(encode([a,b,a])),[b,a,a].map(({url})=>({url}))));
+test('texto comum e JSON inválido',()=>{for(const s of ['texto',PREFIX+'{',PREFIX+'null']) assert.throws(()=>decode(s));});
+test('esquemas proibidos',()=>{for(const url of ['javascript:alert(1)','chrome://restart/','data:text/html,x','https://']) assert.equal(validURL(url),false);});
+test('cópia falha integralmente se houver URL não permitida',()=>assert.throws(()=>encode([a,{url:'javascript:alert(1)',index:5}])));
+test('limites',()=>{assert.throws(()=>encode([]));assert.throws(()=>encode(Array(501).fill(a)));});
+test('versão e operação desconhecidas',()=>{for(const patch of [{protocol:2},{operation:'move'}]) assert.throws(()=>decode(PREFIX+JSON.stringify({...JSON.parse(encode([a]).slice(PREFIX.length)),...patch})));});
+test('janela explícita e criação sequencial',async()=>{const calls=[]; const api={query:async q=>{assert.deepEqual(q,{windowId:7});return [{id:1},{id:2}];},create:async x=>{calls.push(x);return {id:calls.length+2};}};assert.deepEqual(await appendTabs(api,7,decode(encode([a,b]))),{count:2});assert.deepEqual(calls,[b,a].map((t,i)=>({windowId:7,index:i+2,url:t.url,active:false,pinned:false})));});
+test('falha parcial explícita e interrupção',async()=>{let n=0;const api={query:async()=>[],create:async()=>{if(++n===2)throw Error('falha');return {id:1};}};await assert.rejects(appendTabs(api,3,[a,b,a]),/1\/3/);assert.equal(n,2);});
+test('janela inválida',async()=>await assert.rejects(appendTabs({},undefined,[a]),/Janela inválida/));
+test('20 abas em ordem',()=>{const tabs=Array.from({length:20},(_,i)=>({index:i,url:`https://example.com/${i}`}));assert.deepEqual(decode(encode([...tabs].reverse())),tabs.map(({url})=>({url})));});

@@ -1,0 +1,352 @@
+--- 0.8.0/AutoHotkey/TabCopy.ahk
++++ 0.8.1/AutoHotkey/TabCopy.ahk
+@@ -22,6 +22,7 @@
+ PasteLetter := "U"
+ CutLetter := "X"
+ LastDispatch := "Nenhum envio nesta sessão."
++RecentOperations := []
+ OperationLog := Map("c", "não acionado", "v", "não acionado", "x", "não acionado")
+ Busy := false
+ DispatchKey := ""
+@@ -36,7 +37,7 @@
+ try {
+     SelfTest()
+ } catch Error as e {
+-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.7.4", "Iconx")
++    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.1", "Iconx")
+     ExitApp(1)
+ }
+ if A_Args.Length = 1 && A_Args[1] = "--self-test"
+@@ -58,16 +59,16 @@
+     A_TrayMenu.Add("Limpar calibrações", ResetRegions)
+     A_TrayMenu.Add("Instruções", ShowHelp)
+     Enabled := true
+-    A_IconTip := "TabCopy 0.7.4 — ativo"
++    A_IconTip := "TabCopy 0.8.1 — ativo"
+     Ready := true
+ } catch Error as e {
+     Ready := false
+     Enabled := false
+-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.7.4", "Iconx")
++    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.8.1", "Iconx")
+     ExitApp(1)
+ }
+ ; Notification is optional and must not prevent startup.
+-try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X. Calibração somente se necessário.", "TabCopy 0.7.4")
++try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X. Calibração somente se necessário.", "TabCopy 0.8.1")
+ 
+ BrowserHwnd() {
+     global Ready
+@@ -152,7 +153,7 @@
+     }
+     Enabled := true
+     LastDetection := "Contingência manual configurada."
+-    A_IconTip := "TabCopy 0.7.4 — ativo"
++    A_IconTip := "TabCopy 0.8.1 — ativo"
+     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
+ }
+ InTabStrip(hovered := false) {
+@@ -204,41 +205,64 @@
+     global PressHwnd, Ready, Enabled, PressContext, LastDetection
+     if !IsSet(Ready) || !Ready
+         return
+-    ClearIntent()
+-    if !Enabled
+-        return
+-    c := Context(true)
+-    if IsTabStripCandidate(c) {
+-        PressHwnd := c.hwnd
+-        PressContext := c
+-        LastDetection := "clique candidato"
+-    } else {
+-        LastDetection := "clique fora da faixa candidata"
++    ; Publish the down snapshot as one short Win32-only transition.
++    ; Defer other AHK threads until PressContext and PressHwnd agree.
++    ; No COM/UIA or KeyWait while critical.
++    Critical("On")
++    try {
++        ClearIntent()
++        if !Enabled
++            return
++        c := Context(true)
++        if IsTabStripCandidate(c) {
++            PressHwnd := c.hwnd
++            PressContext := c
++            LastDetection := "clique candidato"
++        } else {
++            LastDetection := "clique fora da faixa candidata"
++        }
++    } finally {
++        Critical("Off")
+     }
+ }
+ MouseUp() {
+     global PressHwnd, ArmedHwnd, IntentHook, Ready, ArmedRegion, IntentEpoch, Resolving, LastDetection, Regions, PressContext, ResolvingHwnd, ArmedClick, ResolvingClick, PendingCommand
+     if !IsSet(Ready) || !Ready || !IsSet(PressHwnd)
+         return
+-    pressedHwnd := PressHwnd
+-    down := PressContext
+-    PressHwnd := 0
+-    PressContext := 0
+-    c := Context()
+-    if !pressedHwnd || !IsTabStripCandidate(c) || BrowserHwnd() != pressedHwnd || c.hwnd != pressedHwnd {
+-        LastDetection := "clique não concluído na mesma janela"
+-        return
+-    }
+-    ; Start the visible, text-free guard BEFORE the on-demand semantic lookup.
+-    ; An intervening click/keystroke invalidates this particular result.
++    ; Eliminate the interval with neither a press nor a resolving guard.
++    ; Defer AHK interruptions only through the cheap release validation and
++    ; guard publication; the potentially slow semantic lookup is interruptible.
++    Critical("On")
+     epoch := IntentEpoch
+-    Resolving := true
+-    ResolvingHwnd := pressedHwnd
+-    ResolvingClick := c
+-    try {
++    try {
++        pressedHwnd := PressHwnd
++        down := PressContext
++        PressHwnd := 0
++        PressContext := 0
++        c := Context()
++        if !pressedHwnd || !IsTabStripCandidate(c) || BrowserHwnd() != pressedHwnd || c.hwnd != pressedHwnd {
++            LastDetection := "clique não concluído na mesma janela"
++            return
++        }
++        ResolvingHwnd := pressedHwnd
++        ResolvingClick := c
+         IntentHook := NewIntentHook()
+         IntentHook.Start()
+         hook := IntentHook
++        Resolving := true
++    } catch {
++        if epoch = IntentEpoch {
++            LastDetection := "falha ao iniciar guard"
++            ClearIntent()
++        }
++        return
++    } finally {
++        Critical("Off")
++    }
++    ; A queued click/key can invalidate the transition before UIA begins.
++    if epoch != IntentEpoch
++        return
++    try {
+         ; Explicit calibration overrides only its own geometry. Clearing it
+         ; returns to automatic recognition; avoids repeated UIA on unsupported PCs.
+         if Regions.Has(c.key) {
+@@ -343,15 +367,34 @@
+     return IsObject(click) && IsObject(IntentHook) && IntentHook.InProgress && ClickStillCurrent(click,true)
+ }
+ RecordOperation(key,message) {
+-    global OperationLog, LastDispatch, LastDetection
++    global OperationLog, RecentOperations, LastDispatch, LastDetection
+     LastDispatch := message
+     OperationLog[key] := FormatTime(, "HH:mm:ss") " | " message " | detecção: " LastDetection
++    entry := OperationLog[key]
++    ; Fixed-size session-only record. No text, URLs, clipboard or window IDs.
++    RecentOperations.Push(entry)
++    if RecentOperations.Length > 12
++        RecentOperations.RemoveAt(1)
+ }
+ NativeShortcut(key) {
+     global ArmedHwnd, IntentHook, Resolving
+     status := Resolving ? "reconhecimento pendente" : !ArmedHwnd ? "sem clique confirmado" : !IsObject(IntentHook) ? "sem guard" : !IntentHook.InProgress ? "guard encerrado: " IntentHook.EndReason : "janela/faixa inválida"
++    status .= NativeGeometry()
+     RecordOperation(key, key " | nativo: " status)
+     ClearIntent()
++}
++NativeGeometry() {
++    global ArmedClick, ResolvingClick
++    click := IsObject(ArmedClick) ? ArmedClick : ResolvingClick
++    if !IsObject(click)
++        return ""
++    try {
++        MouseGetPos(,&my)
++        y := Round((my-click.wy)*96/click.dpi)
++        return " | clique Y=" Round(click.y) " | cursor Y=" y " DIP | modo=" click.mode
++    } catch {
++        return ""
++    }
+ }
+ ; Scroll and auxiliary clicks need to cancel only an outstanding intent.
+ ; After the first cancellation, subsequent wheel ticks remain entirely native.
+@@ -386,7 +429,7 @@
+     global Enabled, Regions
+     ClearIntent()
+     Enabled := !Enabled
+-    A_IconTip := Enabled ? "TabCopy 0.7.4 — ativo" : "TabCopy 0.7.4 — desativado"
++    A_IconTip := Enabled ? "TabCopy 0.8.1 — ativo" : "TabCopy 0.8.1 — desativado"
+     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
+ }
+ ResetRegions(*) {
+@@ -425,7 +468,7 @@
+     }
+     ClearIntent()
+     Enabled := false
+-    A_IconTip := "TabCopy 0.7.4 — desativado"
++    A_IconTip := "TabCopy 0.8.1 — desativado"
+     CopyLetter := x, PasteLetter := y, CutLetter := z
+     try {
+         IniWrite(x, ConfigPath, "Shortcuts", "Copy")
+@@ -518,27 +561,34 @@
+     return true
+ }
+ Dispatch(operation, key, expectedEpoch := 0) {
+-    global CopyLetter, PasteLetter, CutLetter, LastDispatch, Busy, DispatchKey, DispatchHwnd, CancelDispatch, Resolving, PendingCommand, IntentEpoch
+-    if Busy || (expectedEpoch && expectedEpoch != IntentEpoch)
+-        return
+-    if Resolving {
+-        ; The hotkey can interrupt MouseUp while COM is resolving. Return
+-        ; immediately so that thread can resume. Keep only the first command.
+-        if !IsObject(PendingCommand) {
+-            PendingCommand := {operation:operation,key:key}
+-            RecordOperation(key, operation " | aguardando reconhecimento do clique")
+-        }
+-        return
+-    }
+-    ; Consume intent immediately, before sending or waiting.
+-    intended := TabIntent(key)
+-    RecordOperation(key, operation " | interceptado | intenção: " (intended ? "sim" : "não"))
+-    target := BrowserHwnd()
+-    ClearIntent()
+-    DispatchKey := key
+-    DispatchHwnd := target
+-    CancelDispatch := false
+-    Busy := true
++    global CopyLetter, PasteLetter, CutLetter, LastDispatch, Busy, DispatchKey, DispatchHwnd, CancelDispatch, Resolving, PendingCommand, IntentEpoch, ArmedClick
++    ; Bind the command to the proven click, not a fresh foreground window
++    ; which could differ after #HotIf. Publish Busy before yielding.
++    Critical("On")
++    try {
++        if Busy || (expectedEpoch && expectedEpoch != IntentEpoch)
++            return
++        if Resolving {
++            ; The hotkey can interrupt MouseUp while COM is resolving. Return
++            ; immediately so that thread can resume. Keep only the first command.
++            if !IsObject(PendingCommand) {
++                PendingCommand := {operation:operation,key:key}
++                RecordOperation(key, operation " | aguardando reconhecimento do clique")
++            }
++            return
++        }
++        ; Consume intent immediately, before sending or waiting.
++        intended := TabIntent(key)
++        target := IsObject(ArmedClick) ? ArmedClick.hwnd : 0
++        RecordOperation(key, operation " | interceptado | intenção: " (intended ? "sim" : "não"))
++        ClearIntent()
++        DispatchKey := key
++        DispatchHwnd := target
++        CancelDispatch := false
++        Busy := true
++    } finally {
++        Critical("Off")
++    }
+     try {
+         hwnd := DispatchHwnd
+         if !hwnd {
+@@ -563,6 +613,12 @@
+                 RecordOperation(key, "paste | cancelado: clipboard indisponível")
+                 return
+             }
++        }
++        ; Clipboard access can block: revalidate cancellation/focus AFTER
++        ; reading it, immediately before any replay or internal command.
++        if CancelDispatch || BrowserHwnd() != hwnd {
++            RecordOperation(key, operation " | cancelado: contexto mudou durante preparação")
++            return
+         }
+         if native {
+             SendEvent("^v")
+@@ -589,10 +645,13 @@
+     }
+ }
+ ShowDiagnostic(*) {
+-    global Enabled, Regions, LastDispatch, CopyLetter, PasteLetter, CutLetter, ArmedHwnd, LastDetection, OperationLog
++    global Enabled, Regions, LastDispatch, CopyLetter, PasteLetter, CutLetter, ArmedHwnd, LastDetection, OperationLog, RecentOperations
++    recent := ""
++    for entry in RecentOperations
++        recent .= entry "`n"
+     c := Context()
+     contextText := c ? "Chrome reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela Chrome ativa (normal se abriu pelo menu)."
+-    MsgBox("AHK " A_AhkVersion " | TabCopy 0.7.4`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.", "TabCopy diagnóstico")
++    MsgBox("AHK " A_AhkVersion " | TabCopy 0.8.1`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
+ }
+ ShowHelp(*) {
+     MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte todas as teclas. Cada clique habilita uma operação por até 30 segundos.`nClique em texto ou use outras teclas para voltar à edição normal. Ctrl+C/V/X fora da faixa passam normalmente e cancelam a intenção anterior. Ctrl+X na faixa prepara transferência; Ctrl+V abre no destino; o fechamento é automático quando o canal local confirma; caso contrário, confira e conclua pelo popup da origem. Fora da faixa, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva é específica por monitor, DPI e modo.", "TabCopy")
+--- 0.8.0/Extension/background.js
++++ 0.8.1/Extension/background.js
+@@ -89,12 +89,18 @@
+   if (!['copy-tabs','paste-tabs','cut-tabs'].includes(command)) return;
+   const sequence = ++commandSequence;
+   void (async()=>{
+-    await recordCommand(sequence,command,'recebido',null);
++    // Capture the event window before asynchronous diagnostic storage.
++    // The fallback lookup must not wait behind a diagnostic write: focus
++    // could move to another window while that storage call is pending.
++    const windowResult = commandWindow(tab,chrome.windows);
++    const received = recordCommand(sequence,command,'recebido',null);
+     try {
+-      const id = await commandWindow(tab,chrome.windows);
++      const id = await windowResult;
+       const result = await run(command,id);
++      await received;
+       await recordCommand(sequence,command,'concluído',result.ok);
+     } catch(e) {
++      await received;
+       await badge('!',e.message,'#a52a2a');
+       await recordCommand(sequence,command,'janela indisponível',false);
+     }
+--- 0.8.0/Extension/manifest.json
++++ 0.8.1/Extension/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "manifest_version": 3,
+   "name": "TabCopy",
+-  "version": "0.8.0",
++  "version": "0.8.1",
+   "minimum_chrome_version": "116",
+   "description": "Copia e move abas localmente, com confirmação nativa de recebimento.",
+   "permissions": [
+--- 0.8.0/Extension/popup.html
++++ 0.8.1/Extension/popup.html
+@@ -1 +1 @@
+-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>TabCopy</title><style>body{font:14px system-ui;min-width:290px;padding:12px}button{display:block;width:100%;padding:10px;margin:8px 0}p{overflow-wrap:anywhere}#transfer{border-top:1px solid #888;padding-top:8px}#finish{font-weight:bold}</style></head><body><h2>TabCopy 0.8.0</h2><button id="copy">Copiar abas</button><button id="paste">Colar abas</button><button id="cut">Preparar transferência</button><section id="transfer" hidden><p id="pending"></p><label><input id="confirm" type="checkbox"> Conferi todas as abas no destino e autorizo fechar as originais (inclusive a janela, se forem todas).</label><button id="finish" disabled>Concluir transferência</button><button id="cancel">Cancelar transferência</button></section><p id="shortcuts"></p><p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p><p id="status" role="status">Somente HTTP/HTTPS. Preserva fixação e grupos selecionados; não preserva formulários ou sessões.</p><script src="popup.js"></script></body></html>
++<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>TabCopy</title><style>body{font:14px system-ui;min-width:290px;padding:12px}button{display:block;width:100%;padding:10px;margin:8px 0}p{overflow-wrap:anywhere}#transfer{border-top:1px solid #888;padding-top:8px}#finish{font-weight:bold}</style></head><body><h2>TabCopy 0.8.1</h2><button id="copy">Copiar abas</button><button id="paste">Colar abas</button><button id="cut">Preparar transferência</button><section id="transfer" hidden><p id="pending"></p><label><input id="confirm" type="checkbox"> Conferi todas as abas no destino e autorizo fechar as originais (inclusive a janela, se forem todas).</label><button id="finish" disabled>Concluir transferência</button><button id="cancel">Cancelar transferência</button></section><p id="shortcuts"></p><p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p><p id="status" role="status">Somente HTTP/HTTPS. Preserva fixação e grupos selecionados; não preserva formulários ou sessões.</p><script src="popup.js"></script></body></html>
+--- 0.8.0/Iniciar-TabCopy.cmd
++++ 0.8.1/Iniciar-TabCopy.cmd
+@@ -13,10 +13,10 @@
+  pause
+  exit /b 1
+ )
+-echo Iniciando TabCopy 0.7.4...
++echo Iniciando TabCopy 0.8.1...
+ rem AHK verifies ABI internally and reports startup errors in a dialog.
+ rem Do not launch a separate self-test process or depend on console handles.
+-start "TabCopy 0.7.4" "%AHK%" "%SCRIPT%"
++start "TabCopy 0.8.1" "%AHK%" "%SCRIPT%"
+ if errorlevel 1 (
+  echo Nao foi possivel iniciar o AutoHotkey.
+  pause
+--- 0.8.0/package.json
++++ 0.8.1/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "tabcopy",
+-  "version": "0.8.0",
++  "version": "0.8.1",
+   "private": true,
+   "type": "module",
+   "scripts": {
+--- 0.8.0/Tests/ahk-auto.test.js
++++ 0.8.1/Tests/ahk-auto.test.js
+@@ -5,7 +5,7 @@
+ const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+ const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
+ test('static: automatic mode starts enabled with no required regions',()=>{
+- assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.7\.4 — ativo"\s*Ready := true/);
++ assert.match(s,/Enabled := true\s*A_IconTip := "TabCopy 0\.8\.1 — ativo"\s*Ready := true/);
+  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
+  assert.match(section('ResetRegions(*) {','ReadLetter(name, fallback) {'),/IniDelete\(ConfigPath, "Regions"\)/);
+ });

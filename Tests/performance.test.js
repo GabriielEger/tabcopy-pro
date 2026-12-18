@@ -1,0 +1,22 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {clipboard} from '../Extension/clipboard.js';
+import {appendTabs} from '../Extension/tabs.js';
+import {singleFlight} from '../Extension/single-flight.js';
+function mockClipboard({existing=false,fail=false,closeFail=false,createFail=false}={}) {
+  const calls=[];
+  const api={runtime:{getURL:s=>s,getContexts:async()=>{calls.push('contexts');return existing?[{}]:[];},sendMessage:async m=>{if(m.operation==='probe'){calls.push('probe');return {ok:true,ready:true};}calls.push('message');if(fail)throw Error('send failed');return {ok:true,text:'ok'};}},offscreen:{createDocument:async()=>{calls.push('create');if(createFail)throw Error('create failed');},closeDocument:async()=>{calls.push('close');if(closeFail)throw Error('close failed');}}};
+  return {api,calls};
+}
+test('clipboard cria, lê e encerra imediatamente',async()=>{const {api,calls}=mockClipboard();assert.equal(await clipboard('read',undefined,api),'ok');assert.deepEqual(calls,['contexts','create','message','close']);});
+test('clipboard reutiliza documento existente e encerra',async()=>{const {api,calls}=mockClipboard({existing:true});await clipboard('write','data',api);assert.deepEqual(calls,['contexts','probe','message','close']);});
+test('clipboard encerra mesmo quando mensagem falha',async()=>{const {api,calls}=mockClipboard({fail:true});await assert.rejects(clipboard('read',undefined,api),/send failed/);assert.equal(calls.at(-1),'close');});
+test('falha de criação não fecha documento inexistente e libera lock',async()=>{const {api,calls}=mockClipboard({createFail:true});await assert.rejects(clipboard('read',undefined,api),/create failed/);assert.deepEqual(calls,['contexts','create','contexts']);assert.equal(await clipboard('read',undefined,mockClipboard().api),'ok');});
+test('falha de limpeza não invalida leitura e libera lock',async()=>{const {api}=mockClipboard({closeFail:true});let warnings=0;assert.equal(await clipboard('read',undefined,api,{warn:()=>warnings++}),'ok');assert.equal(warnings,1);assert.equal(await clipboard('read',undefined,mockClipboard().api),'ok');});
+test('clipboard rejeita operação concorrente',async()=>{const {api}=mockClipboard();const pending=clipboard('read',undefined,api);await assert.rejects(clipboard('read',undefined,api),/ocupado/);await pending;});
+test('single flight descarta comandos repetidos, sem fila',async()=>{let release;let count=0;const run=singleFlight(async()=>{count++;await new Promise(r=>release=r);return {ok:true};});const first=run();for(let i=0;i<50;i++)assert.equal((await run()).ok,false);assert.equal(count,1);release();assert.equal((await first).ok,true);const next=run();release();await next;assert.equal(count,2);});
+test('single flight libera após erro',async()=>{const run=singleFlight(async n=>{if(n===0)throw Error('fail');return n;});await assert.rejects(run(0),/fail/);assert.equal(await run(1),1);});
+test('abertura imediata mantém ordem e não usa pausas',async()=>{const events=[];const records=Array.from({length:9},(_,i)=>({url:`https://example.com/${i}`}));const api={query:async()=>[],create:async t=>{events.push(t.url);return {id:t.index};}};await appendTabs(api,1,records,{delay:async()=>assert.fail('pausa artificial')});assert.deepEqual(events,records.map(t=>t.url));});
+test('20 e 500 abas: ordem e nenhuma concorrência de chamadas create',async()=>{for(const n of [20,500]){let active=0,max=0;const indices=[];const api={query:async()=>[],create:async t=>{indices.push(t.index);max=Math.max(max,++active);await Promise.resolve();active--;return {id:t.index};}};const result=await appendTabs(api,1,Array(n).fill({url:'https://example.com'}));assert.equal(result.count,n);assert.equal(max,1);assert.deepEqual(indices,Array.from({length:n},(_,i)=>i));}});
+test('falha parcial interrompe criação sem remover abas',async()=>{let count=0;const api={query:async()=>[],create:async()=>{if(++count===2)throw Error('fail');return {id:1};}};await assert.rejects(appendTabs(api,1,Array(8).fill({url:'https://example.com'})),/1\/8/);assert.equal(count,2);});
+test('limite operacional interrompe novas criações sem remover abas',async()=>{let time=0,count=0;const api={query:async()=>[],create:async()=>{count++;time+=250;return {id:count};}};await assert.rejects(appendTabs(api,1,Array(5).fill({url:'https://example.com'}),{now:()=>time,maxDurationMs:500}),/2\/5/);assert.equal(count,2);});

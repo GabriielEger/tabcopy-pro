@@ -1,0 +1,243 @@
+Ciclo 006 — 0.4.2 — Node
+v22.16.0
+
+> tabcopy@0.4.2 test
+> node --test Tests/*.test.js
+
+TAP version 13
+# Subtest: static: both contextual shortcuts require intent, not geometry alone
+ok 1 - static: both contextual shortcuts require intent, not geometry alone
+  ---
+  duration_ms: 1.018002
+  type: 'test'
+  ...
+# Subtest: static: only complete click on same window can arm
+ok 2 - static: only complete click on same window can arm
+  ---
+  duration_ms: 1.83217
+  type: 'test'
+  ...
+# Subtest: static: input guard is visible, text buffer disabled, bounded and stopped
+ok 3 - static: input guard is visible, text buffer disabled, bounded and stopped
+  ---
+  duration_ms: 0.351646
+  type: 'test'
+  ...
+# Subtest: static: capture consumes intent, repeat is guarded, click/focus changes cancel
+ok 4 - static: capture consumes intent, repeat is guarded, click/focus changes cancel
+  ---
+  duration_ms: 0.329582
+  type: 'test'
+  ...
+# Subtest: static: removes diagnostic chords and never intercepts Ctrl+X
+ok 5 - static: removes diagnostic chords and never intercepts Ctrl+X
+  ---
+  duration_ms: 0.231996
+  type: 'test'
+  ...
+# Subtest: static: initial state precedes hook and readiness
+ok 6 - static: initial state precedes hook and readiness
+  ---
+  duration_ms: 1.044152
+  type: 'test'
+  ...
+# Subtest: static: both HotIf predicates guard readiness and state
+ok 7 - static: both HotIf predicates guard readiness and state
+  ---
+  duration_ms: 0.456232
+  type: 'test'
+  ...
+# Subtest: static: no console write or secondary test process at startup
+ok 8 - static: no console write or secondary test process at startup
+  ---
+  duration_ms: 2.165708
+  type: 'test'
+  ...
+# TabCopy operation { operation: 'paste-tabs', ok: true, durationMs: 1 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# TabCopy operation { operation: 'copy-tabs', ok: true, durationMs: 0 }
+# Subtest: integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+ok 9 - integração worker: clipboard encerrado antes da abertura, janela explícita e comandos concorrentes
+  ---
+  duration_ms: 20.814942
+  type: 'test'
+  ...
+# Subtest: command uses event window without fallback
+ok 10 - command uses event window without fallback
+  ---
+  duration_ms: 1.57842
+  type: 'test'
+  ...
+# Subtest: missing tab resolves focused normal window only
+ok 11 - missing tab resolves focused normal window only
+  ---
+  duration_ms: 0.96255
+  type: 'test'
+  ...
+# Subtest: rejects unfocused
+ok 12 - rejects unfocused
+  ---
+  duration_ms: 3.567404
+  type: 'test'
+  ...
+# Subtest: rejects popup
+ok 13 - rejects popup
+  ---
+  duration_ms: 0.196664
+  type: 'test'
+  ...
+# Subtest: rejects invalid
+ok 14 - rejects invalid
+  ---
+  duration_ms: 0.275852
+  type: 'test'
+  ...
+# Subtest: rejects absent
+ok 15 - rejects absent
+  ---
+  duration_ms: 0.202012
+  type: 'test'
+  ...
+# Subtest: ordem e duplicatas
+ok 16 - ordem e duplicatas
+  ---
+  duration_ms: 3.65865
+  type: 'test'
+  ...
+# Subtest: texto comum e JSON inválido
+ok 17 - texto comum e JSON inválido
+  ---
+  duration_ms: 0.365567
+  type: 'test'
+  ...
+# Subtest: esquemas proibidos
+ok 18 - esquemas proibidos
+  ---
+  duration_ms: 0.306768
+  type: 'test'
+  ...
+# Subtest: cópia falha integralmente se houver URL não permitida
+ok 19 - cópia falha integralmente se houver URL não permitida
+  ---
+  duration_ms: 0.206409
+  type: 'test'
+  ...
+# Subtest: limites
+ok 20 - limites
+  ---
+  duration_ms: 0.294941
+  type: 'test'
+  ...
+# Subtest: versão e operação desconhecidas
+ok 21 - versão e operação desconhecidas
+  ---
+  duration_ms: 0.26779
+  type: 'test'
+  ...
+# Subtest: janela explícita e criação sequencial
+ok 22 - janela explícita e criação sequencial
+  ---
+  duration_ms: 2.176745
+  type: 'test'
+  ...
+# Subtest: falha parcial explícita e interrupção
+ok 23 - falha parcial explícita e interrupção
+  ---
+  duration_ms: 0.875159
+  type: 'test'
+  ...
+# Subtest: janela inválida
+ok 24 - janela inválida
+  ---
+  duration_ms: 0.625605
+  type: 'test'
+  ...
+# Subtest: 20 abas em ordem
+ok 25 - 20 abas em ordem
+  ---
+  duration_ms: 1.075939
+  type: 'test'
+  ...
+# Subtest: clipboard cria, lê e encerra imediatamente
+ok 26 - clipboard cria, lê e encerra imediatamente
+  ---
+  duration_ms: 2.055403
+  type: 'test'
+  ...
+# Subtest: clipboard reutiliza documento existente e encerra
+ok 27 - clipboard reutiliza documento existente e encerra
+  ---
+  duration_ms: 0.327349
+  type: 'test'
+  ...
+# Subtest: clipboard encerra mesmo quando mensagem falha
+ok 28 - clipboard encerra mesmo quando mensagem falha
+  ---
+  duration_ms: 1.320695
+  type: 'test'
+  ...
+# Subtest: falha de criação não fecha documento inexistente e libera lock
+ok 29 - falha de criação não fecha documento inexistente e libera lock
+  ---
+  duration_ms: 0.297184
+  type: 'test'
+  ...
+# Subtest: falha de limpeza não invalida leitura e libera lock
+ok 30 - falha de limpeza não invalida leitura e libera lock
+  ---
+  duration_ms: 0.338316
+  type: 'test'
+  ...
+# Subtest: clipboard rejeita operação concorrente
+ok 31 - clipboard rejeita operação concorrente
+  ---
+  duration_ms: 0.372427
+  type: 'test'
+  ...
+# Subtest: single flight descarta comandos repetidos, sem fila
+ok 32 - single flight descarta comandos repetidos, sem fila
+  ---
+  duration_ms: 0.720307
+  type: 'test'
+  ...
+# Subtest: single flight libera após erro
+ok 33 - single flight libera após erro
+  ---
+  duration_ms: 0.282482
+  type: 'test'
+  ...
+# Subtest: abertura imediata mantém ordem e não usa pausas
+ok 34 - abertura imediata mantém ordem e não usa pausas
+  ---
+  duration_ms: 1.826531
+  type: 'test'
+  ...
+# Subtest: 20 e 500 abas: ordem e nenhuma concorrência de chamadas create
+ok 35 - 20 e 500 abas: ordem e nenhuma concorrência de chamadas create
+  ---
+  duration_ms: 5.780102
+  type: 'test'
+  ...
+# Subtest: falha parcial interrompe criação sem remover abas
+ok 36 - falha parcial interrompe criação sem remover abas
+  ---
+  duration_ms: 0.34143
+  type: 'test'
+  ...
+# Subtest: limite operacional interrompe novas criações sem remover abas
+ok 37 - limite operacional interrompe novas criações sem remover abas
+  ---
+  duration_ms: 0.282473
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 197.397335
+Extension identical
+JS syntax OK. AHK and Windows not executed; five new checks are static.
