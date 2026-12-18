@@ -5,6 +5,24 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+### Added
+- **Multi-Language i18n Engine (`Extension/i18n.js`) — 10 World Languages:**
+  - Automatically follows the OS/browser system language by default (`Auto`), falling back to **English** whenever the system locale is not in the supported list.
+  - Built-in compact **Language Selector** in the popup header with **English** and **Português (Brasil)** highlighted at the top, plus **Español, Français, Deutsch, Italiano, 日本語, 简体中文, 한국어, and Русский** — instant live UI translation persisted in `proPrefsV1.lang`.
+- **Reliability & i18n QA Suite (`Tests/reliability-v11.test.js`):** verifies vertical/sidebar tab rectangle bounds (`V11-01`), cross-window activation retry bounds & `[hidden]` CSS guard (`V11-02`), cross-browser shortcut format normalization (`V11-03`), and full 10-language key parity + English default fallback (`V11-04`).
+
+### Fixed
+- **Vertical / Sidebar Tab Recognition (`AutoHotkey/TabStrip.ahk`):** introduced `TabRectValid()` for both point-hit and root-fallback proofs so vertical/sidebar tabs below `y = 75 DIP` in Edge, Brave, Vivaldi, Opera, and Firefox/Zen are reliably recognized while strictly rejecting document/web areas.
+- **Maximized & Tall Blank Tab-Strip Detection (`AutoHotkey/TabStrip.ahk`):** `CaptionCandidate()` now adapts top margin by window state (`mode = 1 ? 1 : 6`) and supports modern tab bars up to `56 DIP` tall without matching resize edges or window controls.
+- **Cross-Window & Cross-Browser Activation Race (`AutoHotkey/TabCopy.ahk`):** `CompleteClickProof()` now uses bounded `25 ms` activation polls (up to `260 ms` total) instead of a single `25 ms` retry, preventing dropped clicks when switching between Chrome, Edge, Brave, Opera, Vivaldi, and Firefox.
+- **Shortcut Normalization (`Extension/keyboard-bridge.js`):** normalizes modifier ordering and casing (`Shift+Ctrl+k`, `Control+Shift+U`) while keeping Bitwarden's `Ctrl+Shift+L/Y/N` strictly blocked.
+- **Popup Hidden Warning Leak & UX Cleanup (`Extension/popup.css`, `popup.html`, `popup.js`):** added global `[hidden] { display: none !important; }`, fixed false-positive red warning on custom shortcuts, and replaced heavy technical diagnostics with a clean 1-line utility footer (`Browser shortcuts` + collapsible `Help`).
+
+### Verified
+- `188/188` automated Node tests passing with 0 failures (`npm test`).
+- Universal `1.1.0` release bundles and localized EN + PT-BR showcase banners rebuilt and verified.
+
 ## [1.0.1] - 2026-12-18
 ### Changed
 - **State-of-the-Art Popup UI/UX Redesign (`Extension/popup.html`, `popup.css`, `popup.js`):**

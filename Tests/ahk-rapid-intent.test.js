@@ -8,7 +8,7 @@ const up=part('MouseUp() {','TickNow() {');
 const dispatch=part('Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
 test('static: delayed semantic publication is anchored to completed stationary release, not current pointer',()=>{
  assert.match(up,/releasedAt := TickNow\(\)[\s\S]*c := Context\(true\)[\s\S]*if !SameClick\(c,down\) \{[\s\S]*return\s*\}\s*c.releasedAt := releasedAt/);
- assert.match(up,/DetectCaptionStrip\(c,down\)[\s\S]*ProofStart\(c,epoch\)[\s\S]*CompleteClickProof\(epoch,detection,retried := false\) \{[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch[\s\S]*RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
+ assert.match(up,/DetectCaptionStrip\(c,down\)[\s\S]*ProofStart\(c,epoch\)[\s\S]*CompleteClickProof\(epoch,detection,retries := 0\) \{[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch[\s\S]*RegionContains\(region,c\) && ClickStillCurrent\(c\)/);
  assert.doesNotMatch(up,/CursorInClickRow\(|KeyboardRowContains\(/);
 });
 test('static: 3000 ms budget is monotonic from actual release, never refreshed at publication',()=>{
@@ -21,7 +21,7 @@ test('static: all routes need window proof and live guard; pending uses candidat
  assert.match(part('ClickStillCurrent(click','TabIntent(key'),/return ClickWithinWindow\(click,TickNow\(\)\) && ClickWindowCurrent\(click,allowActivating\)/);
  assert.match(part('TabIntent(key','IntentActive() {'),/!IntentHook.InProgress\s*return false\s*return ClickStillCurrent\(ArmedClick\)/);
  assert.match(part('PendingShortcutContext() {','RecordOperation(key,message) {'),/IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
- assert.match(u,/CaptionCandidate\(c\) \{\s*return c && c.y >= 8 && c.y <= 45 && c.x >= 48 && c.x <= c.w-140/);
+ assert.match(u,/CaptionCandidate\(c\) \{[\s\S]*minY := c.HasOwnProp\("mode"\) && c.mode = 1 \? 1 : 6\s*return c.y >= minY && c.y <= 56 && c.x >= 48 && c.x <= c.w-140/);
 });
 test('static: invalidation cannot replay captured command or overwrite a newer epoch',()=>{
  assert.match(up,/request := 0[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch \|\| !Resolving[\s\S]*Resolving := false[\s\S]*request := PendingCommand[\s\S]*Critical\("Off"\)[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch\)/);

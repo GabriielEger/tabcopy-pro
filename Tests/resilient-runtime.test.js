@@ -183,7 +183,7 @@ test('cycle 034: CreateProcessW runs outside Critical, normal completion disarms
  assert.match(deadlineFn,/stillCurrent := ProofStillCurrent\(epoch\)[\s\S]*if stillCurrent[\s\S]*ProofTimeouts \+= 1/);
  assert.match(wire,/Max\(0,Min\(Integer\(d\.elapsedMs\),999999999\)\)/);
  assert.match(wire,/Max\(0,Min\(Integer\(d\.firstMs\),999999999\)\)/);
- const mouseUp=main.slice(main.indexOf('MouseUp() {'),main.indexOf('CompleteClickProof(epoch,detection,retried := false) {'));
+ const mouseUp=main.slice(main.indexOf('MouseUp() {'),main.indexOf('CompleteClickProof(epoch,detection,retries := 0) {'));
  assert.match(mouseUp,/if !ProofStillCurrent\(epoch\) \{[\s\S]*proof-context-lost[\s\S]*return[\s\S]*\}[\s\S]*if ProofStart\(c,epoch\)/);
  // Headless AHK v2 scripts including TabStrip.ahk must initialize Regions to avoid modal #Warn dialogs.
  assert.match(worker,/Regions := Map\(\)/);

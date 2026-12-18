@@ -1,6 +1,6 @@
 ﻿;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Contextual Tab-Strip Accelerator
-;@Ahk2Exe-SetVersion 1.0.1.0
+;@Ahk2Exe-SetVersion 1.1.0.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -43,7 +43,7 @@ SourceClipboardSeq := -1
 try {
     SelfTest()
 } catch Error as e {
-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.0.1", "Iconx")
+    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.0", "Iconx")
     ExitApp(1)
 }
 if A_Args.Length = 1 && A_Args[1] = "--self-test"
@@ -51,7 +51,7 @@ if A_Args.Length = 1 && A_Args[1] = "--self-test"
 
 try {
     if OtherTabCopyRunning() {
-        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 1.0.1", "Icon!")
+        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 1.1.0", "Icon!")
         ExitApp(2)
     }
     InitConfig()
@@ -78,19 +78,19 @@ try {
     A_TrayMenu.Add("Instruções", ShowHelp)
     SyncStartupShortcut()
     Enabled := BridgeConfigValid
-    A_IconTip := Enabled ? "TabCopy 1.0.1 — ativo" : "TabCopy 1.0.1 — configuração inválida"
+    A_IconTip := Enabled ? "TabCopy 1.1.0 — ativo" : "TabCopy 1.1.0 — configuração inválida"
     Ready := true
     if !BridgeConfigValid
-        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 1.0.1", "Icon!")
+        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 1.1.0", "Icon!")
 } catch Error as e {
     Ready := false
     Enabled := false
-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.0.1", "Iconx")
+    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.0", "Iconx")
     ExitApp(1)
 }
 ; Notification is optional and must not prevent startup.
 if Enabled
-    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 1.0.1")
+    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 1.1.0")
 
 IsSupportedBrowserWindow(hwnd) {
     if !hwnd
@@ -237,7 +237,7 @@ Calibrate() {
     }
     Enabled := true
     LastDetection := "Contingência manual configurada."
-    A_IconTip := "TabCopy 1.0.1 — ativo"
+    A_IconTip := "TabCopy 1.1.0 — ativo"
     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
 }
 ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
@@ -378,7 +378,7 @@ ProofStillCurrent(epoch) {
         return false
     return ClickStillCurrent(ResolvingClick, TickNow()-ResolvingClick.releasedAt <= 150)
 }
-CompleteClickProof(epoch,detection,retried := false) {
+CompleteClickProof(epoch,detection,retries := 0) {
     global IntentEpoch, Resolving, ResolvingHwnd, ResolvingClick, IntentHook, Regions, ArmedClick, ArmedHwnd, LastDetection, PendingCommand
     request := 0
     Critical("On")
@@ -404,9 +404,9 @@ CompleteClickProof(epoch,detection,retried := false) {
             ResolvingClick := 0
             if IsObject(PendingCommand)
                 request := PendingCommand
-        } else if !retried && hook.InProgress && region && RegionContains(region,c) && TickNow()-c.releasedAt <= 150 && ClickStillCurrent(c,true) {
-            ; Inactive Chrome window click: allow one brief 25 ms window for OS foreground activation.
-            SetTimer(CompleteClickProof.Bind(epoch,detection,true),-25)
+        } else if retries < 10 && hook.InProgress && region && RegionContains(region,c) && TickNow()-c.releasedAt <= 260 && ClickStillCurrent(c,true) {
+            ; Inactive browser window click: bounded 25 ms polls (up to 260 ms) for OS foreground activation.
+            SetTimer(CompleteClickProof.Bind(epoch,detection,retries+1),-25)
             return
         } else {
             if region
@@ -570,7 +570,7 @@ Toggle(*) {
     }
     ClearIntent()
     Enabled := !Enabled
-    A_IconTip := Enabled ? "TabCopy 1.0.1 — ativo" : "TabCopy 1.0.1 — desativado"
+    A_IconTip := Enabled ? "TabCopy 1.1.0 — ativo" : "TabCopy 1.1.0 — desativado"
     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
 }
 StartupShortcutPath() {
@@ -686,7 +686,7 @@ ConfigureShortcuts(*) {
     }
     ClearIntent()
     Enabled := false
-    A_IconTip := "TabCopy 1.0.1 — desativado"
+    A_IconTip := "TabCopy 1.1.0 — desativado"
     CopyLetter := x, PasteLetter := y, CutLetter := z
     BridgeConfigValid := true
     try {
@@ -1022,8 +1022,8 @@ ShowDiagnostic(*) {
     for entry in RecentOperations
         recent .= entry "`n"
     c := Context()
-    contextText := c ? "Chrome reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela Chrome ativa (normal se abriu pelo menu)."
-    MsgBox("AHK " A_AhkVersion " | TabCopy 0.9.9`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nProvas isoladas: " ProofStarts " (aquecidas: " ProofWarmHits ") | timeouts: " ProofTimeouts " | falhas de início: " ProofFailures "`nConfiguração: " (BridgeConfigValid ? "válida (compare com Chrome)" : "inválida; desativado") "`nRegistros técnicos — não usar diretamente:`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup Chrome. 4/4 ou 6/6 significa eventos inseridos, não recebimento pelo Chrome.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy diagnóstico")
+    contextText := c ? "Navegador reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela do navegador ativa (normal se abriu pelo menu)."
+    MsgBox("AHK " A_AhkVersion " | TabCopy PRO 1.1.0`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nProvas isoladas: " ProofStarts " (aquecidas: " ProofWarmHits ") | timeouts: " ProofTimeouts " | falhas de início: " ProofFailures "`nConfiguração: " (BridgeConfigValid ? "válida" : "inválida; desativado") "`nRegistros técnicos — não usar diretamente:`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup. 4/4 ou 6/6 significa eventos inseridos.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy PRO diagnóstico")
 }
 ShowHelp(*) {
     MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual salva a recuperação local e fecha as abas selecionadas imediatamente; Ctrl+V abre no destino sem fechar outras abas. Confira o popup para recuperação. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva só é usada se a detecção automática estiver inicialmente indisponível; é específica por monitor, DPI e modo.", "TabCopy")

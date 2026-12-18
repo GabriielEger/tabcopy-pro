@@ -18,24 +18,34 @@ def data_uri(path: pathlib.Path, mime: str = "image/png") -> str:
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def build_popup_html(theme: str = "light") -> str:
+def build_popup_html(theme: str = "light", lang: str = "en") -> str:
     html = (EXT / "popup.html").read_text(encoding="utf-8")
     css = (EXT / "popup.css").read_text(encoding="utf-8")
+    i18n_src = (EXT / "i18n.js").read_text(encoding="utf-8")
     icon_uri = data_uri(EXT / "icons" / "icon-128.png")
     html = html.replace('<link rel="stylesheet" href="popup.css">', f"<style>{css}</style>")
     html = html.replace('src="icons/icon-64.png"', f'src="{icon_uri}"')
-    html = html.replace('<script type="module" src="popup.js"></script>', "")
+    # Strip ES module exports so i18n runs cleanly inline inside file:// preview
+    inline_i18n = i18n_src.replace("export const ", "const ").replace("export function ", "function ")
+    boot = f"""<script>
+{inline_i18n}
+applyI18nToDocument(document, {lang!r});
+const ls = document.getElementById('lang-select');
+if (ls) ls.value = {lang!r};
+</script>"""
+    html = html.replace('<script type="module" src="popup.js"></script>', boot)
     if theme in ("light", "dark"):
-        html = html.replace('<html lang="pt-BR">', f'<html lang="pt-BR" data-theme="{theme}">')
+        html = html.replace('<html lang="en">', f'<html lang="{lang}" data-theme="{theme}">')
     return html
 
 
-def capture_raw_popups(browser, tmp: pathlib.Path) -> dict[str, pathlib.Path]:
+def capture_raw_popups(browser, tmp: pathlib.Path, lang: str = "en") -> dict[str, pathlib.Path]:
     paths: dict[str, pathlib.Path] = {}
+    is_pt = lang == "pt-BR"
 
     def open_popup(theme: str, name: str):
-        html_file = tmp / f"{name}.html"
-        html_file.write_text(build_popup_html(theme), encoding="utf-8")
+        html_file = tmp / f"{name}-{lang}.html"
+        html_file.write_text(build_popup_html(theme, lang), encoding="utf-8")
         page = browser.new_page(viewport={"width": 480, "height": 720}, device_scale_factor=2)
         page.goto(html_file.as_uri(), wait_until="load")
         page.evaluate("() => { document.querySelectorAll('button').forEach(b => b.disabled = false); }")
@@ -43,35 +53,44 @@ def capture_raw_popups(browser, tmp: pathlib.Path) -> dict[str, pathlib.Path]:
 
     # 1. Transfer Light
     p = open_popup("light", "transfer-light")
-    p.evaluate("""() => {
-        document.getElementById('selection-count').textContent = '4 selecionadas';
+    sel_light = "4 selecionadas" if is_pt else "4 selected"
+    st_light = "Pronto para copiar, recortar ou colar." if is_pt else "Ready to copy, cut, or paste."
+    p.evaluate(f"""() => {{
+        document.getElementById('selection-count').textContent = {sel_light!r};
         document.getElementById('recovery-count').textContent = '2/5';
         const st = document.getElementById('status');
         st.dataset.state = 'idle';
-        st.textContent = 'Pronto para copiar, recortar ou colar.';
-    }""")
-    out = tmp / "raw-transfer-light.png"
+        st.textContent = {st_light!r};
+    }}""")
+    out = tmp / f"raw-transfer-light-{lang}.png"
     p.screenshot(path=str(out), full_page=True)
     paths["transfer_light"] = out
     p.close()
 
     # 2. Transfer Dark (Success state)
     p = open_popup("dark", "transfer-dark")
-    p.evaluate("""() => {
-        document.getElementById('selection-count').textContent = '6 selecionadas';
+    sel_dark = "6 selecionadas" if is_pt else "6 selected"
+    st_dark = "6 abas copiadas com grupos e fixadas preservados." if is_pt else "6 tabs copied with groups & pinned tabs preserved."
+    p.evaluate(f"""() => {{
+        document.getElementById('selection-count').textContent = {sel_dark!r};
         document.getElementById('recovery-count').textContent = '3/5';
         const st = document.getElementById('status');
         st.dataset.state = 'success';
-        st.textContent = '6 abas copiadas com grupos e fixadas preservados.';
-    }""")
-    out = tmp / "raw-transfer-dark.png"
+        st.textContent = {st_dark!r};
+    }}""")
+    out = tmp / f"raw-transfer-dark-{lang}.png"
     p.screenshot(path=str(out), full_page=True)
     paths["transfer_dark"] = out
     p.close()
 
     # 3. Export Light (Markdown populated)
     p = open_popup("light", "export-light")
-    p.evaluate("""() => {
+    ex_sum = "5 abas · 2 grupos" if is_pt else "5 tabs · 2 groups"
+    ex_meta = "8 linhas · 304 caracteres" if is_pt else "8 lines · 304 chars"
+    ex_st = "Pronto! Copie ou baixe o arquivo." if is_pt else "Ready! Copy or download the file."
+    ex_g1 = "## Produto & Design" if is_pt else "## Product & Design"
+    ex_g2 = "## Engenharia" if is_pt else "## Engineering"
+    p.evaluate(f"""() => {{
         document.getElementById('tab-transfer').setAttribute('aria-selected', 'false');
         document.getElementById('tab-export').setAttribute('aria-selected', 'true');
         document.getElementById('panel-transfer').hidden = true;
@@ -79,53 +98,58 @@ def capture_raw_popups(browser, tmp: pathlib.Path) -> dict[str, pathlib.Path]:
         document.getElementById('export-scope').value = 'window';
         document.getElementById('export-format').value = 'markdown';
         document.getElementById('export-dedup').checked = true;
-        document.getElementById('export-summary').textContent = '5 abas · 2 grupos';
+        document.getElementById('export-summary').textContent = {ex_sum!r};
         const sample = [
-            '## Produto & Design',
+            {ex_g1!r},
             '- [Design System — Tokens](https://design.example/system)',
             '- [Sprint Q4 — Roadmap](https://tasks.example/sprint-q4)',
             '',
-            '## Engenharia',
+            {ex_g2!r},
             '- [GitHub — TabCopy PRO](https://github.com/GabriielEger/tabcopy-pro)',
             '- [WebExtensions API Guide](https://docs.example/webextensions)',
             '- [Manifest V3 Reference](https://docs.example/mv3-reference)'
         ].join('\\n');
         document.getElementById('export-preview').value = sample;
-        document.getElementById('export-meta').textContent = '8 linhas · 304 chars';
+        document.getElementById('export-meta').textContent = {ex_meta!r};
         const st = document.getElementById('export-status');
         st.dataset.state = 'success';
-        st.textContent = 'Prévia pronta. Copie ou baixe o arquivo.';
-    }""")
-    out = tmp / "raw-export-light.png"
+        st.textContent = {ex_st!r};
+    }}""")
+    out = tmp / f"raw-export-light-{lang}.png"
     p.screenshot(path=str(out), full_page=True)
     paths["export_light"] = out
     p.close()
 
     # 4. Import / Batch Open URLs Dark
     p = open_popup("dark", "import-dark")
-    p.evaluate("""() => {
+    im_sum = "5 URLs · 2 grupos" if is_pt else "5 URLs · 2 groups"
+    im_btn = "Abrir 5 abas" if is_pt else "Open 5 tabs"
+    im_st = "Tudo certo! Clique abaixo para abrir as abas." if is_pt else "All set! Click below to open the tabs."
+    im_g1 = "[Pesquisa]" if is_pt else "[Research]"
+    im_g2 = "[Ferramentas]" if is_pt else "[Tools]"
+    p.evaluate(f"""() => {{
         document.getElementById('tab-transfer').setAttribute('aria-selected', 'false');
         document.getElementById('tab-import').setAttribute('aria-selected', 'true');
         document.getElementById('panel-transfer').hidden = true;
         document.getElementById('panel-import').hidden = false;
         document.getElementById('import-dedup').checked = true;
-        document.getElementById('import-summary').textContent = '5 URLs · 2 grupos';
+        document.getElementById('import-summary').textContent = {im_sum!r};
         document.getElementById('import-input').value = [
-            '[Pesquisa]',
+            {im_g1!r},
             '- [WebExtensions Docs](https://docs.example/webext)',
             '- [MV3 Architecture](https://docs.example/mv3)',
             '',
-            '[Ferramentas]',
+            {im_g2!r},
             'https://github.com/GabriielEger/tabcopy-pro',
             'https://tools.example/automation',
             'https://vault.example/security'
         ].join('\\n');
-        document.getElementById('import-open').textContent = 'Abrir 5 abas';
+        document.getElementById('import-open').textContent = {im_btn!r};
         const st = document.getElementById('import-status');
         st.dataset.state = 'success';
-        st.textContent = 'Lista validada. Clique acima para abrir as abas.';
-    }""")
-    out = tmp / "raw-import-dark.png"
+        st.textContent = {im_st!r};
+    }}""")
+    out = tmp / f"raw-import-dark-{lang}.png"
     p.screenshot(path=str(out), full_page=True)
     paths["import_dark"] = out
     p.close()
@@ -219,30 +243,31 @@ def main() -> int:
         {
             "dir": OUT,
             "suffix": "en",
-            "hero_badge": "v1.0.1 · 100% Local · Zero Telemetry",
+            "lang": "en",
+            "hero_badge": "v1.1.0 · 10 Languages · 100% Local",
             "hero_h1": "Move tabs at <span>full speed.</span>",
             "hero_lead": "Copy, cut, paste, export, and batch-open browser tabs across windows, profiles, tab groups, and browsers — with native <strong>Ctrl+C / X / V</strong>.",
             "stats": [
                 ("&lt; 1 ms", "UIA pre-warmed worker"),
-                ("11 Formats", "Export + templates"),
-                ("184/184", "Automated tests"),
+                ("10 Languages", "Auto + EN / PT-BR + 8"),
+                ("188/188", "Automated tests"),
             ],
             "tr_badge": "Transfer · Fast-Flow Runtime",
             "tr_h2": "Native Ctrl+C, X &amp; V right on the tab strip.",
             "tr_lead": "Designed for power users who juggle dozens of tabs across windows, profiles, and monitors every day.",
             "tr_items": [
                 ("Standalone Windows .exe:", "compiles with custom icon and starts with Windows automatically — no AutoHotkey needed."),
-                ("Exact Organization Preserved:", "keeps tab order, pinned tabs, group names, colors, and collapsed state."),
+                ("Horizontal &amp; Vertical Tabs:", "works on tabs, blank tab-bar space, and vertical sidebars across Chrome, Edge, Brave, Opera, Vivaldi &amp; Firefox."),
                 ("FIFO Recovery Safety Net:", "every cut is saved locally (last 5 batches) before closing a single tab."),
                 ("Bitwarden-Safe Defaults:", "never collides with typing, forms, or password-manager hotkeys."),
             ],
             "ex_badge": "Export · 5 Scopes × 11 Formats",
             "ex_h2": "Clean exports for notes, docs &amp; spreadsheets.",
             "ex_lead": "Live preview with line/character count, one-click clipboard copy, and instant local file download.",
-            "ex_fmts": ["URLs", "Title + URL", "Markdown", "HTML Links", "HTML Table", "BBCode", "CSV (Safe)", "JSON PRO v1", "Custom Template"],
+            "ex_fmts": ["URLs", "Title + URL", "Markdown", "HTML Links", "HTML Table", "BBCode", "CSV (Safe)", "JSON PRO v1", "Custom Format"],
             "ex_items": [
                 ("Safe Declarative Templates:", "use <code>{title}</code>, <code>{url}</code>, <code>{domain}</code>, <code>{group}</code>, and <code>{index}</code> with zero code execution."),
-                ("Remembers Your Favorites:", "preferred scope, format, sort, dedup, and theme persist locally."),
+                ("Remembers Your Favorites:", "preferred scope, format, sort, dedup, language, and theme persist locally."),
             ],
             "im_badge": "Batch Open URLs · Dark Mode",
             "im_h2": "Turn any link list into organized tab groups.",
@@ -250,36 +275,37 @@ def main() -> int:
             "im_items": [
                 ("Live Validation Preview:", "counts valid URLs, detected groups, and flags malformed lines before opening."),
                 ("Strictly Additive &amp; Safe:", "never closes existing tabs and blocks unsafe schemes or credentialed URLs."),
-                ("Auto / Light / Dark Theme:", "toggle right from the header with Alt+1 / Alt+2 / Alt+3 tab navigation."),
+                ("10 Languages + Auto Theme:", "follows your OS language automatically (English fallback) with instant header switcher."),
             ],
         },
         {
             "dir": OUT_PT,
             "suffix": "pt-br",
-            "hero_badge": "v1.0.1 · 100% Local · Zero Telemetria",
+            "lang": "pt-BR",
+            "hero_badge": "v1.1.0 · 10 Idiomas · 100% Local",
             "hero_h1": "Mova abas sem <span>perder o ritmo.</span>",
             "hero_lead": "Copie, recorte, cole, exporte e abra abas em lote entre janelas, perfis, grupos e navegadores — usando <strong>Ctrl+C, X e V</strong> direto na barra de abas.",
             "stats": [
                 ("&lt; 1 ms", "Worker UIA em prontidão"),
-                ("11 formatos", "Exportação e templates"),
-                ("184/184", "Testes automatizados"),
+                ("10 idiomas", "Sistema + EN / PT-BR + 8"),
+                ("188/188", "Testes automatizados"),
             ],
             "tr_badge": "Transferência · Fast-Flow no Windows",
             "tr_h2": "Ctrl+C, X e V direto na barra de abas.",
             "tr_lead": "Feito para quem trabalha com dezenas de abas abertas entre janelas, perfis e monitores o dia inteiro.",
             "tr_items": [
                 ("Executável .exe independente:", "já sai compilado com ícone próprio e inicia com o Windows — sem precisar instalar o AutoHotkey."),
-                ("Tudo volta no lugar certo:", "preserva a ordem das abas, abas fixadas, nomes de grupos, cores e estado recolhido."),
+                ("Abas horizontais e verticais:", "funciona em abas, espaço vazio da barra e abas laterais no Chrome, Edge, Brave, Opera, Vivaldi e Firefox."),
                 ("Rede de segurança no recorte:", "cada Ctrl+X salva um backup local (últimos 5 recortes) antes de fechar qualquer aba."),
                 ("Zero conflito com atalhos:", "nunca atrapalha digitação em páginas, formulários nem atalhos do Bitwarden."),
             ],
             "ex_badge": "Exportar · 5 Escopos × 11 Formatos",
             "ex_h2": "Exporte abas prontas para notas, docs e planilhas.",
             "ex_lead": "Prévia em tempo real com contagem de linhas e caracteres, cópia em um clique e download direto do arquivo.",
-            "ex_fmts": ["URLs", "Título + URL", "Markdown", "Links HTML", "Tabela HTML", "BBCode", "CSV seguro", "JSON PRO v1", "Template próprio"],
+            "ex_fmts": ["URLs", "Título + URL", "Markdown", "Links HTML", "Tabela HTML", "BBCode", "CSV seguro", "JSON PRO v1", "Formato próprio"],
             "ex_items": [
                 ("Templates sem código:", "personalize a saída com <code>{title}</code>, <code>{url}</code>, <code>{domain}</code>, <code>{group}</code> e <code>{index}</code> de forma 100% segura."),
-                ("Lembra do seu jeito:", "salva localmente seu escopo, formato, ordenação, deduplicação e tema favoritos."),
+                ("Lembra do seu jeito:", "salva localmente seu escopo, formato, ordenação, deduplicação, idioma e tema favoritos."),
             ],
             "im_badge": "Abrir URLs em Lote · Modo Escuro",
             "im_h2": "Transforme qualquer lista de links em grupos de abas.",
@@ -287,7 +313,7 @@ def main() -> int:
             "im_items": [
                 ("Validação antes de abrir:", "conta URLs válidas, identifica grupos automaticamente e sinaliza linhas inválidas na hora."),
                 ("Sempre aditivo e seguro:", "nunca fecha as abas já abertas e bloqueia esquemas perigosos ou links com credenciais."),
-                ("Tema Automático, Claro ou Escuro:", "alterne direto no cabeçalho e navegue pelas abas com Alt+1, Alt+2 e Alt+3."),
+                ("10 idiomas + Tema Automático:", "segue o idioma do sistema (padrão em inglês) com troca instantânea no cabeçalho."),
             ],
         },
     ]
@@ -296,16 +322,15 @@ def main() -> int:
         tmp = pathlib.Path(td)
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=CHROME_EXE, headless=True)
-            raw = capture_raw_popups(browser, tmp)
-
-            img_tl = data_uri(raw["transfer_light"])
-            img_td = data_uri(raw["transfer_dark"])
-            img_el = data_uri(raw["export_light"])
-            img_id = data_uri(raw["import_dark"])
 
             for loc in locales:
                 out_dir = loc["dir"]
                 sfx = loc["suffix"]
+                raw = capture_raw_popups(browser, tmp, loc["lang"])
+                img_tl = data_uri(raw["transfer_light"])
+                img_td = data_uri(raw["transfer_dark"])
+                img_el = data_uri(raw["export_light"])
+                img_id = data_uri(raw["import_dark"])
 
                 stats_html = "".join(
                     f'<div class="stat"><strong>{val}</strong><span>{lbl}</span></div>'

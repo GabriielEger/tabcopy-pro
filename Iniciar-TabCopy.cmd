@@ -3,8 +3,8 @@ setlocal
 set "EXE=%~dp0AutoHotkey\TabCopy.exe"
 set "WORKER_EXE=%~dp0AutoHotkey\ProofWorker.exe"
 if exist "%EXE%" if exist "%WORKER_EXE%" (
- echo Iniciando TabCopy PRO 1.0.1 (executavel independente)...
- start "TabCopy PRO 1.0.1" "%EXE%"
+ echo Iniciando TabCopy PRO 1.1.0 (executavel independente)...
+ start "TabCopy PRO 1.1.0" "%EXE%"
  if errorlevel 1 (
   echo Nao foi possivel iniciar AutoHotkey\TabCopy.exe.
   pause
@@ -15,7 +15,7 @@ if exist "%EXE%" if exist "%WORKER_EXE%" (
 
 set "SCRIPT=%~dp0AutoHotkey\TabCopy.ahk"
 for %%F in (TabCopy.ahk TabStrip.ahk ProofWire.ahk ProofSupervisor.ahk ProofWorker.ahk) do if not exist "%~dp0AutoHotkey\%%F" (
- echo Pacote AutoHotkey incompleto. Extraia a pasta inteira da versao 1.0.1.
+ echo Pacote AutoHotkey incompleto. Extraia a pasta inteira da versao 1.1.0.
  pause
  exit /b 1
 )

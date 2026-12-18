@@ -158,6 +158,8 @@ h1 {
   letter-spacing: 0.2px;
 }
 
+.brand-copy { min-width: 0; }
+
 .brand p {
   color: var(--muted);
   font-size: 11.5px;
@@ -166,6 +168,30 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.lang-select {
+  width: auto;
+  max-width: 116px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+.lang-select:hover { border-color: var(--primary); }
 
 .icon-btn {
   width: 34px;

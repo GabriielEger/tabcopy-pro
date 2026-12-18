@@ -10,7 +10,7 @@ test('static: blank row requires actual native HTCAPTION, bounded point and comp
  assert.match(c,/SendMessageTimeoutW[\s\S]*"UInt",0x84[\s\S]*"UInt",50/);
  assert.match(c,/if !ok \|\| hit != 2/);
  assert.match(c,/status:"caption-confirmed"/);
- assert.match(u,/c.y >= 8 && c.y <= 45 && c.x >= 48 && c.x <= c.w-140/);
+ assert.match(u,/minY := c.HasOwnProp\("mode"\) && c.mode = 1 \? 1 : 6\s*return c.y >= minY && c.y <= 56 && c.x >= 48 && c.x <= c.w-140/);
  assert.match(u,/c.wx = down.wx && c.wy = down.wy && c.ww = down.ww && c.wh = down.wh/);
  assert.match(u,/Abs\(c.x-down.x\) <= 10 && Abs\(c.y-down.y\) <= 10/);
 });

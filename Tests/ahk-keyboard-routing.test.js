@@ -16,7 +16,7 @@ test('static: interrupted click lookup is allowed to finish; first captured comm
  assert.match(d,/if Resolving \{[\s\S]*if !IsObject\(PendingCommand\) \{[\s\S]*PendingCommand := \{operation:operation,key:key\}[\s\S]*?return\s*\}/);
  assert.ok(d.indexOf('if Resolving')<d.indexOf('ClearIntent()'));
  const m=part('MouseUp() {','ClickStillCurrent(click');
- assert.match(m,/CompleteClickProof\(epoch,detection,retried := false\) \{[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch \|\| !Resolving[\s\S]*Resolving := false[\s\S]*if IsObject\(PendingCommand\)\s*request := PendingCommand[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch\)/);
+ assert.match(m,/CompleteClickProof\(epoch,detection,retries := 0\) \{[\s\S]*Critical\("On"\)[\s\S]*if epoch != IntentEpoch \|\| !Resolving[\s\S]*Resolving := false[\s\S]*if IsObject\(PendingCommand\)\s*request := PendingCommand[\s\S]*if IsObject\(request\)\s*Dispatch\(request.operation,request.key,epoch\)/);
  assert.doesNotMatch(s,/SetTimer\([^,]+,\s*[1-9]/);
 });
 test('static: queued operation cannot survive a canceled click or different generation',()=>{

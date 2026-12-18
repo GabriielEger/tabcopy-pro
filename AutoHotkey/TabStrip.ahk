@@ -61,7 +61,10 @@ ManualRegion(c,center) {
 ; the top border, window controls and drags. The caption band is heuristic;
 ; native hit-test is required at the actual click, never inside #HotIf.
 CaptionCandidate(c) {
-    return c && c.y >= 8 && c.y <= 45 && c.x >= 48 && c.x <= c.w-140
+    if !c
+        return false
+    minY := c.HasOwnProp("mode") && c.mode = 1 ? 1 : 6
+    return c.y >= minY && c.y <= 56 && c.x >= 48 && c.x <= c.w-140
 }
 SameClick(c,down) {
     return c && down && c.hwnd = down.hwnd && c.key = down.key
@@ -185,8 +188,7 @@ DetectTabStrip(c) {
                 ComCall(43,element,"Ptr",rect.Ptr)
                 l := NumGet(rect,0,"Int"), t := NumGet(rect,4,"Int")
                 r := NumGet(rect,8,"Int"), b := NumGet(rect,12,"Int")
-                scale := c.dpi/96
-                if r <= l || b <= t || b-t > 70*scale || c.y+(t-c.py)/scale < -12 || c.y+(b-c.py)/scale > 75
+                if !TabRectValid(l,t,r,b,c)
                     return TabProof("uia-tab-rectangle-invalid",false,roles,started)
                 candidateRegion := {kind:"auto",hwnd:c.hwnd,key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,left:l,top:t,right:r,bottom:b}
                 if !RegionContains(candidateRegion,c)
@@ -249,14 +251,24 @@ RootContainerRole(role) {
     return role = 50026 || role = 50025 || role = 50033
         || role = 50032 || role = 50037 || role = 50018
 }
+TabRectValid(l,t,r,b,c) {
+    scale := c.dpi/96
+    if r <= l || b <= t || b-t > 70*scale
+        return false
+    topDip := c.y+(t-c.py)/scale
+    botDip := c.y+(b-c.py)/scale
+    if topDip >= -12 && botDip <= 75
+        return true
+    ; Vertical/sidebar tab bars (Edge, Brave, Vivaldi, Firefox/Zen):
+    ; strictly bounded to tab height (<= 70 DIP) and sidebar width (<= 320 DIP).
+    return (c.x <= 260 || c.x >= c.w-260) && (r-l) <= 320*scale && topDip >= -12
+}
 RootRectContains(rect,c) {
     return rect.r > rect.l && rect.b > rect.t
         && c.px >= rect.l && c.px < rect.r && c.py >= rect.t && c.py < rect.b
 }
 RootTabRect(rect,c) {
-    scale := c.dpi/96
-    return RootRectContains(rect,c) && rect.b-rect.t <= 70*scale
-        && c.y+(rect.t-c.py)/scale >= -12 && c.y+(rect.b-c.py)/scale <= 75
+    return RootRectContains(rect,c) && TabRectValid(rect.l,rect.t,rect.r,rect.b,c)
 }
 ReadUiaRect(node, cached := false) {
     buf := Buffer(16,0)

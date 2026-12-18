@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,49 +12,68 @@
       <div class="brand-mark-wrap">
         <img class="brand-mark" src="icons/icon-64.png" width="32" height="32" alt="">
       </div>
-      <div>
+      <div class="brand-copy">
         <div class="brand-title-row">
           <h1>TabCopy PRO</h1>
-          <span class="version">1.0.1</span>
+          <span class="version">1.1.0</span>
         </div>
-        <p>Abas em alta velocidade entre janelas, perfis e navegadores</p>
+        <p data-i18n="subtitle">High-speed tabs across windows, profiles &amp; browsers</p>
       </div>
     </div>
-    <button id="theme-toggle" class="icon-btn" type="button" title="Alternar tema (Automático / Claro / Escuro)" aria-label="Alternar tema">
-      <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-      </svg>
-    </button>
+    <div class="header-controls">
+      <select id="lang-select" class="lang-select" data-i18n-aria="langLabel" aria-label="Language" title="Language">
+        <option value="auto" data-i18n="langAuto">Auto (System)</option>
+        <optgroup id="lang-group-featured" label="Featured">
+          <option value="en">English</option>
+          <option value="pt-BR">Português (Brasil)</option>
+        </optgroup>
+        <optgroup id="lang-group-more" label="More languages">
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+          <option value="ja">日本語</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="ko">한국어</option>
+          <option value="ru">Русский</option>
+        </optgroup>
+      </select>
+      <button id="theme-toggle" class="icon-btn" type="button" title="Theme: Auto (click to switch)" aria-label="Theme">
+        <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+    </div>
   </header>
 
-  <nav class="tabs-nav" role="tablist" aria-label="Áreas do TabCopy PRO">
+  <nav class="tabs-nav" role="tablist" aria-label="TabCopy PRO">
     <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M8 3L4 7l4 4"></path><path d="M4 7h16"></path><path d="M16 21l4-4-4-4"></path><path d="M20 17H4"></path>
       </svg>
-      <span>Transferir</span>
+      <span data-i18n="tabTransfer">Transfer</span>
     </button>
     <button id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
       </svg>
-      <span>Exportar</span>
+      <span data-i18n="tabExport">Export</span>
     </button>
     <button id="tab-import" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-import">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line>
       </svg>
-      <span>Abrir URLs</span>
+      <span data-i18n="tabImport">Open URLs</span>
     </button>
   </nav>
 
   <main>
     <div id="panel-transfer" role="tabpanel" aria-labelledby="tab-transfer" class="panel">
-      <section class="actions" aria-label="Operações com abas">
+      <section class="actions" aria-label="Transfer">
         <div class="section-title">
-          <h2>Transferir abas</h2>
-          <span id="selection-count" class="selection" aria-live="polite">Janela atual</span>
+          <h2 data-i18n="transferTitle">Transfer tabs</h2>
+          <span id="selection-count" class="selection" aria-live="polite" data-i18n="currentWindow">Current window</span>
         </div>
 
         <div class="action-grid">
@@ -69,8 +88,8 @@
               <kbd>Ctrl+C</kbd>
             </div>
             <span class="action-label">
-              <strong>Copiar abas</strong>
-              <small>Manter as originais</small>
+              <strong data-i18n="copyTitle">Copy tabs</strong>
+              <small data-i18n="copyDesc">Keep originals open</small>
             </span>
           </button>
 
@@ -88,8 +107,8 @@
               <kbd>Ctrl+X</kbd>
             </div>
             <span class="action-label">
-              <strong>Recortar abas</strong>
-              <small>Salvar e fechar selecionadas</small>
+              <strong data-i18n="cutTitle">Cut tabs</strong>
+              <small data-i18n="cutDesc">Save &amp; close selected</small>
             </span>
           </button>
         </div>
@@ -102,21 +121,21 @@
             </svg>
           </span>
           <span class="action-label">
-            <strong>Colar abas</strong>
-            <small>Abrir na janela atual preservando grupos, cores e fixadas</small>
+            <strong data-i18n="pasteTitle">Paste tabs</strong>
+            <small data-i18n="pasteDesc">Open here preserving groups, colors &amp; pinned tabs</small>
           </span>
           <kbd>Ctrl+V</kbd>
         </button>
 
         <div id="file-access" class="file-access" hidden>
-          <span>Para mover arquivos locais, permita acesso a URLs de arquivo neste perfil.</span>
-          <button id="file-settings" type="button">Abrir detalhes</button>
+          <span data-i18n="fileAccessMsg">To move local files, allow access to file URLs in this profile.</span>
+          <button id="file-settings" type="button" data-i18n="fileSettingsBtn">Open details</button>
         </div>
-        <p id="bridge-warning" class="status" data-state="error" hidden>Um atalho do navegador precisa de ajuste. Os botões acima continuam funcionando normalmente.</p>
-        <p id="status" class="status" role="status" data-state="idle">Pronto para copiar, recortar ou colar.</p>
+        <p id="bridge-warning" class="status" data-state="error" hidden data-i18n="bridgeWarning">A browser shortcut needs adjustment. The buttons above still work normally.</p>
+        <p id="status" class="status" role="status" data-state="idle" data-i18n="statusIdle">Ready to copy, cut, or paste.</p>
         <p class="tip-inline">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          <span>Clique na barra de abas e use <strong>Ctrl+C / X / V</strong> em até 3 s.</span>
+          <span><span data-i18n="tipPrefix">Click the tab strip and press</span> <strong>Ctrl+C / X / V</strong> <span data-i18n="tipSuffix">within 3 s.</span></span>
         </p>
       </section>
 
@@ -127,11 +146,11 @@
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path>
             </svg>
           </span>
-          <span class="summary-text"><strong>Recuperação de recortes</strong><small>Últimos 5 recortes salvos neste perfil</small></span>
+          <span class="summary-text"><strong data-i18n="recoveryTitle">Cut recovery</strong><small data-i18n="recoverySub">Last 5 cuts saved locally in this profile</small></span>
           <span class="count" id="recovery-count">–</span>
         </summary>
         <div class="card-content">
-          <p class="hint">Fechou abas sem querer ao recortar? Restaure por aqui. Um novo recorte substitui o mais antigo automaticamente.</p>
+          <p class="hint" data-i18n="recoveryHint">Closed tabs by mistake while cutting? Restore them here. Each new cut replaces the oldest one.</p>
           <div id="recovery-list"></div>
         </div>
       </details>
@@ -140,18 +159,18 @@
         <div class="utility-bar">
           <button id="open-shortcuts" class="btn-ghost" type="button">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path></svg>
-            <span>Atalhos do navegador</span>
+            <span data-i18n="shortcutsBtn">Browser shortcuts</span>
           </button>
           <details class="help-drawer">
             <summary>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              <span>Ajuda</span>
+              <span data-i18n="helpBtn">Help</span>
             </summary>
             <div class="help-panel">
-              <p id="shortcuts">Verificando atalhos…</p>
+              <p id="shortcuts" data-i18n="shortcutsChecking">Checking shortcuts…</p>
               <p id="diagnostic"></p>
               <p id="copy-outcome"></p>
-              <p class="hint"><strong>Arquivos locais:</strong> para mover abas de arquivos do computador, ative o acesso a URLs de arquivo nos detalhes da extensão.</p>
+              <p class="hint"><strong data-i18n="localFilesLabel">Local files:</strong> <span data-i18n="localFilesHint">to move local file tabs, enable access to file URLs in extension details.</span></p>
             </div>
           </details>
         </div>
@@ -159,45 +178,45 @@
     </div>
 
     <div id="panel-export" role="tabpanel" aria-labelledby="tab-export" class="panel" hidden>
-      <section class="actions export-box" aria-label="Exportar abas">
+      <section class="actions export-box" aria-label="Export">
         <div class="section-title">
-          <h2>Exportar abas</h2>
-          <span id="export-summary" class="selection" aria-live="polite">0 abas</span>
+          <h2 data-i18n="exportTitle">Export tabs</h2>
+          <span id="export-summary" class="selection" aria-live="polite">0</span>
         </div>
 
         <div class="field-grid two-col">
           <label class="field">
-            <span>Escopo</span>
+            <span data-i18n="exportScope">Scope</span>
             <select id="export-scope">
-              <option value="selected">Selecionadas</option>
-              <option value="active">Aba atual</option>
-              <option value="group">Grupo atual</option>
-              <option value="window">Janela atual</option>
-              <option value="all">Todas as janelas</option>
+              <option value="selected" data-i18n="scopeSelected">Selected</option>
+              <option value="active" data-i18n="scopeActive">Current tab</option>
+              <option value="group" data-i18n="scopeGroup">Current group</option>
+              <option value="window" data-i18n="scopeWindow">Current window</option>
+              <option value="all" data-i18n="scopeAll">All windows</option>
             </select>
           </label>
           <label class="field">
-            <span>Formato</span>
+            <span data-i18n="exportFormat">Format</span>
             <select id="export-format">
-              <option value="url">URLs (1 por linha)</option>
-              <option value="title-url">Título + URL (1 linha)</option>
-              <option value="title-url-2">Título + URL (2 linhas)</option>
-              <option value="title">Somente títulos</option>
-              <option value="markdown">Markdown</option>
-              <option value="html-link">Links HTML</option>
-              <option value="html-table">Tabela HTML</option>
-              <option value="bbcode">BBCode (fóruns)</option>
-              <option value="csv">CSV (planilha)</option>
-              <option value="json">Backup completo (JSON com grupos)</option>
-              <option value="template">Formato personalizado</option>
+              <option value="url" data-i18n="fmtUrl">URLs (1 per line)</option>
+              <option value="title-url" data-i18n="fmtTitleUrl">Title + URL (1 line)</option>
+              <option value="title-url-2" data-i18n="fmtTitleUrl2">Title + URL (2 lines)</option>
+              <option value="title" data-i18n="fmtTitle">Titles only</option>
+              <option value="markdown" data-i18n="fmtMarkdown">Markdown</option>
+              <option value="html-link" data-i18n="fmtHtmlLink">HTML Links</option>
+              <option value="html-table" data-i18n="fmtHtmlTable">HTML Table</option>
+              <option value="bbcode" data-i18n="fmtBbcode">BBCode (forums)</option>
+              <option value="csv" data-i18n="fmtCsv">CSV (spreadsheet)</option>
+              <option value="json" data-i18n="fmtJson">Full backup (JSON with groups)</option>
+              <option value="template" data-i18n="fmtTemplate">Custom format</option>
             </select>
           </label>
         </div>
 
         <div id="export-template-wrap" class="field template-box" hidden>
-          <span>Formato personalizado</span>
-          <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Formato personalizado">
-          <div class="token-chips" aria-label="Variáveis disponíveis">
+          <span data-i18n="customFormat">Custom format</span>
+          <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" data-i18n-aria="customFormat" aria-label="Custom format">
+          <div class="token-chips" aria-label="Variables">
             <button type="button" class="chip" data-token="{title}">{title}</button>
             <button type="button" class="chip" data-token="{url}">{url}</button>
             <button type="button" class="chip" data-token="{domain}">{domain}</button>
@@ -208,62 +227,62 @@
         </div>
 
         <div class="export-options">
-          <label class="check-pill"><input id="export-dedup" type="checkbox"><span>Remover duplicatas</span></label>
-          <label class="check-pill"><input id="export-sort" type="checkbox"><span>Ordenar por título</span></label>
+          <label class="check-pill"><input id="export-dedup" type="checkbox"><span data-i18n="removeDuplicates">Remove duplicates</span></label>
+          <label class="check-pill"><input id="export-sort" type="checkbox"><span data-i18n="sortByTitle">Sort by title</span></label>
         </div>
 
         <p id="export-note" class="hint" hidden></p>
 
         <label class="field">
           <div class="field-header">
-            <span>Prévia</span>
+            <span data-i18n="preview">Preview</span>
             <span id="export-meta" class="meta-subtle"></span>
           </div>
-          <textarea id="export-preview" class="preview" rows="8" readonly aria-label="Prévia da exportação"></textarea>
+          <textarea id="export-preview" class="preview" rows="8" readonly data-i18n-aria="preview" aria-label="Preview"></textarea>
         </label>
 
         <div class="export-actions">
           <button id="export-copy" class="btn-primary btn-icon" disabled>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-            <span>Copiar exportação</span>
+            <span data-i18n="exportCopy">Copy export</span>
           </button>
           <button id="export-download" class="btn-icon" disabled>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Baixar arquivo</span>
+            <span data-i18n="exportDownload">Download file</span>
           </button>
         </div>
-        <p id="export-status" class="status" role="status" data-state="idle">Escolha o escopo e o formato para exportar.</p>
+        <p id="export-status" class="status" role="status" data-state="idle" data-i18n="exportIdle">Choose scope and format to export.</p>
       </section>
     </div>
 
     <div id="panel-import" role="tabpanel" aria-labelledby="tab-import" class="panel" hidden>
-      <section class="actions export-box" aria-label="Abrir URLs em lote">
+      <section class="actions export-box" aria-label="Open URLs">
         <div class="section-title">
-          <h2>Abrir URLs em lote</h2>
+          <h2 data-i18n="importTitle">Batch open URLs</h2>
           <span id="import-summary" class="selection" aria-live="polite">0 URLs</span>
         </div>
 
         <div class="import-toolbar">
-          <label class="check-pill"><input id="import-dedup" type="checkbox"><span>Remover duplicatas</span></label>
+          <label class="check-pill"><input id="import-dedup" type="checkbox"><span data-i18n="removeDuplicates">Remove duplicates</span></label>
           <div class="import-toolbar-btns">
-            <button id="import-paste-clip" class="btn-inline" type="button">Colar</button>
-            <button id="import-clear" class="btn-inline" type="button">Limpar</button>
+            <button id="import-paste-clip" class="btn-inline" type="button" data-i18n="importPaste">Paste</button>
+            <button id="import-clear" class="btn-inline" type="button" data-i18n="importClear">Clear</button>
           </div>
         </div>
 
         <label class="field">
-          <span>Cole links, Markdown, [Grupos] ou um backup JSON</span>
-          <textarea id="import-input" class="preview" rows="8" placeholder="https://exemplo.com&#10;[Meu Grupo]&#10;- [Documentação](https://exemplo.org)" aria-label="Lista de URLs para abrir"></textarea>
+          <span data-i18n="importInputLabel">Paste links, Markdown, [Groups], or a JSON backup</span>
+          <textarea id="import-input" class="preview" rows="8" data-i18n-placeholder="importPlaceholder" placeholder="https://example.com&#10;[My Group]&#10;- [Docs](https://example.org)" aria-label="URLs"></textarea>
         </label>
 
         <div id="import-errors" class="import-errors" hidden></div>
 
-        <button id="import-open" class="btn-primary btn-full btn-icon" disabled>Abrir 0 abas</button>
-        <p id="import-status" class="status" role="status" data-state="idle">Cole seus links acima — suas abas atuais não serão fechadas.</p>
+        <button id="import-open" class="btn-primary btn-full btn-icon" disabled>Open 0 tabs</button>
+        <p id="import-status" class="status" role="status" data-state="idle" data-i18n="importIdle">Paste your links above — existing tabs will not be closed.</p>
       </section>
     </div>
 
-    <footer>100% local · Nada sai do seu computador.</footer>
+    <footer data-i18n="footerText">100% local · Nothing leaves your computer.</footer>
   </main>
   <script type="module" src="popup.js"></script>
 </body>

@@ -1,12 +1,21 @@
 import {operationMessage} from './operation-status.js';
 import {bindingStatus} from './keyboard-bridge.js';
 import {popupOperation} from './popup-keyboard.js';
+import {resolveLang, t, applyI18nToDocument} from './i18n.js';
 
 const $=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll('button[data-command]')];
 const status=$('status');
 let windowId=null,busy=false,recoveryRevision=0;
-const names={'copy-tabs':'Copiar','cut-tabs':'Recortar','paste-tabs':'Colar'};
+let currentLangPref='auto',currentLang=resolveLang('auto');
+
+function tr(key,params=null){return t(key,params,currentLang);}
+function actionName(op){
+  if(op==='copy-tabs')return tr('actionCopy');
+  if(op==='cut-tabs')return tr('actionCut');
+  if(op==='paste-tabs')return tr('actionPaste');
+  return tr('actionOp');
+}
 
 function showStatus(message,state='idle'){
   status.textContent=message;
@@ -21,18 +30,18 @@ async function refreshSelection(){
   if(windowId===null)return;
   try{
     const tabs=await chrome.tabs.query({windowId,highlighted:true});
-    $('selection-count').textContent=tabs.length+(tabs.length===1?' selecionada':' selecionadas');
+    $('selection-count').textContent=tr(tabs.length===1?'selectedOne':'selectedMany',{n:tabs.length});
     const hasFile=tabs.some(t=>/^file:/i.test(t.pendingUrl||t.url||''));
     $('file-access').hidden=!hasFile||!!await chrome.extension?.isAllowedFileSchemeAccess?.();
-  }catch{$('selection-count').textContent='Janela atual';$('file-access').hidden=true;}
+  }catch{$('selection-count').textContent=tr('currentWindow');$('file-access').hidden=true;}
 }
 async function perform(operation,confirmedId=null,confirmed=false){
   if(busy||windowId===null)return;
-  busy=true;updateControls();showStatus('Operação em andamento…','busy');
+  busy=true;updateControls();showStatus(tr('statusBusy'),'busy');
   try{
     const result=await chrome.runtime.sendMessage({target:'worker',operation,windowId,confirmedId,confirmed});
-    showStatus(result?.message||'Operação não confirmada.',result?.ok?'success':'error');
-  }catch{showStatus('Operação não confirmada. Confira as abas.','error');}
+    showStatus(result?.message||tr('statusUnconfirmed'),result?.ok?'success':'error');
+  }catch{showStatus(tr('statusUnconfirmedCheck'),'error');}
   finally{
     try{await Promise.all([refreshSelection(),refreshRecovery()]);}
     finally{busy=false;updateControls();}
@@ -42,7 +51,7 @@ async function perform(operation,confirmedId=null,confirmed=false){
 $('file-settings')?.addEventListener('click',async()=>{
   if(busy||windowId===null)return;
   try{await chrome.tabs.create({windowId,url:'chrome://extensions/?id='+chrome.runtime.id});}
-  catch{showStatus('Abra chrome://extensions e acesse os detalhes do TabCopy.','error');}
+  catch{showStatus(tr('statusFileOpenErr'),'error');}
 });
 for(const button of buttons)button.addEventListener('click',()=>{
   if(button.disabled||busy)return;
@@ -71,8 +80,10 @@ const exportNote=$('export-note'),exportStatus=$('export-status');
 const exportCopyBtn=$('export-copy'),exportDownloadBtn=$('export-download');
 let exportBusy=false,lastExport=null,exportRevision=0;
 
+const langSelect=$('lang-select');
 const themeToggleBtn=$('theme-toggle');
 let currentTheme='auto';
+
 function applyTheme(theme){
   currentTheme=['auto','light','dark'].includes(theme)?theme:'auto';
   if(document.documentElement?.dataset){
@@ -80,11 +91,32 @@ function applyTheme(theme){
     else document.documentElement.dataset.theme=currentTheme;
   }
   if(themeToggleBtn){
-    const labels={auto:'Tema: Automático (clique para alternar)',light:'Tema: Claro (clique para alternar)',dark:'Tema: Escuro (clique para alternar)'};
-    themeToggleBtn.title=labels[currentTheme];
-    themeToggleBtn.setAttribute('aria-label',labels[currentTheme]);
+    const label=tr(currentTheme==='light'?'themeLight':currentTheme==='dark'?'themeDark':'themeAuto');
+    themeToggleBtn.title=label;
+    themeToggleBtn.setAttribute('aria-label',label);
   }
 }
+function applyLanguage(pref,refresh=true){
+  currentLangPref=typeof pref==='string'&&pref?pref:'auto';
+  currentLang=resolveLang(currentLangPref);
+  if(langSelect)langSelect.value=currentLangPref;
+  applyI18nToDocument(document,currentLang);
+  const gFeat=$('lang-group-featured'),gMore=$('lang-group-more');
+  if(gFeat)gFeat.label=tr('langFeatured');
+  if(gMore)gMore.label=tr('langMore');
+  applyTheme(currentTheme);
+  if(refresh){
+    updateImportControls();
+    void Promise.all([refreshSelection(),refreshRecovery(),refreshBindings(),refreshDiagnostics(false)]);
+    if(panelExport&&!panelExport.hidden)void refreshExport();
+    if(panelImport&&!panelImport.hidden)void refreshImport();
+  }
+}
+
+langSelect?.addEventListener('change',()=>{
+  applyLanguage(langSelect.value,true);
+  saveProPrefs();
+});
 themeToggleBtn?.addEventListener('click',()=>{
   const next=currentTheme==='auto'?'dark':currentTheme==='dark'?'light':'auto';
   applyTheme(next);
@@ -93,7 +125,7 @@ themeToggleBtn?.addEventListener('click',()=>{
 $('open-shortcuts')?.addEventListener('click',async()=>{
   if(windowId===null)return;
   try{await chrome.tabs.create({windowId,url:'chrome://extensions/shortcuts'});}
-  catch{showStatus('Abra chrome://extensions/shortcuts na barra de endereços.','error');}
+  catch{showStatus(tr('statusShortcutsErr'),'error');}
 });
 
 function syncTemplateVisibility(){
@@ -108,23 +140,30 @@ function saveProPrefs(){
     sort:Boolean(exportSort?.checked),
     template:exportTemplate?.value||'{index}. {title} — {url}',
     importDedup:Boolean(importDedup?.checked),
-    theme:currentTheme
+    theme:currentTheme,
+    lang:currentLangPref
   };
   try{chrome.storage?.local?.set?.({proPrefsV1:prefs});}catch{}
 }
 async function loadProPrefs(){
-  if(!exportScope||!exportFormat)return;
   try{
     const {proPrefsV1:p}=await chrome.storage.local.get('proPrefsV1');
-    if(!p||typeof p!=='object')return;
-    if(typeof p.scope==='string')exportScope.value=p.scope;
-    if(typeof p.format==='string')exportFormat.value=p.format;
-    if(exportDedup&&typeof p.dedup==='boolean')exportDedup.checked=p.dedup;
-    if(exportSort&&typeof p.sort==='boolean')exportSort.checked=p.sort;
-    if(exportTemplate&&typeof p.template==='string'&&p.template.trim())exportTemplate.value=p.template;
-    if(importDedup&&typeof p.importDedup==='boolean')importDedup.checked=p.importDedup;
-    if(typeof p.theme==='string')applyTheme(p.theme);
-  }catch{}
+    if(p&&typeof p==='object'){
+      if(exportScope&&typeof p.scope==='string')exportScope.value=p.scope;
+      if(exportFormat&&typeof p.format==='string')exportFormat.value=p.format;
+      if(exportDedup&&typeof p.dedup==='boolean')exportDedup.checked=p.dedup;
+      if(exportSort&&typeof p.sort==='boolean')exportSort.checked=p.sort;
+      if(exportTemplate&&typeof p.template==='string'&&p.template.trim())exportTemplate.value=p.template;
+      if(importDedup&&typeof p.importDedup==='boolean')importDedup.checked=p.importDedup;
+      if(typeof p.theme==='string')applyTheme(p.theme);
+      if(typeof p.lang==='string')applyLanguage(p.lang,false);
+      else applyLanguage('auto',false);
+    }else{
+      applyLanguage('auto',false);
+    }
+  }catch{
+    applyLanguage('auto',false);
+  }
   syncTemplateVisibility();
 }
 function showExportStatus(message,state='idle'){
@@ -148,16 +187,16 @@ function updateExportButtons(){
 async function refreshExport(){
   if(windowId===null||panelExport.hidden)return;
   const rev=++exportRevision;
-  exportSummary.textContent='Carregando…';
+  exportSummary.textContent=tr('exportLoading');
   try{
     const res=await chrome.runtime.sendMessage({target:'worker',operation:'export-preview',windowId,options:exportOptions()});
     if(rev!==exportRevision)return;
     if(!res?.ok){
       lastExport=null;
       exportPreview.value='';
-      exportSummary.textContent='0 abas';
+      exportSummary.textContent=tr('tabMany',{n:0});
       exportNote.hidden=true;
-      showExportStatus(res?.message||'Não foi possível carregar a prévia.','error');
+      showExportStatus(res?.message||tr('exportErrPreview'),'error');
       updateExportButtons();
       return;
     }
@@ -167,25 +206,25 @@ async function refreshExport(){
     if(exportMeta){
       const lines=res.text?res.text.split(/\r?\n/).length:0;
       const chars=(res.text||'').length;
-      exportMeta.textContent=chars?`${lines} ${lines===1?'linha':'linhas'} · ${chars} caracteres`:'';
+      exportMeta.textContent=chars?`${tr(lines===1?'lineOne':'lineMany',{n:lines})} · ${tr('charsLabel',{n:chars})}`:'';
     }
-    const parts=[`${res.count} ${res.count===1?'aba':'abas'}`];
-    if(res.totalGroups>0)parts.push(`${res.totalGroups} ${res.totalGroups===1?'grupo':'grupos'}`);
-    if(res.totalWindows>1)parts.push(`${res.totalWindows} janelas`);
+    const parts=[tr(res.count===1?'tabOne':'tabMany',{n:res.count})];
+    if(res.totalGroups>0)parts.push(tr(res.totalGroups===1?'groupOne':'groupMany',{n:res.totalGroups}));
+    if(res.totalWindows>1)parts.push(tr('windowMany',{n:res.totalWindows}));
     exportSummary.textContent=parts.join(' · ');
     const notes=[];
-    if(res.fallbackReason==='active-ungrouped')notes.push('A aba atual não está em nenhum grupo; exibindo apenas ela.');
-    if(res.skipped>0)notes.push(`${res.skipped} aba(s) ignorada(s) por serem páginas internas do navegador.`);
-    if(res.removedDuplicates>0)notes.push(`${res.removedDuplicates} duplicata(s) removida(s).`);
+    if(res.fallbackReason==='active-ungrouped')notes.push(tr('exportNoteUngrouped'));
+    if(res.skipped>0)notes.push(tr('exportNoteSkipped',{n:res.skipped}));
+    if(res.removedDuplicates>0)notes.push(tr('exportNoteDedup',{n:res.removedDuplicates}));
     exportNote.textContent=notes.join(' ');
     exportNote.hidden=!notes.length;
-    showExportStatus(res.count>0?'Pronto! Copie ou baixe o arquivo.':'Nenhuma aba exportável neste escopo.',res.count>0?'idle':'error');
+    showExportStatus(res.count>0?tr('exportReady'):tr('exportEmpty'),res.count>0?'idle':'error');
   }catch{
     if(rev!==exportRevision)return;
     lastExport=null;
     exportPreview.value='';
-    exportSummary.textContent='0 abas';
-    showExportStatus('Não foi possível consultar as abas.','error');
+    exportSummary.textContent=tr('tabMany',{n:0});
+    showExportStatus(tr('exportErrQuery'),'error');
   }finally{
     if(rev===exportRevision)updateExportButtons();
   }
@@ -217,7 +256,7 @@ function showImportStatus(message,state='idle'){
 function updateImportControls(){
   if(!importOpenBtn)return;
   const count=lastImport?.count||0;
-  importOpenBtn.textContent=`Abrir ${count} ${count===1?'aba':'abas'}`;
+  importOpenBtn.textContent=tr(count===1?'importOpenOne':'importOpenMany',{n:count});
   importOpenBtn.disabled=importBusy||windowId===null||count===0;
 }
 async function refreshImport(){
@@ -226,9 +265,9 @@ async function refreshImport(){
   const text=importInput.value||'';
   if(!text.trim()){
     lastImport=null;
-    if(importSummary)importSummary.textContent='0 URLs';
+    if(importSummary)importSummary.textContent=tr('urlMany',{n:0});
     if(importErrors){importErrors.hidden=true;importErrors.replaceChildren();}
-    showImportStatus('Cole seus links acima — suas abas atuais não serão fechadas.','idle');
+    showImportStatus(tr('importIdle'),'idle');
     updateImportControls();
     return;
   }
@@ -236,8 +275,8 @@ async function refreshImport(){
     const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-preview',windowId,options:{text,dedup:Boolean(importDedup?.checked)}});
     if(rev!==importRevision)return;
     lastImport=res;
-    const parts=[`${res.count} ${res.count===1?'URL':'URLs'}`];
-    if(res.groupCount>0)parts.push(`${res.groupCount} ${res.groupCount===1?'grupo':'grupos'}`);
+    const parts=[tr(res.count===1?'urlOne':'urlMany',{n:res.count})];
+    if(res.groupCount>0)parts.push(tr(res.groupCount===1?'groupOne':'groupMany',{n:res.groupCount}));
     if(res.removedDuplicates>0)parts.push(`-${res.removedDuplicates} dup`);
     if(importSummary)importSummary.textContent=parts.join(' · ');
     if(importErrors){
@@ -245,12 +284,12 @@ async function refreshImport(){
       if(res.errorCount>0){
         for(const err of res.errors||[]){
           const p=document.createElement('div');
-          p.textContent=`Linha ${err.line}: ${err.reason}`;
+          p.textContent=tr('importLineErr',{line:err.line,reason:err.reason});
           importErrors.append(p);
         }
         if(res.errorCount>(res.errors?.length||0)){
           const more=document.createElement('div');
-          more.textContent=`+ ${res.errorCount-res.errors.length} outro(s) aviso(s).`;
+          more.textContent=tr('importMoreErr',{n:res.errorCount-res.errors.length});
           importErrors.append(more);
         }
         importErrors.hidden=false;
@@ -259,14 +298,14 @@ async function refreshImport(){
       }
     }
     if(res.count>0){
-      showImportStatus(res.errorCount>0?`${res.count} válida(s) e ${res.errorCount} ignorada(s). Pronto para abrir.`:'Tudo certo! Clique abaixo para abrir as abas.','idle');
+      showImportStatus(res.errorCount>0?tr('importPartial',{valid:res.count,invalid:res.errorCount}):tr('importReady'),'idle');
     }else{
-      showImportStatus(res.errors?.[0]?.reason||'Nenhuma URL válida encontrada.','error');
+      showImportStatus(res.errors?.[0]?.reason||tr('importNone'),'error');
     }
   }catch{
     if(rev!==importRevision)return;
     lastImport=null;
-    showImportStatus('Não foi possível validar a lista.','error');
+    showImportStatus(tr('importErrValidate'),'error');
   }finally{
     if(rev===importRevision)updateImportControls();
   }
@@ -293,11 +332,11 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   exportCopyBtn?.addEventListener('click',async()=>{
     if(exportBusy||windowId===null||!lastExport?.count)return;
     exportBusy=true;updateExportButtons();
-    showExportStatus('Copiando exportação…','busy');
+    showExportStatus(tr('exportCopying'),'busy');
     try{
       const res=await chrome.runtime.sendMessage({target:'worker',operation:'export-copy',windowId,options:exportOptions()});
-      showExportStatus(res?.message||'Não foi possível copiar.',res?.ok?'success':'error');
-    }catch{showExportStatus('Falha ao copiar para o clipboard.','error');}
+      showExportStatus(res?.message||tr('exportErrCopy'),res?.ok?'success':'error');
+    }catch{showExportStatus(tr('exportErrCopy'),'error');}
     finally{exportBusy=false;updateExportButtons();}
   });
   exportDownloadBtn?.addEventListener('click',()=>{
@@ -309,29 +348,29 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
       a.href=url;a.download=lastExport.filename||'tabcopy-export.txt';
       document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
-      showExportStatus(`Arquivo ${a.download} gerado.`,'success');
-    }catch{showExportStatus('Não foi possível gerar o arquivo.','error');}
+      showExportStatus(tr('exportFileCreated',{file:a.download}),'success');
+    }catch{showExportStatus(tr('exportErrFile'),'error');}
   });
   importInput?.addEventListener('input',()=>void refreshImport());
   importDedup?.addEventListener('change',()=>{saveProPrefs();void refreshImport();});
   importClearBtn?.addEventListener('click',()=>{if(importInput){importInput.value='';void refreshImport();}});
   importPasteClipBtn?.addEventListener('click',async()=>{
     if(importBusy)return;
-    showImportStatus('Lendo clipboard…','busy');
+    showImportStatus(tr('importReadingClip'),'busy');
     try{
       const res=await chrome.runtime.sendMessage({target:'worker',operation:'clipboard-read-text'});
       if(res?.ok&&importInput){importInput.value=res.text||'';void refreshImport();}
-      else showImportStatus(res?.message||'Não foi possível ler o clipboard.','error');
-    }catch{showImportStatus('Não foi possível ler o clipboard.','error');}
+      else showImportStatus(res?.message||tr('importErrClip'),'error');
+    }catch{showImportStatus(tr('importErrClip'),'error');}
   });
   importOpenBtn?.addEventListener('click',async()=>{
     if(importBusy||windowId===null||!lastImport?.count)return;
     importBusy=true;updateImportControls();
-    showImportStatus('Abrindo abas…','busy');
+    showImportStatus(tr('importOpening'),'busy');
     try{
       const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-open',windowId,confirmed:true,options:{text:importInput.value,dedup:Boolean(importDedup?.checked)}});
-      showImportStatus(res?.message||'Não foi possível abrir as abas.',res?.ok?'success':'error');
-    }catch{showImportStatus('Falha ao abrir as abas.','error');}
+      showImportStatus(res?.message||tr('importErrOpen'),res?.ok?'success':'error');
+    }catch{showImportStatus(tr('importErrOpen'),'error');}
     finally{importBusy=false;updateImportControls();}
   });
 }
@@ -349,10 +388,12 @@ const copyOutcomes={
 async function refreshDiagnostics(initial=false){
   try{
     const {lastCommand:c,lastCopyOutcome:copy}=await chrome.storage.session.get(['lastCommand','lastCopyOutcome']);
-    $('diagnostic').textContent=c?('Última ação: '+(names[c.operation]||c.operation)+(c.ok===null?'':c.ok?' concluída':' não concluída')+' às '+new Date(c.at).toLocaleTimeString()+(c.code&&!c.ok?' ('+operationMessage(c.code)+')':'')):'';
+    const time=c?new Date(c.at).toLocaleTimeString():'';
+    const act=c?actionName(c.operation):'';
+    $('diagnostic').textContent=c?(c.ok===false?tr('lastActionFail',{action:act,time}):tr('lastActionOk',{action:act,time})):'';
     $('copy-outcome').textContent=copy&&copy.code!=='copied'&&copy.code!=='pasted'&&copyOutcomes[copy.code]?copyOutcomes[copy.code]:'';
     if(initial&&c&&c.ok!==null&&!busy&&Date.now()-c.at<15000){
-      showStatus((names[c.operation]||'Operação')+(c.ok?' concluída.':': '+(operationMessage(c.code)||'não confirmada. Confira as abas.')),c.ok?'success':'error');
+      showStatus(c.ok?tr('statusDone',{action:act}):`${act}: ${operationMessage(c.code)||tr('statusUnconfirmedCheck')}`,c.ok?'success':'error');
     }
   }catch{$('diagnostic').textContent='';}
 }
@@ -364,16 +405,17 @@ async function refreshRecovery(){
     if(revision!==recoveryRevision)return;
     list.replaceChildren();
     $('recovery-count').textContent=entries.length+'/5';
-    if(entries.length>5){const notice=document.createElement('p');notice.className='hint';notice.textContent='No próximo recorte, apenas os 5 mais recentes serão mantidos.';list.append(notice);}
-    if(!entries.length){list.textContent='Nenhum recorte salvo ainda.';return;}
+    if(entries.length>5){const notice=document.createElement('p');notice.className='hint';notice.textContent=tr('recoveryTrim');list.append(notice);}
+    if(!entries.length){list.textContent=tr('recoveryEmpty');return;}
     for(const entry of [...entries].reverse()){
       const row=document.createElement('div');row.className='recovery-row';
       const label=document.createElement('p');
-      const state={prepared:'salvo',closing:'em andamento',closed:'recortado'}[entry.state]||'salvo';
-      label.textContent=entry.records.length+(entry.records.length===1?' aba':' abas')+' · '+state+' · '+new Date(entry.at).toLocaleString();
+      const stateKey={prepared:'statePrepared',closing:'stateClosing',closed:'stateClosed'}[entry.state]||'statePrepared';
+      const tabText=tr(entry.records.length===1?'tabOne':'tabMany',{n:entry.records.length});
+      label.textContent=`${tabText} · ${tr(stateKey)} · ${new Date(entry.at).toLocaleString()}`;
       row.append(label);
       const addresses=document.createElement('details');
-      const summary=document.createElement('summary');summary.textContent='Ver endereços';
+      const summary=document.createElement('summary');summary.textContent=tr('recoveryViewUrls');
       addresses.append(summary);
       addresses.addEventListener('toggle',()=>{
         if(!addresses.open||addresses.childElementCount>1)return;
@@ -383,19 +425,19 @@ async function refreshRecovery(){
       });
       row.append(addresses);
       const actions=document.createElement('div');actions.className='recovery-actions';
-      for(const [title,operation] of [['Restaurar','restore-cut'],['Descartar','discard-cut']]){
+      for(const [title,operation] of [[tr('recoveryRestore'),'restore-cut'],[tr('recoveryDiscard'),'discard-cut']]){
         const button=document.createElement('button');button.textContent=title;
         button.addEventListener('click',()=>{
           if(busy||windowId===null)return;
           const discard=operation==='discard-cut';
-          if(discard&&!confirm('Descartar definitivamente este recorte salvo?'))return;
+          if(discard&&!confirm(tr('recoveryConfirmDiscard')))return;
           void perform(operation,entry.id,discard);
         });
         actions.append(button);
       }
       row.append(actions);list.append(row);
     }
-  }catch{if(revision===recoveryRevision){list.textContent='Recuperação indisponível.';$('recovery-count').textContent='–';}}
+  }catch{if(revision===recoveryRevision){list.textContent=tr('recoveryUnavailable');$('recovery-count').textContent='–';}}
   finally{updateControls();}
 }
 async function refreshBindings(){
@@ -405,9 +447,9 @@ async function refreshBindings(){
     const ready=problems.length===0;
     $('bridge-warning').hidden=ready;
     $('shortcuts').textContent=ready
-      ?(custom?'Atalhos personalizados ativos e prontos para uso.':'Atalhos do navegador configurados e prontos para uso.')
-      :'Algum atalho precisa de ajuste ('+problems.join(', ')+'). Clique em Atalhos do navegador para conferir.';
-  }catch{$('bridge-warning').hidden=true;$('shortcuts').textContent='Os botões acima estão prontos para uso.';}
+      ?tr(custom?'shortcutsCustom':'shortcutsReady')
+      :tr('shortcutsNeedsFix',{problems:problems.join(', ')});
+  }catch{$('bridge-warning').hidden=true;$('shortcuts').textContent=tr('shortcutsFallback');}
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='local'&&changes.cutRecoveryV1)void refreshRecovery();
@@ -415,11 +457,12 @@ chrome.storage.onChanged.addListener((changes,area)=>{
 });
 chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void refreshSelection();if(!panelExport?.hidden)void refreshExport();}});
 (async()=>{
+  await loadProPrefs();
   try{
     const win=await chrome.windows.getCurrent();
     if(Number.isInteger(win.id)&&win.id>=0)windowId=win.id;
     updateControls();
-    if(windowId===null)showStatus('Janela atual indisponível.','error');
-  }catch{showStatus('Janela atual indisponível.','error');}
-  await Promise.all([loadProPrefs(),refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
+    if(windowId===null)showStatus(tr('statusWindowUnavailable'),'error');
+  }catch{showStatus(tr('statusWindowUnavailable'),'error');}
+  await Promise.all([refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
 })();
