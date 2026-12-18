@@ -6,7 +6,7 @@
 
 **Copy, cut, paste, export, and batch-open browser tabs at full speed — across windows, profiles, tab groups, and browsers — using native `Ctrl+C`, `Ctrl+X`, and `Ctrl+V` right on the tab strip.**
 
-`v1.0.0` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `Standalone Windows .exe` · `100% Local`
+`v1.0.1` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `Standalone Windows .exe` · `100% Local`
 
 **English** · [Português (BR)](README.pt-BR.md)
 
@@ -43,9 +43,9 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 ### 1. Load the extension in your browser
 - **Chrome / Edge / Brave / Opera / Vivaldi:**
   1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`, etc.) and enable **Developer mode**.
-  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.0.0-Chromium.zip`).
+  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.0.1-Chromium.zip`).
 - **Mozilla Firefox:**
-  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.0.0-Firefox.zip`).
+  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.0.1-Firefox.zip`).
   2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `dist/firefox/manifest.json` (or install the signed package when distributed).
 - *(Optional)* Repeat in any other profiles or browsers you transfer tabs between. To cut/open local `file:///` tabs on Chromium, enable **Allow access to file URLs** in extension details.
 
@@ -55,10 +55,10 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 
 ### 3. Build Release Packages *(optional)*
 Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verified bundles in `dist/`:
-- `TabCopy-PRO-1.0.0-Chromium.zip`
-- `TabCopy-PRO-1.0.0-Firefox.zip`
-- `TabCopy-PRO-1.0.0-Windows-Full.zip`
-- `TabCopy-PRO-1.0.0-SHA256SUMS.txt`
+- `TabCopy-PRO-1.0.1-Chromium.zip`
+- `TabCopy-PRO-1.0.1-Firefox.zip`
+- `TabCopy-PRO-1.0.1-Windows-Full.zip`
+- `TabCopy-PRO-1.0.1-SHA256SUMS.txt`
 
 ---
 
@@ -67,7 +67,7 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 ```text
 .
 ├── Extension/                  # Universal MV3 extension (ES Modules, 6 minimal permissions)
-│   ├── manifest.json           # MV3 manifest (v1.0.0)
+│   ├── manifest.json           # MV3 manifest (v1.0.1)
 │   ├── background.js           # Service worker (single-flight, commands, export & import)
 │   ├── popup.html / .css / .js # 3-tab Popup UI (Transfer | Export | Open URLs)
 │   ├── protocol.js             # Internal TABCOPY:: protocol & URL validation

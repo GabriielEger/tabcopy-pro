@@ -6,7 +6,7 @@
 
 **Copie, recorte, cole, exporte e abra abas em lote em velocidade máxima — entre janelas, perfis, grupos e navegadores — usando `Ctrl+C`, `Ctrl+X` e `Ctrl+V` direto na barra de abas.**
 
-`v1.0.0` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `Windows .exe Standalone` · `100% Local`
+`v1.0.1` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `Windows .exe Standalone` · `100% Local`
 
 [English](README.md) · **Português (BR)**
 
@@ -43,9 +43,9 @@ Mover, exportar ou restaurar dezenas de abas entre janelas, perfis e navegadores
 ### 1. Carregue a extensão no navegador
 - **Chrome / Edge / Brave / Opera / Vivaldi:**
   1. Abra `chrome://extensions` (ou `edge://extensions`, `brave://extensions`, etc.) e ative o **Modo do desenvolvedor**.
-  2. Clique em **Carregar sem compactação** e selecione a pasta `Extension/` (ou extraia `TabCopy-PRO-1.0.0-Chromium.zip`).
+  2. Clique em **Carregar sem compactação** e selecione a pasta `Extension/` (ou extraia `TabCopy-PRO-1.0.1-Chromium.zip`).
 - **Mozilla Firefox:**
-  1. Execute `npm run build:firefox` (ou extraia `TabCopy-PRO-1.0.0-Firefox.zip`).
+  1. Execute `npm run build:firefox` (ou extraia `TabCopy-PRO-1.0.1-Firefox.zip`).
   2. Abra `about:debugging#/runtime/this-firefox` → **Carregar extensão temporária** → selecione `dist/firefox/manifest.json`.
 - *(Opcional)* Repita nos demais perfis ou navegadores. Para recortar/abrir arquivos locais `file:///` no Chromium, ative **Permitir acesso aos URLs de arquivo**.
 
@@ -55,10 +55,10 @@ Mover, exportar ou restaurar dezenas de abas entre janelas, perfis e navegadores
 
 ### 3. Empacotar Releases *(opcional)*
 Execute **`Empacotar-Release.cmd`** (ou `npm run build:release`) para gerar os pacotes verificados em `dist/`:
-- `TabCopy-PRO-1.0.0-Chromium.zip`
-- `TabCopy-PRO-1.0.0-Firefox.zip`
-- `TabCopy-PRO-1.0.0-Windows-Full.zip`
-- `TabCopy-PRO-1.0.0-SHA256SUMS.txt`
+- `TabCopy-PRO-1.0.1-Chromium.zip`
+- `TabCopy-PRO-1.0.1-Firefox.zip`
+- `TabCopy-PRO-1.0.1-Windows-Full.zip`
+- `TabCopy-PRO-1.0.1-SHA256SUMS.txt`
 
 ---
 

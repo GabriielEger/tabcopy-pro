@@ -5,6 +5,19 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+### Changed
+- **State-of-the-Art Popup UI/UX Redesign (`Extension/popup.html`, `popup.css`, `popup.js`):**
+  - Expanded popup width to a crisp **`480px`** desktop-grade layout eliminating cramping and vertical scrollbars on the default **Transfer** view.
+  - Replaced loose tab buttons with an elevated **Segmented Control** featuring crisp SVG icons and `Alt+1` / `Alt+2` / `Alt+3` keyboard navigation.
+  - Redesigned **Transfer** into a scannable **2+1 action grid** (**Copy** + **Cut** side by side, full-width **Paste** below), live animated status dot, inline quick tip, and direct **Open browser shortcuts** action inside Diagnostics.
+  - Upgraded **Export** to a spacious 2-column Scope/Format layout with pill toggles, live line/character counter, and crisp icon action buttons; upgraded **Open URLs** with a clean top toolbar.
+  - Added a persisted **Theme Toggle** (`Auto` / `Light` / `Dark`) stored in `proPrefsV1` and sleek custom scrollbars.
+
+### Verified
+- `184/184` automated Node tests passing with 0 failures (`npm test`).
+- Universal `1.0.1` release bundles rebuilt and verified (`npm run build:release`).
+
 ## [1.0.0] - 2026-12-18
 ### Added
 - **PRO-05 Universal Release Packager (`Tools/Build-Release.py` & `Empacotar-Release.cmd`):** verifies version parity across all 6 project files and builds verified `TabCopy-PRO-1.0.0-Chromium.zip`, `TabCopy-PRO-1.0.0-Firefox.zip`, `TabCopy-PRO-1.0.0-Windows-Full.zip`, and `TabCopy-PRO-1.0.0-SHA256SUMS.txt` in `dist/`.

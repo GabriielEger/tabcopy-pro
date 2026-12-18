@@ -49,6 +49,11 @@ for(const button of buttons)button.addEventListener('click',()=>{
   void perform(button.id+'-tabs');
 });
 document.addEventListener('keydown',event=>{
+  if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey){
+    if(event.key==='1'){event.preventDefault();selectTab('transfer');return;}
+    if(event.key==='2'){event.preventDefault();selectTab('export');return;}
+    if(event.key==='3'){event.preventDefault();selectTab('import');return;}
+  }
   if($('panel-transfer')?.hidden)return;
   const id=popupOperation(event,{hasSelection:!!window.getSelection()?.toString(),busy,ready:windowId!==null});
   if(!id||$(id).disabled)return;
@@ -66,6 +71,31 @@ const exportNote=$('export-note'),exportStatus=$('export-status');
 const exportCopyBtn=$('export-copy'),exportDownloadBtn=$('export-download');
 let exportBusy=false,lastExport=null,exportRevision=0;
 
+const themeToggleBtn=$('theme-toggle');
+let currentTheme='auto';
+function applyTheme(theme){
+  currentTheme=['auto','light','dark'].includes(theme)?theme:'auto';
+  if(document.documentElement?.dataset){
+    if(currentTheme==='auto')delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme=currentTheme;
+  }
+  if(themeToggleBtn){
+    const labels={auto:'Tema: Automático (clique para alternar)',light:'Tema: Claro (clique para alternar)',dark:'Tema: Escuro (clique para alternar)'};
+    themeToggleBtn.title=labels[currentTheme];
+    themeToggleBtn.setAttribute('aria-label',labels[currentTheme]);
+  }
+}
+themeToggleBtn?.addEventListener('click',()=>{
+  const next=currentTheme==='auto'?'dark':currentTheme==='dark'?'light':'auto';
+  applyTheme(next);
+  saveProPrefs();
+});
+$('open-shortcuts')?.addEventListener('click',async()=>{
+  if(windowId===null)return;
+  try{await chrome.tabs.create({windowId,url:'chrome://extensions/shortcuts'});}
+  catch{showStatus('Abra chrome://extensions/shortcuts na barra de endereços.','error');}
+});
+
 function syncTemplateVisibility(){
   if(exportTemplateWrap&&exportFormat)exportTemplateWrap.hidden=exportFormat.value!=='template';
 }
@@ -77,7 +107,8 @@ function saveProPrefs(){
     dedup:Boolean(exportDedup?.checked),
     sort:Boolean(exportSort?.checked),
     template:exportTemplate?.value||'{index}. {title} — {url}',
-    importDedup:Boolean(importDedup?.checked)
+    importDedup:Boolean(importDedup?.checked),
+    theme:currentTheme
   };
   try{chrome.storage?.local?.set?.({proPrefsV1:prefs});}catch{}
 }
@@ -92,6 +123,7 @@ async function loadProPrefs(){
     if(exportSort&&typeof p.sort==='boolean')exportSort.checked=p.sort;
     if(exportTemplate&&typeof p.template==='string'&&p.template.trim())exportTemplate.value=p.template;
     if(importDedup&&typeof p.importDedup==='boolean')importDedup.checked=p.importDedup;
+    if(typeof p.theme==='string')applyTheme(p.theme);
   }catch{}
   syncTemplateVisibility();
 }
@@ -131,6 +163,12 @@ async function refreshExport(){
     }
     lastExport=res;
     exportPreview.value=res.text||'';
+    const exportMeta=$('export-meta');
+    if(exportMeta){
+      const lines=res.text?res.text.split(/\r?\n/).length:0;
+      const chars=(res.text||'').length;
+      exportMeta.textContent=chars?`${lines} ${lines===1?'linha':'linhas'} · ${chars} chars`:'';
+    }
     const parts=[`${res.count} ${res.count===1?'aba':'abas'}`];
     if(res.totalGroups>0)parts.push(`${res.totalGroups} ${res.totalGroups===1?'grupo':'grupos'}`);
     if(res.totalWindows>1)parts.push(`${res.totalWindows} janelas`);

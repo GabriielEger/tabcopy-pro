@@ -8,42 +8,151 @@
 </head>
 <body>
   <header class="header">
-    <div class="brand"><img class="brand-mark" src="icons/icon-64.png" width="36" height="36" alt=""><div><h1>TabCopy PRO</h1><p>Entre janelas e perfis.</p></div></div>
-    <span class="version">1.0.0</span>
+    <div class="brand">
+      <div class="brand-mark-wrap">
+        <img class="brand-mark" src="icons/icon-64.png" width="32" height="32" alt="">
+      </div>
+      <div>
+        <div class="brand-title-row">
+          <h1>TabCopy PRO</h1>
+          <span class="version">1.0.1</span>
+        </div>
+        <p>Abas em alta velocidade entre janelas, perfis e navegadores</p>
+      </div>
+    </div>
+    <button id="theme-toggle" class="icon-btn" type="button" title="Alternar tema (Automático / Claro / Escuro)" aria-label="Alternar tema">
+      <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+    </button>
   </header>
+
   <nav class="tabs-nav" role="tablist" aria-label="Áreas do TabCopy PRO">
-    <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">Transferir</button>
-    <button id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export">Exportar</button>
-    <button id="tab-import" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-import">Abrir URLs</button>
+    <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 3L4 7l4 4"></path><path d="M4 7h16"></path><path d="M16 21l4-4-4-4"></path><path d="M20 17H4"></path>
+      </svg>
+      <span>Transferir</span>
+    </button>
+    <button id="tab-export" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-export">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      <span>Exportar</span>
+    </button>
+    <button id="tab-import" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-import">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line>
+      </svg>
+      <span>Abrir URLs</span>
+    </button>
   </nav>
+
   <main>
     <div id="panel-transfer" role="tabpanel" aria-labelledby="tab-transfer" class="panel">
       <section class="actions" aria-label="Operações com abas">
-        <div class="section-title"><h2>Transferir abas</h2><span id="selection-count" class="selection" aria-live="polite">Janela atual</span></div>
-        <button id="copy" class="action primary" data-command disabled>
-          <span class="action-icon icon-copy" aria-hidden="true"></span><span class="action-label"><strong>Copiar abas</strong><small>Manter as originais</small></span><kbd>Ctrl+C</kbd>
+        <div class="section-title">
+          <h2>Transferir abas</h2>
+          <span id="selection-count" class="selection" aria-live="polite">Janela atual</span>
+        </div>
+
+        <div class="action-grid">
+          <button id="copy" class="action primary" data-command disabled>
+            <div class="action-top">
+              <span class="action-svg" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </span>
+              <kbd>Ctrl+C</kbd>
+            </div>
+            <span class="action-label">
+              <strong>Copiar abas</strong>
+              <small>Manter as originais</small>
+            </span>
+          </button>
+
+          <button id="cut" class="action cut" data-command disabled>
+            <div class="action-top">
+              <span class="action-svg" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="6" cy="6" r="3"></circle>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+                  <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+                  <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+                </svg>
+              </span>
+              <kbd>Ctrl+X</kbd>
+            </div>
+            <span class="action-label">
+              <strong>Recortar abas</strong>
+              <small>Salvar e fechar selecionadas</small>
+            </span>
+          </button>
+        </div>
+
+        <button id="paste" class="action action-wide" data-command disabled>
+          <span class="action-svg action-svg-soft" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+          </span>
+          <span class="action-label">
+            <strong>Colar abas</strong>
+            <small>Abrir na janela atual preservando grupos, cores e fixadas</small>
+          </span>
+          <kbd>Ctrl+V</kbd>
         </button>
-        <button id="cut" class="action cut" data-command disabled>
-          <span class="action-icon icon-cut" aria-hidden="true">✂</span><span class="action-label"><strong>Recortar abas</strong><small>Salvar e fechar as selecionadas</small></span><kbd>Ctrl+X</kbd>
-        </button>
-        <button id="paste" class="action" data-command disabled>
-          <span class="action-icon icon-paste" aria-hidden="true"></span><span class="action-label"><strong>Colar abas</strong><small>Abrir na janela atual</small></span><kbd>Ctrl+V</kbd>
-        </button>
-        <p class="hint">No navegador, clique na barra de abas e use o atalho em até 3 segundos. Também funciona com este popup aberto.</p>
-        <div id="file-access" class="file-access" hidden><span>Para abrir ou recortar arquivos, habilite o acesso a URLs de arquivo neste perfil.</span><button id="file-settings">Abrir detalhes</button></div>
+
+        <div id="file-access" class="file-access" hidden>
+          <span>Para abrir ou recortar arquivos locais, habilite acesso a URLs de arquivo neste perfil.</span>
+          <button id="file-settings" type="button">Abrir detalhes</button>
+        </div>
         <p id="bridge-warning" class="status" data-state="error" hidden>Confira a compatibilidade dos registros internos. Os botões continuam disponíveis.</p>
         <p id="status" class="status" role="status" data-state="idle">Pronto para copiar, recortar ou colar.</p>
+        <p class="tip-inline">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <span>Dica: clique na barra de abas e use <strong>Ctrl+C / X / V</strong> em até 3 s (funciona em Chrome, Edge, Brave, Opera, Vivaldi e Firefox).</span>
+        </p>
       </section>
+
       <details class="card" id="recovery">
-        <summary><span><strong>Recuperação de recortes</strong><small>Endereços salvos neste perfil</small></span><span class="count" id="recovery-count">–</span></summary>
-        <div class="card-content"><p class="hint">Até 5 recortes recentes por perfil. Um novo recorte substitui o mais antigo automaticamente. Confira os endereços antes de restaurar.</p><div id="recovery-list"></div></div>
+        <summary>
+          <span class="summary-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path>
+            </svg>
+          </span>
+          <span class="summary-text"><strong>Recuperação de recortes</strong><small>Histórico local seguro dos últimos 5 recortes neste perfil</small></span>
+          <span class="count" id="recovery-count">–</span>
+        </summary>
+        <div class="card-content">
+          <p class="hint">Até 5 recortes recentes por perfil. Um novo recorte substitui o mais antigo automaticamente. Confira os endereços antes de restaurar.</p>
+          <div id="recovery-list"></div>
+        </div>
       </details>
+
       <details class="card diagnostic">
-        <summary><span><strong>Diagnóstico e compatibilidade</strong><small>Conexão com o TabCopy no Windows</small></span></summary>
+        <summary>
+          <span class="summary-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </span>
+          <span class="summary-text"><strong>Diagnóstico e compatibilidade</strong><small>Status dos atalhos internos e conexão com o TabCopy no Windows</small></span>
+        </summary>
         <div class="card-content">
           <p id="shortcuts">Verificando a configuração do navegador…</p>
-          <p id="diagnostic"></p><p id="copy-outcome"></p>
-          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas ou de extensões são restritas pelo navegador.</p>
+          <p id="diagnostic"></p>
+          <p id="copy-outcome"></p>
+          <div class="diag-actions">
+            <button id="open-shortcuts" class="btn-inline" type="button">Abrir atalhos do navegador</button>
+          </div>
+          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas são restritas pelo navegador.</p>
         </div>
       </details>
     </div>
@@ -54,7 +163,8 @@
           <h2>Exportar abas</h2>
           <span id="export-summary" class="selection" aria-live="polite">0 abas</span>
         </div>
-        <div class="field-grid">
+
+        <div class="field-grid two-col">
           <label class="field">
             <span>Escopo</span>
             <select id="export-scope">
@@ -81,31 +191,45 @@
               <option value="template">Template personalizado</option>
             </select>
           </label>
-          <div id="export-template-wrap" class="field" hidden>
-            <span>Template</span>
-            <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Template personalizado">
-            <div class="token-chips" aria-label="Variáveis disponíveis">
-              <button type="button" class="chip" data-token="{title}">{title}</button>
-              <button type="button" class="chip" data-token="{url}">{url}</button>
-              <button type="button" class="chip" data-token="{domain}">{domain}</button>
-              <button type="button" class="chip" data-token="{index}">{index}</button>
-              <button type="button" class="chip" data-token="{group}">{group}</button>
-              <button type="button" class="chip" data-token="{window}">{window}</button>
-            </div>
+        </div>
+
+        <div id="export-template-wrap" class="field template-box" hidden>
+          <span>Template personalizado</span>
+          <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Template personalizado">
+          <div class="token-chips" aria-label="Variáveis disponíveis">
+            <button type="button" class="chip" data-token="{title}">{title}</button>
+            <button type="button" class="chip" data-token="{url}">{url}</button>
+            <button type="button" class="chip" data-token="{domain}">{domain}</button>
+            <button type="button" class="chip" data-token="{index}">{index}</button>
+            <button type="button" class="chip" data-token="{group}">{group}</button>
+            <button type="button" class="chip" data-token="{window}">{window}</button>
           </div>
         </div>
+
         <div class="export-options">
-          <label class="check"><input id="export-dedup" type="checkbox"> Remover duplicatas</label>
-          <label class="check"><input id="export-sort" type="checkbox"> Ordenar por título</label>
+          <label class="check-pill"><input id="export-dedup" type="checkbox"><span>Remover duplicatas</span></label>
+          <label class="check-pill"><input id="export-sort" type="checkbox"><span>Ordenar por título</span></label>
         </div>
+
         <p id="export-note" class="hint" hidden></p>
+
         <label class="field">
-          <span>Prévia</span>
-          <textarea id="export-preview" class="preview" rows="7" readonly aria-label="Prévia da exportação"></textarea>
+          <div class="field-header">
+            <span>Prévia</span>
+            <span id="export-meta" class="meta-subtle"></span>
+          </div>
+          <textarea id="export-preview" class="preview" rows="8" readonly aria-label="Prévia da exportação"></textarea>
         </label>
+
         <div class="export-actions">
-          <button id="export-copy" class="btn-primary" disabled>Copiar</button>
-          <button id="export-download" disabled>Baixar arquivo</button>
+          <button id="export-copy" class="btn-primary btn-icon" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>Copiar exportação</span>
+          </button>
+          <button id="export-download" class="btn-icon" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Baixar arquivo</span>
+          </button>
         </div>
         <p id="export-status" class="status" role="status" data-state="idle">Escolha o escopo e o formato para exportar.</p>
       </section>
@@ -117,22 +241,28 @@
           <h2>Abrir URLs em lote</h2>
           <span id="import-summary" class="selection" aria-live="polite">0 URLs</span>
         </div>
-        <label class="field">
-          <span>Cole URLs, Markdown, blocos [Grupo] ou JSON PRO v1</span>
-          <textarea id="import-input" class="preview" rows="7" placeholder="https://exemplo.com&#10;[Meu Grupo]&#10;- [Site](https://exemplo.org)" aria-label="Lista de URLs para abrir"></textarea>
-        </label>
-        <div class="export-options">
-          <label class="check"><input id="import-dedup" type="checkbox"> Remover duplicatas</label>
-          <button id="import-paste-clip" class="btn-inline" type="button">Colar do clipboard</button>
-          <button id="import-clear" class="btn-inline" type="button">Limpar</button>
+
+        <div class="import-toolbar">
+          <label class="check-pill"><input id="import-dedup" type="checkbox"><span>Remover duplicatas</span></label>
+          <div class="import-toolbar-btns">
+            <button id="import-paste-clip" class="btn-inline" type="button">Colar do clipboard</button>
+            <button id="import-clear" class="btn-inline" type="button">Limpar</button>
+          </div>
         </div>
+
+        <label class="field">
+          <span>URLs, Título + URL, Markdown, blocos [Grupo] ou JSON PRO v1</span>
+          <textarea id="import-input" class="preview" rows="8" placeholder="https://exemplo.com&#10;[Meu Grupo]&#10;- [Documentação](https://exemplo.org)" aria-label="Lista de URLs para abrir"></textarea>
+        </label>
+
         <div id="import-errors" class="import-errors" hidden></div>
-        <button id="import-open" class="btn-primary btn-full" disabled>Abrir 0 abas</button>
+
+        <button id="import-open" class="btn-primary btn-full btn-icon" disabled>Abrir 0 abas</button>
         <p id="import-status" class="status" role="status" data-state="idle">Cole uma lista acima. Nenhuma aba existente será fechada.</p>
       </section>
     </div>
 
-    <footer>Recuperação de endereços e organização. Formulários e sessões não são preservados.</footer>
+    <footer>100% local · Preserva endereços e organização (formulários e sessões não são copiados).</footer>
   </main>
   <script type="module" src="popup.js"></script>
 </body>
