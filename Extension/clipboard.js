@@ -26,10 +26,17 @@ export function createClipboard({probeMs=700, directClipboard=null}={}) {
         if (operation === 'write-verify') {
           if (typeof navClip.readText !== 'function') {
             const err = Error('Falha ao verificar escrita no clipboard.');
-            err.stage = 'verify';
+            err.stage = 'read';
             throw err;
           }
-          const verified = await navClip.readText();
+          let verified;
+          try {
+            verified = await navClip.readText();
+          } catch (readErr) {
+            const err = Error(readErr?.message || 'Falha ao ler clipboard para verificação.');
+            err.stage = 'read';
+            throw err;
+          }
           if (verified !== String(text ?? '')) {
             const err = Error('Clipboard divergiu após escrita.');
             err.stage = 'verify';

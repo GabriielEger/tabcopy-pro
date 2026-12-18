@@ -136,8 +136,23 @@ test('restaurar arquivo exige autorização e recusa dados inválidos',async()=>
  f.storage.cutRecoveryV1[0].records[0].url='javascript:alert(1)';
  await assert.rejects(f.cuts.restore(2,'batch-1'),/inválida/);assert.deepEqual(f.restored,[]);
 });
-test('recorte recusa navegação pendente, anônimo e endereço não suportado',async()=>{
- for(const patch of [{pendingUrl:'https://new.example/'},{incognito:true},{url:'javascript:alert(1)'}]){
+test('recorte funciona imediatamente em abas ainda carregando (pendingUrl) sem esperar load',async()=>{
+ for(const tabPatch of [
+   {status:'loading',url:'',pendingUrl:'https://loading.example/page'},
+   {status:'loading',url:'https://old.example/',pendingUrl:'https://new.example/target'}
+ ]){
+   const f=fixture();
+   Object.assign(f.tabs[0],tabPatch);
+   const msg=await f.cuts.cut(1);
+   assert.match(msg,/2 aba\(s\) recortadas/);
+   assert.deepEqual(f.removed,[10,11]);
+   const decoded=decode(f.clip);
+   assert.equal(decoded[0].url,tabPatch.pendingUrl);
+   assert.equal(f.storage.cutRecoveryV1[0].records[0].url,tabPatch.pendingUrl);
+ }
+});
+test('recorte recusa anônimo e endereço/pendingUrl não suportado',async()=>{
+ for(const patch of [{pendingUrl:'javascript:alert(1)'},{incognito:true},{url:'javascript:alert(1)'}]){
    const f=fixture();Object.assign(f.tabs[0],patch);await assert.rejects(f.cuts.cut(1));assert.deepEqual(f.removed,[]);
  }
 });

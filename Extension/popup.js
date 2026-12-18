@@ -48,9 +48,14 @@ async function perform(operation,confirmedId=null,confirmed=false){
   }
 }
 
+const isFirefox=(()=>{
+  try{return chrome.runtime?.getURL?.('').startsWith('moz-extension://')||/firefox/i.test(navigator.userAgent||'');}
+  catch{return false;}
+})();
 $('file-settings')?.addEventListener('click',async()=>{
   if(busy||windowId===null)return;
-  try{await chrome.tabs.create({windowId,url:'chrome://extensions/?id='+chrome.runtime.id});}
+  const url=isFirefox?'about:addons':'chrome://extensions/?id='+chrome.runtime.id;
+  try{await chrome.tabs.create({windowId,url});}
   catch{showStatus(tr('statusFileOpenErr'),'error');}
 });
 for(const button of buttons)button.addEventListener('click',()=>{
@@ -124,6 +129,16 @@ themeToggleBtn?.addEventListener('click',()=>{
 });
 $('open-shortcuts')?.addEventListener('click',async()=>{
   if(windowId===null)return;
+  if(isFirefox){
+    try{
+      if(typeof globalThis.browser?.commands?.openShortcutSettings==='function'){
+        await globalThis.browser.commands.openShortcutSettings();
+        return;
+      }
+      await chrome.tabs.create({windowId,url:'about:addons'});
+      return;
+    }catch{showStatus(tr('statusShortcutsErr'),'error');return;}
+  }
   try{await chrome.tabs.create({windowId,url:'chrome://extensions/shortcuts'});}
   catch{showStatus(tr('statusShortcutsErr'),'error');}
 });
@@ -448,12 +463,11 @@ chrome.storage.onChanged.addListener((changes,area)=>{
 });
 chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void refreshSelection();if(!panelExport?.hidden)void refreshExport();}});
 (async()=>{
-  await loadProPrefs();
-  try{
-    const win=await chrome.windows.getCurrent();
-    if(Number.isInteger(win.id)&&win.id>=0)windowId=win.id;
-    updateControls();
-    if(windowId===null)showStatus(tr('statusWindowUnavailable'),'error');
-  }catch{showStatus(tr('statusWindowUnavailable'),'error');}
+  const [,winRes]=await Promise.allSettled([loadProPrefs(),chrome.windows.getCurrent()]);
+  if(winRes.status==='fulfilled'&&Number.isInteger(winRes.value?.id)&&winRes.value.id>=0){
+    windowId=winRes.value.id;
+  }
+  updateControls();
+  if(windowId===null)showStatus(tr('statusWindowUnavailable'),'error');
   await Promise.all([refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
 })();

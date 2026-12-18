@@ -37,15 +37,18 @@ test('copy captures selection before a slow badge and a second operation complet
  }finally{badge.resolve();delete globalThis.chrome;}
 });
 
-test('cut requests selection before slow window metadata; pending navigation is explicit and never closes or overwrites clipboard',async()=>{
+test('cut requests selection before slow window metadata and cuts loading tabs immediately via pendingUrl',async()=>{
  const window=deferred(),queried=deferred();
  const events=[];let text='prior clipboard';
- const api={tabs:{query:async()=>{queried.resolve();return [{id:1,windowId:1,index:0,url:'https://first.example/',pendingUrl:'https://next.example/'}];},remove:async()=>events.push('remove')},windows:{get:()=>window.promise},storage:{local:{get:async()=>({}),set:async()=>events.push('save')}}};
+ const loadingTab={id:1,windowId:1,index:0,status:'loading',url:'https://first.example/',pendingUrl:'https://next.example/'};
+ const api={tabs:{query:async()=>{queried.resolve();return [loadingTab];},get:async()=>loadingTab,remove:async()=>events.push('remove')},windows:{get:()=>window.promise},storage:{local:{get:async()=>({}),set:async()=>events.push('save')}}};
  const cuts=instantCuts(api,async(op,v)=>{events.push(op);if(op==='write')text=v;return text;});
  const result=cuts.cut(1);const timely=await Promise.race([queried.promise.then(()=>true),new Promise(r=>setTimeout(()=>r(false),250))]);
  window.resolve({id:1,type:'normal',incognito:false});assert.equal(timely,true);
- await assert.rejects(result,e=>operationCode(e)==='source_pending');
- assert.deepEqual(events,[]);assert.equal(text,'prior clipboard');
+ const msg=await result;
+ assert.match(msg,/1 aba\(s\) recortadas/);
+ assert.ok(events.includes('remove'));
+ assert.ok(text.includes('https://next.example/'));
 });
 
 test('keyboard worker exposes precise refused-selection reason without URL or clipboard leakage',async()=>{
@@ -57,8 +60,8 @@ test('keyboard worker exposes precise refused-selection reason without URL or cl
   await import('../Extension/background.js?diagnosticCode');
   const command=op=>new Promise(r=>{resolve=r;listen(op,{windowId:1});});
   let result=await command('copy-tabs');assert.equal(result.code,'selection_url');assert.equal(result.ok,false);
-  selection=[{id:2,windowId:1,index:0,url:'https://private.example/',pendingUrl:'https://new.private.example/'}];
-  result=await command('cut-tabs');assert.equal(result.code,'source_pending');assert.equal(result.ok,false);
+  selection=[{id:2,windowId:1,index:0,url:'https://private.example/',pendingUrl:'javascript:PRIVATE_SECRET'}];
+  result=await command('cut-tabs');assert.equal(result.code,'selection_url');assert.equal(result.ok,false);
   assert.doesNotMatch(JSON.stringify(log),/PRIVATE_SECRET|private\.example/);
  }finally{delete globalThis.chrome;}
 });

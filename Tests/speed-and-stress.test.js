@@ -257,3 +257,86 @@ test('SPEED-04: 10,000 randomized cross-window, rapid multi-click & idle-wake AH
   assert.ok(warmKept > 2000, `Expected >2000 warm standby survivals on rapid multi-clicks, got ${warmKept}`);
   assert.ok(expiredRejected > 500, `Expected >500 expired (>3000ms) rejections, got ${expiredRejected}`);
 });
+
+test('SPEED-05: universal loading/new-tab URLs, initializing destination tabs & rapid same-profile Copy->Paste handoff', async () => {
+  const {validURL} = await import('../Extension/protocol.js');
+  // Safe internal/new-tab URLs across all supported browsers
+  for (const okUrl of [
+    'chrome://newtab/', 'edge://newtab/', 'brave://newtab/',
+    'opera://startpage/', 'vivaldi://newtab/', 'about:blank', 'about:newtab', 'about:home'
+  ]) {
+    assert.equal(validURL(okUrl), true, `Expected safe browser page allowed: ${okUrl}`);
+  }
+  for (const badUrl of [
+    'edge://restart/', 'brave://crash/', 'about:config', 'javascript:alert(1)', 'data:text/html,hi'
+  ]) {
+    assert.equal(validURL(badUrl), false, `Expected unsafe URL blocked: ${badUrl}`);
+  }
+
+  // Destination organizationMatches tolerates freshly-created initializing tabs (url='' & pendingUrl='')
+  const initTabs = [
+    {id: 10, windowId: 2, index: 0, status: 'loading', url: '', pendingUrl: '', pinned: true, groupId: -1},
+    {id: 11, windowId: 2, index: 1, status: 'loading', url: '', pendingUrl: 'https://fast.example/', pinned: false, groupId: 3}
+  ];
+  const initApi = {
+    tabs: {
+      get: async id => initTabs.find(t => t.id === id),
+      query: async q => initTabs.filter(t => t.windowId === q.windowId && t.groupId === q.groupId)
+    },
+    tabGroups: {get: async id => ({id, windowId: 2, title: 'Work', color: 'blue', collapsed: false})}
+  };
+  const records = [
+    {url: 'https://pinned.example/', pinned: true, group: null},
+    {url: 'https://fast.example/', pinned: false, group: {key: 3, title: 'Work', color: 'blue', collapsed: false}}
+  ];
+  assert.equal(await organizationMatches(initApi, 2, [10, 11], records, {source: false}), true);
+  // Source mode must still strictly require exact URL match
+  assert.equal(await organizationMatches(initApi, 2, [10, 11], records, {source: true}), false);
+
+  // Rapid same-profile Ctrl+C -> Ctrl+V handoff during offscreen closeDocument() cleanup
+  let listen, clipboardText = '', open = false;
+  const completed = [];
+  const createdTabs = [];
+  globalThis.chrome = {
+    runtime: {
+      id: 'mock',
+      getURL: p => 'chrome-extension://mock/' + p,
+      getContexts: async () => (open ? [{}] : []),
+      sendMessage: async m => {
+        if (m.operation === 'probe') return {ok: true, ready: true};
+        if (m.operation === 'write') clipboardText = m.text;
+        return {ok: true, text: clipboardText};
+      },
+      onMessage: {addListener: () => {}}
+    },
+    offscreen: {
+      createDocument: async () => { open = true; },
+      closeDocument: async () => {
+        await new Promise(r => setTimeout(r, 25));
+        open = false;
+      }
+    },
+    tabs: {
+      query: async q => (q.highlighted ? [{id: 1, windowId: 1, index: 0, status: 'loading', url: '', pendingUrl: 'https://rapid.example/'}] : []),
+      create: async q => { createdTabs.push(q); return {id: 99, ...q}; }
+    },
+    windows: {get: async id => ({id, type: 'normal', incognito: false})},
+    action: {setBadgeBackgroundColor: async () => {}, setBadgeText: async () => {}, setTitle: async () => {}},
+    storage: {session: {set: async x => { if (x.lastCommand?.phase === 'concluído') completed.push(x.lastCommand); }}},
+    commands: {onCommand: {addListener: f => { listen = f; }}}
+  };
+  try {
+    await import('../Extension/background.js?rapidHandoff');
+    listen('copy-tabs', {windowId: 1});
+    // Fire paste-tabs 10ms later while copy-tabs is still inside closeDocument() (25ms)
+    await new Promise(r => setTimeout(r, 10));
+    listen('paste-tabs', {windowId: 2});
+    for (let i = 0; i < 40 && createdTabs.length === 0; i++) {
+      await new Promise(r => setTimeout(r, 10));
+    }
+    assert.equal(createdTabs.length, 1, 'Expected rapid Ctrl+V after Ctrl+C to hand off cleanly and open the tab');
+    assert.equal(createdTabs[0].url, 'https://rapid.example/');
+  } finally {
+    delete globalThis.chrome;
+  }
+});

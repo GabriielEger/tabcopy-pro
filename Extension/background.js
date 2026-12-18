@@ -101,7 +101,9 @@ function recordCommand(sequence, operation, phase, ok, code=null, stamp=null) {
     durationMs:stamp?Math.round(performance.now()-stamp.receivedAt):0});
 }
 
-const run = singleFlight(async (operation,windowId,payload)=>{
+let activeOperation = null;
+const runSingle = singleFlight(async (operation,windowId,payload)=>{
+  activeOperation = operation;
   const start = performance.now();
   badge('…','Operação em andamento','#555555');
   let result;
@@ -113,11 +115,26 @@ const run = singleFlight(async (operation,windowId,payload)=>{
     const message = e instanceof SyntaxError ? 'Pacote JSON inválido.' : (e.message || 'Operação falhou.');
     badge('!',message,'#a52a2a');
     result = {ok:false,message,code:operationCode(e)};
+  } finally {
+    activeOperation = null;
   }
   // No URLs, titles, clipboard contents, or profile identifiers in metrics.
   console.info('TabCopy operation', {operation,ok:result.ok,durationMs:Math.round(performance.now()-start)});
   return result;
 });
+
+async function run(operation,windowId,payload) {
+  let result = await runSingle(operation,windowId,payload);
+  // Speed-of-light handoff: if a DIFFERENT action (e.g. paste-tabs right after copy/cut)
+  // lands during the final milliseconds of offscreen/storage cleanup, wait briefly and run once.
+  if (result.code === 'busy' && activeOperation && activeOperation !== operation) {
+    for (let wait = 0; wait < 16 && activeOperation && activeOperation !== operation; wait++) {
+      await new Promise(r => setTimeout(r, 10));
+    }
+    if (!activeOperation) result = await runSingle(operation,windowId,payload);
+  }
+  return result;
+}
 
 chrome.commands.onCommand.addListener((command,tab)=>{
   if (!['copy-tabs','paste-tabs','cut-tabs'].includes(command)) return;

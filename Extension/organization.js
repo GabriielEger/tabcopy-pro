@@ -54,7 +54,8 @@ export async function organizationMatches(api,windowId,ids,records,{source=false
     const mapped=new Map(),used=new Set();let index=-1;
     for(let i=0;i<ids.length;i++){
       const t=fetchedTabs[i],r=records[i];
-      if(t?.id!==ids[i]||t.windowId!==windowId||(source&&t.pendingUrl)||(t.pendingUrl||t.url)!==r.url||!!t.pinned!==r.pinned||!Number.isInteger(t.index)||t.index<=index)return false;
+      const liveUrl=t?.pendingUrl||t?.url||'';
+      if(t?.id!==ids[i]||t.windowId!==windowId||(source?liveUrl!==r.url:(liveUrl&&liveUrl!==r.url))||!!t.pinned!==r.pinned||!Number.isInteger(t.index)||t.index<=index)return false;
       index=t.index;const id=groupId(t);
       if(!r.group){if(id!==-1)return false;continue;}
       if(!Number.isInteger(id)||id<0||(source&&id!==r.group.key))return false;

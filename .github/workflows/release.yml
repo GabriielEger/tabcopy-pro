@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -31,13 +33,17 @@ jobs:
       - name: Build universal release bundles
         run: python3 -B Tools/Build-Release.py
 
-      - name: Extract release notes for tag
-        run: python3 -B Tools/Extract-Release-Notes.py "${{ github.ref_name }}" RELEASE_NOTES.md
+      - name: Extract release notes and title for tag
+        id: notes
+        run: |
+          python3 -B Tools/Extract-Release-Notes.py "${{ github.ref_name }}" RELEASE_NOTES.md
+          TITLE="$(python3 -B Tools/Extract-Release-Notes.py --title "${{ github.ref_name }}")"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub Release
+      - name: Create or Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "TabCopy PRO ${{ github.ref_name }}"
+          name: "${{ steps.notes.outputs.title }}"
           body_path: RELEASE_NOTES.md
           generate_release_notes: false
           files: |

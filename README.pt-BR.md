@@ -6,14 +6,14 @@
 
 **Copie, recorte, cole, exporte e abra abas em lote em velocidade máxima — entre janelas, perfis, grupos e navegadores — usando `Ctrl+C`, `Ctrl+X` e `Ctrl+V` direto na barra de abas.**
 
-`v1.1.2` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `10 Idiomas` · `TabCopy PRO Companion (.exe)` · `100% Local`
+`v1.1.3` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `10 Idiomas` · `TabCopy PRO Companion (.exe)` · `100% Local`
 
 [English](README.md) · **Português (BR)**
 
 <br />
 <br />
 
-<img src="assets/screenshots/pt-BR/01-hero-showcase.png" alt="TabCopy PRO v1.1.2 em destaque" width="100%" />
+<img src="assets/screenshots/pt-BR/01-hero-showcase.png" alt="TabCopy PRO v1.1.3 em destaque" width="100%" />
 
 </div>
 
@@ -57,9 +57,9 @@ Mover, exportar ou restaurar dezenas de abas entre janelas, perfis e navegadores
 ### 1. Carregue a extensão no navegador
 - **Chrome / Edge / Brave / Opera / Vivaldi:**
   1. Abra `chrome://extensions` (ou `edge://extensions`, `brave://extensions`, etc.) e ative o **Modo do desenvolvedor**.
-  2. Clique em **Carregar sem compactação** e selecione a pasta `Extension/` (ou extraia `TabCopy-PRO-1.1.2-Chromium.zip`).
+  2. Clique em **Carregar sem compactação** e selecione a pasta `Extension/` (ou extraia `TabCopy-PRO-1.1.3-Chromium.zip`).
 - **Mozilla Firefox:**
-  1. Execute `npm run build:firefox` (ou extraia `TabCopy-PRO-1.1.2-Firefox.zip`).
+  1. Execute `npm run build:firefox` (ou extraia `TabCopy-PRO-1.1.3-Firefox.zip`).
   2. Abra `about:debugging#/runtime/this-firefox` → **Carregar extensão temporária** → selecione `dist/firefox/manifest.json`.
 - *(Opcional)* Repita nos demais perfis ou navegadores. Para recortar/abrir arquivos locais `file:///` no Chromium, ative **Permitir acesso aos URLs de arquivo**.
 
@@ -69,10 +69,10 @@ Mover, exportar ou restaurar dezenas de abas entre janelas, perfis e navegadores
 
 ### 3. Empacotar Releases *(opcional)*
 Execute **`Empacotar-Release.cmd`** (ou `npm run build:release`) para gerar os pacotes verificados em `dist/`:
-- `TabCopy-PRO-1.1.2-Chromium.zip`
-- `TabCopy-PRO-1.1.2-Firefox.zip`
-- `TabCopy-PRO-1.1.2-Windows-Full.zip`
-- `TabCopy-PRO-1.1.2-SHA256SUMS.txt`
+- `TabCopy-PRO-1.1.3-Chromium.zip`
+- `TabCopy-PRO-1.1.3-Firefox.zip`
+- `TabCopy-PRO-1.1.3-Windows-Full.zip`
+- `TabCopy-PRO-1.1.3-SHA256SUMS.txt`
 
 ---
 

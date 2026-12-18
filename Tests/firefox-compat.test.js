@@ -86,3 +86,12 @@ test('TC06-05: Tools/Build-Firefox.py generates valid Firefox MV3 manifest witho
   assert.ok(ffManifest.browser_specific_settings?.gecko?.strict_min_version);
   assert.equal(existsSync(new URL('../dist/firefox/offscreen.html', import.meta.url)), false);
 });
+
+test('TC06-06: Firefox popup shortcuts button uses openShortcutSettings/about:addons and instant-cut maps stage=verify', () => {
+  const popupSrc = readFileSync(new URL('../Extension/popup.js', import.meta.url), 'utf8');
+  assert.ok(popupSrc.includes('moz-extension://'), 'Expected Firefox detection in popup.js');
+  assert.ok(popupSrc.includes('openShortcutSettings'), 'Expected Firefox commands.openShortcutSettings() support');
+  assert.ok(popupSrc.includes('about:addons'), 'Expected Firefox about:addons fallback');
+  const cutSrc = readFileSync(new URL('../Extension/instant-cut.js', import.meta.url), 'utf8');
+  assert.ok(cutSrc.includes("e?.stage==='verify'?'clipboard_changed'"), 'Expected stage=verify -> clipboard_changed mapping');
+});

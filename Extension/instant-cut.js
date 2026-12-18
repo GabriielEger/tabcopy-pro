@@ -44,8 +44,7 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
     const tabs=[...selection.value].sort((a,b)=>a.index-b.index);
     if(!tabs.length||tabs.length>LIMIT)throw issue('selection_count');
     if(tabs.some(t=>!Number.isInteger(t.id)||t.id<0||t.windowId!==windowId||t.incognito)||new Set(tabs.map(t=>t.id)).size!==tabs.length)throw issue('source_invalid');
-    if(tabs.some(t=>t.pendingUrl))throw issue('source_pending');
-    if(tabs.some(t=>!validURL(t.url)))throw issue('selection_url');
+    if(tabs.some(t=>!validURL(t.pendingUrl||t.url)))throw issue('selection_url');
     let records,text;
     try{records=await captureOrganization(api,tabs);text=encode(tabs,records);}catch{throw issue('selection_organization');}
     let batches;
@@ -67,7 +66,7 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
       let published;
       if(clipboard.supportsWriteVerify){
         try{published=await clipboard('write-verify',text);}
-        catch(e){throw issue(e?.stage==='read'?'clipboard_read':'clipboard_write');}
+        catch(e){throw issue(e?.stage==='verify'?'clipboard_changed':e?.stage==='read'?'clipboard_read':'clipboard_write');}
       }else{
         try{await clipboard('write',text);}catch{throw issue('clipboard_write');}
         try{published=await clipboard('read');}catch{throw issue('clipboard_read');}

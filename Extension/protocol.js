@@ -2,8 +2,10 @@ import {issue} from './operation-status.js';
 import {organized,validateOrganization} from './organization.js';
 export const PREFIX = 'TABCOPY::';
 export const LIMIT = 500;
-// Limit navigations to browser pages and local files. Never execute pasted code.
-const CHROME_PAGES = new Set(['newtab','settings','extensions','history','bookmarks','downloads','version','flags','policy','about','help','apps','management','preferences','password-manager','tab-search','chrome-urls','new-tab-page']);
+// Limit navigations to safe browser pages and local files. Never execute pasted code.
+const BROWSER_SCHEMES = new Set(['chrome:','edge:','brave:','opera:','vivaldi:']);
+const BROWSER_PAGES = new Set(['newtab','startpage','settings','extensions','history','bookmarks','downloads','version','flags','policy','about','help','apps','management','preferences','password-manager','tab-search','chrome-urls','new-tab-page']);
+const SAFE_ABOUT = new Set(['about:blank','about:newtab','about:home']);
 export function validURL(value) {
   if (typeof value !== 'string' || !value.length || value.length > 65536 || /[\u0000-\u0020\u007f]/.test(value)) return false;
   try {
@@ -11,9 +13,9 @@ export function validURL(value) {
     if (u.username || u.password) return false;
     if (u.protocol === 'http:' || u.protocol === 'https:') return /^https?:\/\//i.test(value) && !!u.hostname;
     if (u.protocol === 'file:') return /^file:\/\//i.test(value) && u.pathname.startsWith('/');
-    if (u.protocol === 'chrome:') return /^chrome:\/\//i.test(value) && !u.port && CHROME_PAGES.has(u.hostname);
+    if (BROWSER_SCHEMES.has(u.protocol)) return /^[a-z]+:\/\//i.test(value) && !u.port && BROWSER_PAGES.has(u.hostname);
     if (u.protocol === 'chrome-extension:') return /^chrome-extension:\/\//i.test(value) && !u.port && /^[a-p]{32}$/.test(u.hostname);
-    return value === 'about:blank';
+    return SAFE_ABOUT.has(value.toLowerCase());
   } catch { return false; }
 }
 export async function checkNavigationAccess(api, records) {

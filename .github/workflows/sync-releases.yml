@@ -1,0 +1,89 @@
+name: Sync All GitHub Releases from Changelog
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'CHANGELOG.md'
+      - 'Tools/Extract-Release-Notes.py'
+      - '.github/workflows/sync-releases.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full repository and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync GitHub Releases for all version tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mapfile -t TAGS < <(git tag -l 'v*' --sort=v:refname)
+          if [ "${#TAGS[@]}" -eq 0 ]; then
+            echo "No v* tags found."
+            exit 0
+          fi
+
+          LATEST_TAG="${TAGS[${#TAGS[@]}-1]}"
+          echo "Found ${#TAGS[@]} tags. Latest tag: ${LATEST_TAG}"
+
+          for tag in "${TAGS[@]}"; do
+            TITLE="$(python3 -B Tools/Extract-Release-Notes.py --title "$tag")"
+            NOTES_FILE="/tmp/release-notes-${tag}.md"
+            python3 -B Tools/Extract-Release-Notes.py "$tag" "$NOTES_FILE"
+
+            if [ "$tag" = "$LATEST_TAG" ]; then
+              LATEST_FLAG="true"
+            else
+              LATEST_FLAG="false"
+            fi
+
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Updating existing release: ${tag} -> ${TITLE} (latest=${LATEST_FLAG})"
+              gh release edit "$tag" \
+                --title "$TITLE" \
+                --notes-file "$NOTES_FILE" \
+                --latest="$LATEST_FLAG"
+            else
+              echo "Creating missing release: ${tag} -> ${TITLE} (latest=${LATEST_FLAG})"
+              gh release create "$tag" \
+                --title "$TITLE" \
+                --notes-file "$NOTES_FILE" \
+                --latest="$LATEST_FLAG"
+            fi
+          done
+
+      - name: Ensure latest release has universal ZIP packages attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          LATEST_TAG="$(git tag -l 'v*' --sort=v:refname | tail -n 1)"
+          MANIFEST_VER="$(python3 -c 'import json; print(json.load(open("Extension/manifest.json"))["version"])')"
+          if [ "$LATEST_TAG" = "v${MANIFEST_VER}" ]; then
+            ASSET_COUNT="$(gh release view "$LATEST_TAG" --json assets --jq '.assets | length')"
+            if [ "$ASSET_COUNT" -lt 4 ]; then
+              echo "Building and uploading release bundles for ${LATEST_TAG}..."
+              python3 -B Tools/Build-Release.py
+              gh release upload "$LATEST_TAG" \
+                dist/TabCopy-PRO-${MANIFEST_VER}-*.zip \
+                dist/TabCopy-PRO-${MANIFEST_VER}-SHA256SUMS.txt \
+                --clobber
+            else
+              echo "Latest release ${LATEST_TAG} already has ${ASSET_COUNT} assets attached."
+            fi
+          fi
