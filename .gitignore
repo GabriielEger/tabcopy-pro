@@ -5,9 +5,10 @@ desktop.ini
 .vscode/
 .idea/
 
-# Runtime local / configurações por máquina
+# Runtime local / configurações por máquina e executáveis compilados localmente
 AutoHotkey/TabCopy.ini
 AutoHotkey/Keyboard.ini
+AutoHotkey/*.exe
 *.log
 
 # Node & Python

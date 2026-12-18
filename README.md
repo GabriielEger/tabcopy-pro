@@ -6,14 +6,14 @@
 
 **Copy, cut, paste, export, and batch-open browser tabs at full speed — across windows, profiles, tab groups, and browsers — using native `Ctrl+C`, `Ctrl+X`, and `Ctrl+V` right on the tab strip.**
 
-`v1.1.0` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `Standalone Windows .exe` · `100% Local`
+`v1.1.1` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `10 Languages` · `TabCopy PRO Companion (.exe)` · `100% Local`
 
 **English** · [Português (BR)](README.pt-BR.md)
 
 <br />
 <br />
 
-<img src="assets/screenshots/01-hero-showcase.png" alt="TabCopy PRO v1.1.0 Showcase" width="100%" />
+<img src="assets/screenshots/01-hero-showcase.png" alt="TabCopy PRO v1.1.1 Showcase" width="100%" />
 
 </div>
 
@@ -32,7 +32,7 @@
 Moving, exporting, or restoring dozens of tabs across windows, profiles, and different browsers usually means dragging tabs with the mouse or fighting clunky menus. **TabCopy PRO** delivers a fast, zero-friction, 100% local hybrid architecture:
 
 - **Universal Browser Extension (MV3 / WebExtensions):** runs natively on **Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi, Chromium, and Mozilla Firefox** (plus Gecko forks) with **only 6 minimal permissions** on Chromium (5 on Firefox — zero `nativeMessaging`, zero host permissions). Includes a clean 3-tab popup (**Transfer | Export | Open URLs**), full preservation of **tab groups, colors, collapsed state, and pinned tabs**, **FIFO local recovery** for the last 5 cuts, **11 export formats + custom declarative templates**, and **Batch Open URLs** with JSON PRO v1 group roundtrip.
-- **Windows Accelerator (optional standalone `.exe`):** compiles into self-contained `TabCopy.exe` + `ProofWorker.exe` with the official TabCopy PRO icon (**no AutoHotkey installation required**). Detects real clicks on horizontal or vertical/sidebar tab strips via an isolated, pre-warmed UIA worker (`< 1 ms`), enabling pure **`Ctrl+C`, `Ctrl+X`, and `Ctrl+V`** for 3 seconds across Chrome, Edge, Brave, Opera, Vivaldi, and Firefox — without ever breaking normal text editing on web pages or forms — and starts with Windows automatically (toggleable in the tray).
+- **TabCopy PRO Companion (optional standalone `.exe`):** compiles into self-contained `TabCopy.exe` (**TabCopy PRO Companion**) + `ProofWorker.exe` with the official TabCopy PRO icon (**no AutoHotkey installation required**). Detects real clicks on horizontal or vertical/sidebar tab strips and blank tab-bar space via an isolated, pre-warmed UIA worker (`< 1 ms`), enabling pure **`Ctrl+C`, `Ctrl+X`, and `Ctrl+V`** for 3 seconds across Chrome, Edge, Brave, Opera, Vivaldi, and Firefox — without ever breaking normal text editing on web pages or forms — and starts with Windows cleanly as **`TabCopy PRO Companion`** (toggleable in the tray).
 
 ---
 
@@ -40,9 +40,10 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 
 | Feature | Description |
 |---|---|
-| **Universal Cross-Browser Transfers** | Seamless `Ctrl+C` / `Ctrl+X` / `Ctrl+V` across **Chrome, Edge, Brave, Opera, Vivaldi, Chromium, and Firefox** — including horizontal top tab bars and vertical/sidebar tab strips. |
-| **Fast-Flow `Ctrl+C` / `Ctrl+X` / `Ctrl+V`** | Pre-warmed standby UIA worker (`< 1 ms`), `0 ms` dispatch even while holding `Ctrl`, fast inactive-window click support, and short cooperative wait for immediate `Ctrl+V`. |
-| **Standalone `.exe` + Auto-Start** | Self-contained `TabCopy.exe` with custom multi-resolution icon and **Start with Windows** enabled by default (toggleable in the system tray). Zero Native Messaging host required. |
+| **Universal Cross-Browser Transfers** | Seamless `Ctrl+C` / `Ctrl+X` / `Ctrl+V` across **Chrome, Edge, Brave, Opera, Vivaldi, Chromium, and Firefox** — including horizontal top tab bars, vertical/sidebar tab strips, and maximized blank tab-bar space. |
+| **Fast-Flow `Ctrl+C` / `Ctrl+X` / `Ctrl+V`** | Pre-warmed standby UIA worker (`< 1 ms`), `0 ms` dispatch even while holding `Ctrl`, `260 ms` cross-window activation resilience, and short cooperative wait for immediate `Ctrl+V`. |
+| **TabCopy PRO Companion (`.exe`)** | Self-contained `TabCopy.exe` with custom multi-resolution icon and **Start with Windows** enabled by default (appears cleanly as **`TabCopy PRO Companion`** in Startup Apps). Zero Native Messaging host required. |
+| **10-Language Native UI** | Automatically follows your OS/browser language (defaulting to **English** when unavailable) with a header selector featuring **English** & **Português (Brasil)** plus Español, Français, Deutsch, Italiano, 日本語, 简体中文, 한국어, and Русский. |
 | **Organization Preservation** | Preserves visual order, pinned tabs, tab groups, group titles, colors, and collapsed/expanded state. |
 | **Instant Cut with Safety Net** | `Ctrl+X` persists local recovery **before** writing to the clipboard or closing tabs (rotating FIFO queue of the last **5 cuts** per profile, 8 MB UTF-8 cap). |
 | **11 Export Formats + Custom Templates** | 5 scopes (**Selected**, **Active tab**, **Current group**, **Current window**, **All windows**) × 11 formats (**URLs**, **Title + URL 1/2 lines**, **Titles**, **Markdown**, **Formula-safe CSV**, **JSON PRO v1**, **HTML Links**, **HTML Table**, **BBCode**, **Custom Template** with `{title}`, `{url}`, `{domain}`, `{index}`, `{group}`, `{window}`) + persisted local favorites & **Download file**. |
@@ -56,22 +57,22 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 ### 1. Load the extension in your browser
 - **Chrome / Edge / Brave / Opera / Vivaldi:**
   1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`, etc.) and enable **Developer mode**.
-  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.1.0-Chromium.zip`).
+  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.1.1-Chromium.zip`).
 - **Mozilla Firefox:**
-  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.1.0-Firefox.zip`).
+  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.1.1-Firefox.zip`).
   2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `dist/firefox/manifest.json` (or install the signed package when distributed).
 - *(Optional)* Repeat in any other profiles or browsers you transfer tabs between. To cut/open local `file:///` tabs on Chromium, enable **Allow access to file URLs** in extension details.
 
-### 2. Start the Windows accelerator *(optional, recommended — standalone `.exe`)*
-1. Run **`Compilar-TabCopy.cmd`** once on a machine with AutoHotkey v2 to compile standalone **`AutoHotkey/TabCopy.exe`** + **`AutoHotkey/ProofWorker.exe`** with the official TabCopy PRO icon (`AutoHotkey/TabCopy.ico`).
-2. Run **`AutoHotkey/TabCopy.exe`** directly (or **`Iniciar-TabCopy.cmd`**) — works completely standalone without AutoHotkey installed and automatically registers **Start with Windows** (toggleable in the tray menu).
+### 2. Start TabCopy PRO Companion *(optional, recommended — standalone `.exe`)*
+1. Run **`Compilar-TabCopy.cmd`** once on a machine with AutoHotkey v2 to compile standalone **`AutoHotkey/TabCopy.exe`** (**TabCopy PRO Companion**) + **`AutoHotkey/ProofWorker.exe`** with the official TabCopy PRO icon (`AutoHotkey/TabCopy.ico`).
+2. Run **`AutoHotkey/TabCopy.exe`** directly (or **`Iniciar-TabCopy.cmd`**) — works completely standalone without AutoHotkey installed and automatically registers **`TabCopy PRO Companion`** in Windows Startup Apps (toggleable in the tray menu).
 
 ### 3. Build Release Packages *(optional)*
 Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verified bundles in `dist/`:
-- `TabCopy-PRO-1.1.0-Chromium.zip`
-- `TabCopy-PRO-1.1.0-Firefox.zip`
-- `TabCopy-PRO-1.1.0-Windows-Full.zip`
-- `TabCopy-PRO-1.1.0-SHA256SUMS.txt`
+- `TabCopy-PRO-1.1.1-Chromium.zip`
+- `TabCopy-PRO-1.1.1-Firefox.zip`
+- `TabCopy-PRO-1.1.1-Windows-Full.zip`
+- `TabCopy-PRO-1.1.1-SHA256SUMS.txt`
 
 ---
 
@@ -80,9 +81,10 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 ```text
 .
 ├── Extension/                  # Universal MV3 extension (ES Modules, 6 minimal permissions)
-│   ├── manifest.json           # MV3 manifest (v1.1.0)
+│   ├── manifest.json           # MV3 manifest (v1.1.1)
 │   ├── background.js           # Service worker (single-flight, commands, export & import)
-│   ├── popup.html / .css / .js # 3-tab Popup UI (Transfer | Export | Open URLs)
+│   ├── popup.html / .css / .js # 480px 3-tab Popup UI (Transfer | Export | Open URLs)
+│   ├── i18n.js                 # 10-language i18n engine (Auto OS detect + English fallback)
 │   ├── protocol.js             # Internal TABCOPY:: protocol & URL validation
 │   ├── organization.js         # Tab group & pinned state capture/verification
 │   ├── tabs.js                 # Tab creation & group reconstruction
@@ -92,16 +94,17 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 │   ├── export-formats.js       # 11 export formats & safe declarative templates
 │   ├── import-parser.js        # Channel C batch URL & JSON PRO v1 parser
 │   └── icons/                  # Official TabCopy PRO PNG icons (16–256 px)
-├── AutoHotkey/                 # Win32 + UIA contextual accelerator (compiles to standalone .exe)
+├── AutoHotkey/                 # TabCopy PRO Companion (Win32 + UIA, compiles to standalone .exe)
 │   ├── TabCopy.ahk             # Hooks, 3 s intent window, multi-browser + Firefox support & auto-start
-│   ├── TabStrip.ahk            # Geometric + UIA (IUIAutomation2) validator
+│   ├── TabStrip.ahk            # Geometric + UIA (IUIAutomation2) horizontal & vertical validator
 │   ├── ProofSupervisor.ahk     # Pre-warmed isolated worker supervisor + Job Object
 │   ├── ProofWorker.ahk         # Isolated child process (--standby & cold fallback)
 │   ├── ProofWire.ahk           # Bounded numeric IPC over WM_COPYDATA
 │   └── TabCopy.ico             # Multi-resolution Windows icon (16–256 px)
-├── Tools/                      # Icon generator, Ahk2Exe compiler, Firefox & Release packagers
-├── Tests/                      # Automated suite (184 Node tests + AHK harness)
-├── Documentation/              # Architecture, Reliability, Roadmap, Testing & PRO Spec
+├── Tools/                      # Icon generator, Ahk2Exe compiler, Firefox, Release & Changelog tools
+├── Tests/                      # Automated suite (189 Node tests + AHK harness, Windows & Linux CI)
+├── Documentation/              # ARCHITECTURE, RELIABILITY, ROADMAP, TESTING & PRO-Spec
+├── .github/workflows/          # Automated Linux CI (ci.yml) & GitHub Release publisher (release.yml)
 ├── Compilar-TabCopy.cmd        # One-click standalone .exe compiler (TabCopy.exe + ProofWorker.exe)
 ├── Empacotar-Release.cmd       # One-click universal release packager (dist\*.zip + SHA256SUMS)
 ├── Iniciar-TabCopy.cmd         # One-click launcher (prefers standalone TabCopy.exe)
@@ -115,7 +118,7 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 ## Testing & Verification
 
 ```powershell
-# Full automated Node test suite (184 unit, integration, cross-browser & release tests)
+# Full automated Node test suite (189 unit, integration, cross-browser, i18n & release tests)
 npm test
 
 # Build Firefox MV3 package & full release bundles

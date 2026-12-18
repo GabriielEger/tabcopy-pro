@@ -375,23 +375,14 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   });
 }
 
-const copyOutcomes={
-  copied:'Abas copiadas.',
-  pasted:'Abas abertas sem fechar a origem.',
-  selection_invalid:'Seleção vazia, endereço não suportado ou organização não confirmada.',
-  clipboard_write_failed:'Não foi possível gravar no clipboard.',
-  clipboard_read_failed:'Não foi possível ler o clipboard.',
-  clipboard_invalid:'Clipboard não contém pacote de cópia válido.',
-  paste_failed:'Colagem de cópia incompleta; confira as abas abertas e a organização.'
-};
-
 async function refreshDiagnostics(initial=false){
   try{
     const {lastCommand:c,lastCopyOutcome:copy}=await chrome.storage.session.get(['lastCommand','lastCopyOutcome']);
     const time=c?new Date(c.at).toLocaleTimeString():'';
     const act=c?actionName(c.operation):'';
     $('diagnostic').textContent=c?(c.ok===false?tr('lastActionFail',{action:act,time}):tr('lastActionOk',{action:act,time})):'';
-    $('copy-outcome').textContent=copy&&copy.code!=='copied'&&copy.code!=='pasted'&&copyOutcomes[copy.code]?copyOutcomes[copy.code]:'';
+    const copyMsg=copy&&copy.code!=='copied'&&copy.code!=='pasted'?(operationMessage(copy.code)||''):'';
+    $('copy-outcome').textContent=copyMsg;
     if(initial&&c&&c.ok!==null&&!busy&&Date.now()-c.at<15000){
       showStatus(c.ok?tr('statusDone',{action:act}):`${act}: ${operationMessage(c.code)||tr('statusUnconfirmedCheck')}`,c.ok?'success':'error');
     }

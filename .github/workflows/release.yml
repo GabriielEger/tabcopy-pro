@@ -20,6 +20,11 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Run automated test suite
         run: npm test
 
@@ -27,19 +32,7 @@ jobs:
         run: python3 -B Tools/Build-Release.py
 
       - name: Extract release notes for tag
-        id: notes
-        shell: python3 {0}
-        run: |
-          import os, re
-          tag = os.environ["GITHUB_REF_NAME"]
-          ver = tag.lstrip("v")
-          text = open("CHANGELOG.md", encoding="utf-8").read()
-          pattern = rf"(?ms)^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
-          m = re.search(pattern, text)
-          body = m.group(1).strip() if m else f"Release {tag}."
-          body = re.sub(r"(?ms)\n\[[^\]]+\]:\s+https://.*$", "", body).strip()
-          with open("RELEASE_NOTES.md", "w", encoding="utf-8") as f:
-              f.write(body + "\n")
+        run: python3 -B Tools/Extract-Release-Notes.py "${{ github.ref_name }}" RELEASE_NOTES.md
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

@@ -56,9 +56,23 @@ test('TC06-04: captureOrganization degrades safely when tabGroups API is unavail
 
 import {fileURLToPath} from 'node:url';
 
+function runPython(args) {
+  const candidates = process.platform === 'win32' ? ['python', 'python3'] : ['python3', 'python'];
+  let lastErr;
+  for (const bin of candidates) {
+    try {
+      return execFileSync(bin, args, {stdio: 'pipe'});
+    } catch (err) {
+      if (err?.code === 'ENOENT') { lastErr = err; continue; }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
 test('TC06-05: Tools/Build-Firefox.py generates valid Firefox MV3 manifest without offscreen permission', () => {
   const scriptPath = fileURLToPath(new URL('../Tools/Build-Firefox.py', import.meta.url));
-  execFileSync('python', ['-B', scriptPath], {stdio: 'pipe'});
+  runPython(['-B', scriptPath]);
   const ffManifestPath = new URL('../dist/firefox/manifest.json', import.meta.url);
   assert.ok(existsSync(ffManifestPath), 'dist/firefox/manifest.json should exist');
   const ffManifest = JSON.parse(readFileSync(ffManifestPath, 'utf8'));

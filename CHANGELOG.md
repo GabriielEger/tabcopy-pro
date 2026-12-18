@@ -5,6 +5,29 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-18
+### Fixed
+- **GitHub Actions Release & Linux CI Pipeline (`.github/workflows/release.yml`, `ci.yml`, `Tests/`):**
+  - Fixed case-sensitive Git index paths for `Documentation/ARCHITECTURE.md`, `Documentation/RELIABILITY.md`, and `Documentation/TESTING.md` that previously caused `V1-03` to fail on `ubuntu-latest`.
+  - Fixed cross-platform Python invocation (`python3` on Linux/macOS, `python` on Windows) in `Tests/firefox-compat.test.js` and `Tests/release-v1.test.js`, and added `actions/setup-python@v5` to the release workflow.
+  - Replaced inline workflow script with a unit-tested `Tools/Extract-Release-Notes.py` extractor and added a dedicated `.github/workflows/ci.yml` workflow running `npm test` + `Build-Release.py` on every push to `main` and pull request.
+- **Stale Launcher Version & Manifest Localization (`Iniciar-TabCopy.cmd`, `Extension/manifest.json`, `Extension/popup.js`):**
+  - Fixed stale `1.0.1` version strings in `Iniciar-TabCopy.cmd` and hardened `Tools/Build-Release.py` + `Tests/release-v1.test.js` to reject any mismatched version numbers across all files.
+  - Standardized `Extension/manifest.json` command descriptions to English (`Copy selected tabs`, `Paste tabs`, `Cut and close selected tabs`) to match the extension's English default.
+  - Removed the remaining hardcoded Portuguese `copyOutcomes` map in `Extension/popup.js` in favor of unified diagnostic messages.
+
+### Changed
+- **Clean Windows Startup App Identity (`TabCopy PRO Companion`):**
+  - Renamed the compiled executable description from `"TabCopy PRO Contextual Tab-Strip Accelerator"` to **`TabCopy PRO Companion`** (`TabCopy.exe`) and **`TabCopy PRO Companion Worker`** (`ProofWorker.exe`), with company metadata set to `TabCopy PRO`.
+  - Updated the Windows Startup shortcut to `TabCopy PRO Companion.lnk` and added automatic cleanup of the legacy `TabCopy PRO.lnk` shortcut to prevent duplicate entries in Task Manager Startup Apps.
+- **Repository & Documentation Modernization:**
+  - Added `AutoHotkey/*.exe` to `.gitignore` and auto-cleanup of stale `dist/TabCopy-PRO-*` bundles in `Tools/Build-Release.py`.
+  - Brought `Documentation/ARCHITECTURE.md`, `RELIABILITY.md`, `ROADMAP.md`, `TESTING.md`, `README.md`, and `README.pt-BR.md` fully in sync with `v1.1.1` (universal Chromium + Firefox, 10-language i18n, `TabCopy PRO Companion`, and Linux CI).
+
+### Verified
+- `189/189` automated Node tests passing with 0 failures (`npm test`), including `V1-04` (`Tools/Extract-Release-Notes.py`) and `TabCopy PRO Companion` metadata checks.
+- Universal `1.1.1` release bundles and localized EN + PT-BR showcase banners rebuilt and verified.
+
 ## [1.1.0] - 2026-12-18
 ### Added
 - **Multi-Language i18n Engine (`Extension/i18n.js`) — 10 World Languages:**

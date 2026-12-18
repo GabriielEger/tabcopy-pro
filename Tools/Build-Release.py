@@ -37,9 +37,19 @@ def verify_version_parity(version: str) -> None:
     checks = {
         "package.json": lambda t: json.loads(t).get("version") == version,
         "Extension/popup.html": lambda t: f">{version}<" in t,
-        "AutoHotkey/TabCopy.ahk": lambda t: f"TabCopy {version}" in t and f"@Ahk2Exe-SetVersion {version}.0" in t,
-        "AutoHotkey/ProofWorker.ahk": lambda t: f"@Ahk2Exe-SetVersion {version}.0" in t,
-        "Iniciar-TabCopy.cmd": lambda t: f"TabCopy PRO {version}" in t,
+        "AutoHotkey/TabCopy.ahk": lambda t: (
+            f"TabCopy {version}" in t
+            and f"@Ahk2Exe-SetVersion {version}.0" in t
+            and "@Ahk2Exe-SetDescription TabCopy PRO Companion" in t
+        ),
+        "AutoHotkey/ProofWorker.ahk": lambda t: (
+            f"@Ahk2Exe-SetVersion {version}.0" in t
+            and "@Ahk2Exe-SetDescription TabCopy PRO Companion Worker" in t
+        ),
+        "Iniciar-TabCopy.cmd": lambda t: (
+            f"TabCopy PRO {version}" in t
+            and all(m == version for m in re.findall(r"\b\d+\.\d+\.\d+\b", t))
+        ),
     }
     mismatches = []
     for rel, fn in checks.items():
@@ -77,6 +87,12 @@ def main() -> int:
     version = read_version()
     verify_version_parity(version)
     DIST.mkdir(parents=True, exist_ok=True)
+    for stale in DIST.glob("TabCopy-PRO-*"):
+        if stale.is_file():
+            try:
+                stale.unlink()
+            except OSError:
+                pass
 
     # 1. Build fresh Firefox MV3 directory
     subprocess.run(

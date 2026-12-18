@@ -1,6 +1,6 @@
-# Roadmap to `1.0.0` — TabCopy PRO
+# Roadmap — TabCopy PRO
 
-All planned milestones through **`1.0.0` Universal Release** are complete and verified.
+All planned milestones through **`1.0.0` Universal Release** and **`1.1.x` Reliability & Global i18n** are complete and verified.
 
 | Version | Milestone | Scope | Status |
 |---|---|---|---|
@@ -12,8 +12,11 @@ All planned milestones through **`1.0.0` Universal Release** are complete and ve
 | `0.12.0` | **PRO-03/04 — Rich Formats & Templates** | HTML links, HTML table, BBCode (11 total formats), safe declarative custom templates (`{title}`, `{url}`, `{domain}`, `{index}`, `{group}`, `{window}`), and persisted local favorites (`proPrefsV1`) | **Completed** |
 | `0.13.0` | **TC-05 — Universal Chromium Compatibility** | Full support for **Google Chrome, Microsoft Edge, Brave, Opera, Vivaldi, and Chromium** (horizontal + vertical/sidebar tab strips and cross-browser copy/cut/paste) | **Completed** |
 | `0.14.0` | **TC-06 — Mozilla Firefox & Cross-Browser Engine** | Full **Mozilla Firefox** & Gecko support (`MozillaWindowClass` in AHK, direct `navigator.clipboard` fallback with `write-verify`, graceful `tabGroups` fallback, `Tools/Build-Firefox.py` MV3 packager) | **Completed** |
-| `1.0.0` | **PRO-05 — Universal Release 1.0** | Universal release packager (`Tools/Build-Release.py` + `Empacotar-Release.cmd`), GitHub Actions release asset publishing, full English + pt-BR docs, and `184/184` automated QA suite | **Completed** |
+| `1.0.0` | **PRO-05 — Universal Release 1.0** | Universal release packager (`Tools/Build-Release.py` + `Empacotar-Release.cmd`), GitHub Actions release asset publishing, full English + pt-BR docs, and automated QA suite | **Completed** |
+| `1.0.1` | **State-of-the-Art Popup UX** | 480px desktop-grade popup redesign, segmented nav (`Alt+1/2/3`), 2+1 action grid, persisted `Auto/Light/Dark` theme toggle, and EN + PT-BR showcase banners | **Completed** |
+| `1.1.0` | **Bulletproof Reliability & 10-Language i18n** | Full vertical/sidebar tab & maximized blank-bar hardening, `260 ms` cross-window activation retries, shortcut normalization, friendly popup cleanup, and 10-language i18n with English fallback | **Completed** |
+| `1.1.1` | **Linux CI Hardening & TabCopy PRO Companion** | Case-sensitive Git index fix, cross-platform `python3` tests, tested `Extract-Release-Notes.py`, `ci.yml` workflow, clean **`TabCopy PRO Companion`** Windows Startup identity, and full repo parity | **Completed** |
 
-## Post-1.0 Ideas
+## Future Ideas
 - `PRO-S01`: Local saved session manager (named snapshots & restore).
 - Optional right-click context menu actions (opt-in only, preserving minimal permissions).
