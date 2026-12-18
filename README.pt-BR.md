@@ -10,7 +10,20 @@
 
 [English](README.md) · **Português (BR)**
 
+<br />
+<br />
+
+<img src="assets/screenshots/01-hero-showcase.png" alt="TabCopy PRO v1.0.1 Showcase" width="100%" />
+
 </div>
+
+---
+
+## Galeria Visual
+
+| Transferência e Fast-Flow | Exportar PRO (11 Formatos) | Abrir URLs em Lote (Modo Escuro) |
+| :---: | :---: | :---: |
+| <img src="assets/screenshots/02-transfer-fast-flow.png" alt="Transferência e Fast-Flow" width="100%" /> | <img src="assets/screenshots/03-export-pro.png" alt="Exportar PRO" width="100%" /> | <img src="assets/screenshots/04-batch-open-urls.png" alt="Abrir URLs em Lote" width="100%" /> |
 
 ---
 
