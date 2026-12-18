@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXT = ROOT / "Extension"
 OUT = ROOT / "assets" / "screenshots"
+OUT_PT = OUT / "pt-BR"
 CHROME_EXE = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 
@@ -211,7 +212,85 @@ def render_card(browser, tmp: pathlib.Path, name: str, html: str, out_path: path
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    OUT_PT.mkdir(parents=True, exist_ok=True)
     icon_uri = data_uri(EXT / "icons" / "icon-128.png")
+
+    locales = [
+        {
+            "dir": OUT,
+            "suffix": "en",
+            "hero_badge": "v1.0.1 · 100% Local · Zero Telemetry",
+            "hero_h1": "Move tabs at <span>full speed.</span>",
+            "hero_lead": "Copy, cut, paste, export, and batch-open browser tabs across windows, profiles, tab groups, and browsers — with native <strong>Ctrl+C / X / V</strong>.",
+            "stats": [
+                ("&lt; 1 ms", "UIA pre-warmed worker"),
+                ("11 Formats", "Export + templates"),
+                ("184/184", "Automated tests"),
+            ],
+            "tr_badge": "Transfer · Fast-Flow Runtime",
+            "tr_h2": "Native Ctrl+C, X &amp; V right on the tab strip.",
+            "tr_lead": "Designed for power users who juggle dozens of tabs across windows, profiles, and monitors every day.",
+            "tr_items": [
+                ("Standalone Windows .exe:", "compiles with custom icon and starts with Windows automatically — no AutoHotkey needed."),
+                ("Exact Organization Preserved:", "keeps tab order, pinned tabs, group names, colors, and collapsed state."),
+                ("FIFO Recovery Safety Net:", "every cut is saved locally (last 5 batches) before closing a single tab."),
+                ("Bitwarden-Safe Defaults:", "never collides with typing, forms, or password-manager hotkeys."),
+            ],
+            "ex_badge": "Export · 5 Scopes × 11 Formats",
+            "ex_h2": "Clean exports for notes, docs &amp; spreadsheets.",
+            "ex_lead": "Live preview with line/character count, one-click clipboard copy, and instant local file download.",
+            "ex_fmts": ["URLs", "Title + URL", "Markdown", "HTML Links", "HTML Table", "BBCode", "CSV (Safe)", "JSON PRO v1", "Custom Template"],
+            "ex_items": [
+                ("Safe Declarative Templates:", "use <code>{title}</code>, <code>{url}</code>, <code>{domain}</code>, <code>{group}</code>, and <code>{index}</code> with zero code execution."),
+                ("Remembers Your Favorites:", "preferred scope, format, sort, dedup, and theme persist locally."),
+            ],
+            "im_badge": "Batch Open URLs · Dark Mode",
+            "im_h2": "Turn any link list into organized tab groups.",
+            "im_lead": "Paste plain URLs, Markdown links, <code>[Group]</code> blocks, or full <strong>JSON PRO v1</strong> backups and open everything cleanly in one click.",
+            "im_items": [
+                ("Live Validation Preview:", "counts valid URLs, detected groups, and flags malformed lines before opening."),
+                ("Strictly Additive &amp; Safe:", "never closes existing tabs and blocks unsafe schemes or credentialed URLs."),
+                ("Auto / Light / Dark Theme:", "toggle right from the header with Alt+1 / Alt+2 / Alt+3 tab navigation."),
+            ],
+        },
+        {
+            "dir": OUT_PT,
+            "suffix": "pt-br",
+            "hero_badge": "v1.0.1 · 100% Local · Zero Telemetria",
+            "hero_h1": "Mova abas sem <span>perder o ritmo.</span>",
+            "hero_lead": "Copie, recorte, cole, exporte e abra abas em lote entre janelas, perfis, grupos e navegadores — usando <strong>Ctrl+C, X e V</strong> direto na barra de abas.",
+            "stats": [
+                ("&lt; 1 ms", "Worker UIA em prontidão"),
+                ("11 formatos", "Exportação e templates"),
+                ("184/184", "Testes automatizados"),
+            ],
+            "tr_badge": "Transferência · Fast-Flow no Windows",
+            "tr_h2": "Ctrl+C, X e V direto na barra de abas.",
+            "tr_lead": "Feito para quem trabalha com dezenas de abas abertas entre janelas, perfis e monitores o dia inteiro.",
+            "tr_items": [
+                ("Executável .exe independente:", "já sai compilado com ícone próprio e inicia com o Windows — sem precisar instalar o AutoHotkey."),
+                ("Tudo volta no lugar certo:", "preserva a ordem das abas, abas fixadas, nomes de grupos, cores e estado recolhido."),
+                ("Rede de segurança no recorte:", "cada Ctrl+X salva um backup local (últimos 5 recortes) antes de fechar qualquer aba."),
+                ("Zero conflito com atalhos:", "nunca atrapalha digitação em páginas, formulários nem atalhos do Bitwarden."),
+            ],
+            "ex_badge": "Exportar · 5 Escopos × 11 Formatos",
+            "ex_h2": "Exporte abas prontas para notas, docs e planilhas.",
+            "ex_lead": "Prévia em tempo real com contagem de linhas e caracteres, cópia em um clique e download direto do arquivo.",
+            "ex_fmts": ["URLs", "Título + URL", "Markdown", "Links HTML", "Tabela HTML", "BBCode", "CSV seguro", "JSON PRO v1", "Template próprio"],
+            "ex_items": [
+                ("Templates sem código:", "personalize a saída com <code>{title}</code>, <code>{url}</code>, <code>{domain}</code>, <code>{group}</code> e <code>{index}</code> de forma 100% segura."),
+                ("Lembra do seu jeito:", "salva localmente seu escopo, formato, ordenação, deduplicação e tema favoritos."),
+            ],
+            "im_badge": "Abrir URLs em Lote · Modo Escuro",
+            "im_h2": "Transforme qualquer lista de links em grupos de abas.",
+            "im_lead": "Cole URLs soltas, links em Markdown, blocos <code>[Grupo]</code> ou backups <strong>JSON PRO v1</strong> e abra tudo organizado em um clique.",
+            "im_items": [
+                ("Validação antes de abrir:", "conta URLs válidas, identifica grupos automaticamente e sinaliza linhas inválidas na hora."),
+                ("Sempre aditivo e seguro:", "nunca fecha as abas já abertas e bloqueia esquemas perigosos ou links com credenciais."),
+                ("Tema Automático, Claro ou Escuro:", "alterne direto no cabeçalho e navegue pelas abas com Alt+1, Alt+2 e Alt+3."),
+            ],
+        },
+    ]
 
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
@@ -224,153 +303,155 @@ def main() -> int:
             img_el = data_uri(raw["export_light"])
             img_id = data_uri(raw["import_dark"])
 
-            # 01 — HERO SHOWCASE (Light + Dark Dual View)
-            hero_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
-            {BASE_CARD_CSS}
-            body {{ background: linear-gradient(135deg, #0b1323 0%, #102042 48%, #0e1a36 100%); color: #f4f7ff; }}
-            .layout {{ width: 100%; height: 100%; padding: 68px 82px; display: grid; grid-template-columns: 1.05fr 1.1fr; gap: 50px; align-items: center; position: relative; z-index: 2; }}
-            .brand-line {{ display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }}
-            .brand-line img {{ width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 12px 28px rgba(37,99,235,.4); }}
-            .badge {{ background: rgba(59,130,246,.18); color: #93c5fd; border: 1px solid rgba(147,197,253,.3); }}
-            h1 {{ font-size: 60px; font-weight: 820; line-height: 1.05; letter-spacing: -1.8px; margin-bottom: 20px; }}
-            h1 span {{ background: linear-gradient(90deg, #60a5fa, #38bdf8); -webkit-background-clip: text; color: transparent; }}
-            .lead {{ font-size: 21px; line-height: 1.5; color: #b9cae6; max-width: 560px; margin-bottom: 28px; }}
-            .pill {{ background: rgba(255,255,255,.07); color: #e2ecff; border: 1px solid rgba(255,255,255,.14); }}
-            .stats {{ display: flex; gap: 32px; margin-top: 34px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); }}
-            .stat strong {{ display: block; font-size: 30px; font-weight: 800; color: #fff; }}
-            .stat span {{ font-size: 13.5px; color: #9eb4d6; }}
-            .stage {{ position: relative; height: 820px; width: 100%; }}
-            .card-light {{ position: absolute; left: 0; top: 38px; width: 420px; transform: rotate(-2.5deg); z-index: 2; }}
-            .card-dark {{ position: absolute; right: 0; bottom: 26px; width: 420px; transform: rotate(2.2deg); z-index: 3; }}
-            </style></head><body>
-              <div class="orb" style="width:520px;height:520px;background:#2563eb;top:-140px;right:120px;"></div>
-              <div class="orb" style="width:420px;height:420px;background:#0ea5e9;bottom:-120px;left:-80px;"></div>
-              <div class="layout">
-                <div>
-                  <div class="brand-line">
-                    <img src="{icon_uri}" alt="TabCopy PRO">
-                    <span class="badge">v1.0.1 · 100% Local · Zero Telemetry</span>
-                  </div>
-                  <h1>Move tabs at <span>full speed.</span></h1>
-                  <p class="lead">Copy, cut, paste, export, and batch-open browser tabs across windows, profiles, tab groups, and browsers — with native <strong>Ctrl+C / X / V</strong>.</p>
-                  <div class="pill-row">
-                    <span class="pill">Chrome</span><span class="pill">Edge</span><span class="pill">Brave</span>
-                    <span class="pill">Opera</span><span class="pill">Vivaldi</span><span class="pill">Firefox</span>
-                  </div>
-                  <div class="stats">
-                    <div class="stat"><strong>&lt; 1 ms</strong><span>UIA pre-warmed worker</span></div>
-                    <div class="stat"><strong>11 Formats</strong><span>Export + templates</span></div>
-                    <div class="stat"><strong>184/184</strong><span>Automated tests</span></div>
-                  </div>
-                </div>
-                <div class="stage">
-                  <div class="shot-frame card-light"><img src="{img_tl}" alt="Transfer Light"></div>
-                  <div class="shot-frame dark card-dark"><img src="{img_td}" alt="Transfer Dark"></div>
-                </div>
-              </div>
-            </body></html>"""
-            render_card(browser, tmp, "hero", hero_html, OUT / "01-hero-showcase.png")
+            for loc in locales:
+                out_dir = loc["dir"]
+                sfx = loc["suffix"]
 
-            # 02 — TRANSFER & FAST-FLOW
-            transfer_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
-            {BASE_CARD_CSS}
-            body {{ background: linear-gradient(135deg, #eef4ff 0%, #e1ecff 50%, #f5f8ff 100%); color: #0f1b2d; }}
-            .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
-            .badge {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; margin-bottom: 18px; }}
-            h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
-            .lead {{ font-size: 20px; line-height: 1.5; color: #475569; }}
-            .dot {{ background: #1a5ee0; color: #fff; }}
-            .feature-item {{ color: #1e293b; }}
-            .feature-item strong {{ color: #0f172a; }}
-            .shot-wrap {{ display: flex; justify-content: center; }}
-            .shot-frame {{ width: 510px; }}
-            </style></head><body>
-              <div class="orb" style="width:460px;height:460px;background:#60a5fa;top:-120px;left:-100px;opacity:.35;"></div>
-              <div class="orb" style="width:420px;height:420px;background:#818cf8;bottom:-120px;right:-60px;opacity:.28;"></div>
-              <div class="layout">
-                <div>
-                  <span class="badge">Transfer · Fast-Flow Runtime</span>
-                  <h2>Native Ctrl+C, X &amp; V right on the tab strip.</h2>
-                  <p class="lead">Designed for power users who juggle dozens of tabs across windows, profiles, and monitors every day.</p>
-                  <div class="feature-list">
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Standalone Windows .exe:</strong> compiles with custom icon and starts with Windows automatically — no AutoHotkey needed.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Exact Organization Preserved:</strong> keeps tab order, pinned tabs, group names, colors, and collapsed state.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>FIFO Recovery Safety Net:</strong> every cut is saved locally (last 5 batches) before closing a single tab.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Bitwarden-Safe Defaults:</strong> never collides with typing, forms, or password-manager hotkeys.</div></div>
-                  </div>
-                </div>
-                <div class="shot-wrap"><div class="shot-frame"><img src="{img_tl}" alt="TabCopy PRO Transfer UI"></div></div>
-              </div>
-            </body></html>"""
-            render_card(browser, tmp, "transfer", transfer_html, OUT / "02-transfer-fast-flow.png")
+                stats_html = "".join(
+                    f'<div class="stat"><strong>{val}</strong><span>{lbl}</span></div>'
+                    for val, lbl in loc["stats"]
+                )
+                tr_items_html = "".join(
+                    f'<div class="feature-item"><span class="dot">✓</span><div><strong>{title}</strong> {desc}</div></div>'
+                    for title, desc in loc["tr_items"]
+                )
+                ex_fmts_html = "".join(f'<span class="fmt">{f}</span>' for f in loc["ex_fmts"])
+                ex_items_html = "".join(
+                    f'<div class="feature-item"><span class="dot">✓</span><div><strong>{title}</strong> {desc}</div></div>'
+                    for title, desc in loc["ex_items"]
+                )
+                im_items_html = "".join(
+                    f'<div class="feature-item"><span class="dot">✓</span><div><strong>{title}</strong> {desc}</div></div>'
+                    for title, desc in loc["im_items"]
+                )
 
-            # 03 — EXPORT PRO
-            export_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
-            {BASE_CARD_CSS}
-            body {{ background: linear-gradient(135deg, #f3f7ff 0%, #e6f0ff 45%, #edf7f3 100%); color: #0f1b2d; }}
-            .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
-            .badge {{ background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; margin-bottom: 18px; }}
-            h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
-            .lead {{ font-size: 20px; line-height: 1.5; color: #475569; }}
-            .fmt-grid {{ display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }}
-            .fmt {{ padding: 7px 13px; border-radius: 10px; background: #fff; border: 1px solid #d5e1f2; font-size: 13.5px; font-weight: 650; color: #1e3a8a; box-shadow: 0 2px 6px rgba(15,27,45,.04); }}
-            .dot {{ background: #0f766e; color: #fff; }}
-            .shot-wrap {{ display: flex; justify-content: center; }}
-            .shot-frame {{ width: 510px; }}
-            </style></head><body>
-              <div class="orb" style="width:450px;height:450px;background:#34d399;bottom:-150px;right:-60px;opacity:.3;"></div>
-              <div class="orb" style="width:420px;height:420px;background:#60a5fa;top:-140px;left:100px;opacity:.3;"></div>
-              <div class="layout">
-                <div class="shot-wrap"><div class="shot-frame"><img src="{img_el}" alt="TabCopy PRO Export UI"></div></div>
-                <div>
-                  <span class="badge">Export · 5 Scopes × 11 Formats</span>
-                  <h2>Clean exports for notes, docs &amp; spreadsheets.</h2>
-                  <p class="lead">Live preview with line/character count, one-click clipboard copy, and instant local file download.</p>
-                  <div class="fmt-grid">
-                    <span class="fmt">URLs</span><span class="fmt">Title + URL</span><span class="fmt">Markdown</span>
-                    <span class="fmt">HTML Links</span><span class="fmt">HTML Table</span><span class="fmt">BBCode</span>
-                    <span class="fmt">CSV (Safe)</span><span class="fmt">JSON PRO v1</span><span class="fmt">Custom Template</span>
+                # 01 — HERO SHOWCASE (Light + Dark Dual View)
+                hero_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+                {BASE_CARD_CSS}
+                body {{ background: linear-gradient(135deg, #0b1323 0%, #102042 48%, #0e1a36 100%); color: #f4f7ff; }}
+                .layout {{ width: 100%; height: 100%; padding: 68px 82px; display: grid; grid-template-columns: 1.05fr 1.1fr; gap: 50px; align-items: center; position: relative; z-index: 2; }}
+                .brand-line {{ display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }}
+                .brand-line img {{ width: 58px; height: 58px; border-radius: 15px; box-shadow: 0 12px 28px rgba(37,99,235,.4); }}
+                .badge {{ background: rgba(59,130,246,.18); color: #93c5fd; border: 1px solid rgba(147,197,253,.3); }}
+                h1 {{ font-size: 60px; font-weight: 820; line-height: 1.05; letter-spacing: -1.8px; margin-bottom: 20px; }}
+                h1 span {{ background: linear-gradient(90deg, #60a5fa, #38bdf8); -webkit-background-clip: text; color: transparent; }}
+                .lead {{ font-size: 21px; line-height: 1.5; color: #b9cae6; max-width: 560px; margin-bottom: 28px; }}
+                .pill {{ background: rgba(255,255,255,.07); color: #e2ecff; border: 1px solid rgba(255,255,255,.14); }}
+                .stats {{ display: flex; gap: 32px; margin-top: 34px; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.12); }}
+                .stat strong {{ display: block; font-size: 30px; font-weight: 800; color: #fff; }}
+                .stat span {{ font-size: 13.5px; color: #9eb4d6; }}
+                .stage {{ position: relative; height: 820px; width: 100%; }}
+                .card-light {{ position: absolute; left: 0; top: 38px; width: 420px; transform: rotate(-2.5deg); z-index: 2; }}
+                .card-dark {{ position: absolute; right: 0; bottom: 26px; width: 420px; transform: rotate(2.2deg); z-index: 3; }}
+                </style></head><body>
+                  <div class="orb" style="width:520px;height:520px;background:#2563eb;top:-140px;right:120px;"></div>
+                  <div class="orb" style="width:420px;height:420px;background:#0ea5e9;bottom:-120px;left:-80px;"></div>
+                  <div class="layout">
+                    <div>
+                      <div class="brand-line">
+                        <img src="{icon_uri}" alt="TabCopy PRO">
+                        <span class="badge">{loc["hero_badge"]}</span>
+                      </div>
+                      <h1>{loc["hero_h1"]}</h1>
+                      <p class="lead">{loc["hero_lead"]}</p>
+                      <div class="pill-row">
+                        <span class="pill">Chrome</span><span class="pill">Edge</span><span class="pill">Brave</span>
+                        <span class="pill">Opera</span><span class="pill">Vivaldi</span><span class="pill">Firefox</span>
+                      </div>
+                      <div class="stats">{stats_html}</div>
+                    </div>
+                    <div class="stage">
+                      <div class="shot-frame card-light"><img src="{img_tl}" alt="Transfer Light"></div>
+                      <div class="shot-frame dark card-dark"><img src="{img_td}" alt="Transfer Dark"></div>
+                    </div>
                   </div>
-                  <div class="feature-list">
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Safe Declarative Templates:</strong> use <code>{{title}}</code>, <code>{{url}}</code>, <code>{{domain}}</code>, <code>{{group}}</code>, and <code>{{index}}</code> with zero code execution.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Remembers Your Favorites:</strong> preferred scope, format, sort, dedup, and theme persist locally.</div></div>
-                  </div>
-                </div>
-              </div>
-            </body></html>"""
-            render_card(browser, tmp, "export", export_html, OUT / "03-export-pro.png")
+                </body></html>"""
+                render_card(browser, tmp, f"hero-{sfx}", hero_html, out_dir / "01-hero-showcase.png")
 
-            # 04 — BATCH OPEN URLS (DARK MODE)
-            import_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
-            {BASE_CARD_CSS}
-            body {{ background: linear-gradient(135deg, #0b1120 0%, #16203a 55%, #111827 100%); color: #f1f5f9; }}
-            .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
-            .badge {{ background: rgba(99,102,241,.22); color: #c7d2fe; border: 1px solid rgba(165,180,252,.35); margin-bottom: 18px; }}
-            h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
-            .lead {{ font-size: 20px; line-height: 1.5; color: #b8c7e0; }}
-            .dot {{ background: #4f46e5; color: #fff; }}
-            .feature-item {{ color: #cbd5e1; }}
-            .feature-item strong {{ color: #fff; }}
-            .shot-wrap {{ display: flex; justify-content: center; }}
-            .shot-frame {{ width: 510px; }}
-            </style></head><body>
-              <div class="orb" style="width:480px;height:480px;background:#4f46e5;top:-140px;right:-80px;opacity:.38;"></div>
-              <div class="orb" style="width:420px;height:420px;background:#0ea5e9;bottom:-140px;left:-100px;opacity:.3;"></div>
-              <div class="layout">
-                <div>
-                  <span class="badge">Batch Open URLs · Dark Mode</span>
-                  <h2>Turn any link list into organized tab groups.</h2>
-                  <p class="lead">Paste plain URLs, Markdown links, <code>[Group]</code> blocks, or full <strong>JSON PRO v1</strong> backups and open everything cleanly in one click.</p>
-                  <div class="feature-list">
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Live Validation Preview:</strong> counts valid URLs, detected groups, and flags malformed lines before opening.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Strictly Additive &amp; Safe:</strong> never closes existing tabs and blocks unsafe schemes or credentialed URLs.</div></div>
-                    <div class="feature-item"><span class="dot">✓</span><div><strong>Auto / Light / Dark Theme:</strong> toggle right from the header with Alt+1 / Alt+2 / Alt+3 tab navigation.</div></div>
+                # 02 — TRANSFER & FAST-FLOW
+                transfer_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+                {BASE_CARD_CSS}
+                body {{ background: linear-gradient(135deg, #eef4ff 0%, #e1ecff 50%, #f5f8ff 100%); color: #0f1b2d; }}
+                .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
+                .badge {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; margin-bottom: 18px; }}
+                h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
+                .lead {{ font-size: 20px; line-height: 1.5; color: #475569; }}
+                .dot {{ background: #1a5ee0; color: #fff; }}
+                .feature-item {{ color: #1e293b; }}
+                .feature-item strong {{ color: #0f172a; }}
+                .shot-wrap {{ display: flex; justify-content: center; }}
+                .shot-frame {{ width: 510px; }}
+                </style></head><body>
+                  <div class="orb" style="width:460px;height:460px;background:#60a5fa;top:-120px;left:-100px;opacity:.35;"></div>
+                  <div class="orb" style="width:420px;height:420px;background:#818cf8;bottom:-120px;right:-60px;opacity:.28;"></div>
+                  <div class="layout">
+                    <div>
+                      <span class="badge">{loc["tr_badge"]}</span>
+                      <h2>{loc["tr_h2"]}</h2>
+                      <p class="lead">{loc["tr_lead"]}</p>
+                      <div class="feature-list">{tr_items_html}</div>
+                    </div>
+                    <div class="shot-wrap"><div class="shot-frame"><img src="{img_tl}" alt="TabCopy PRO Transfer UI"></div></div>
                   </div>
-                </div>
-                <div class="shot-wrap"><div class="shot-frame dark"><img src="{img_id}" alt="TabCopy PRO Open URLs Dark UI"></div></div>
-              </div>
-            </body></html>"""
-            render_card(browser, tmp, "import", import_html, OUT / "04-batch-open-urls.png")
+                </body></html>"""
+                render_card(browser, tmp, f"transfer-{sfx}", transfer_html, out_dir / "02-transfer-fast-flow.png")
+
+                # 03 — EXPORT PRO
+                export_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+                {BASE_CARD_CSS}
+                body {{ background: linear-gradient(135deg, #f3f7ff 0%, #e6f0ff 45%, #edf7f3 100%); color: #0f1b2d; }}
+                .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
+                .badge {{ background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; margin-bottom: 18px; }}
+                h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
+                .lead {{ font-size: 20px; line-height: 1.5; color: #475569; }}
+                .fmt-grid {{ display: flex; flex-wrap: wrap; gap: 9px; margin-top: 24px; }}
+                .fmt {{ padding: 7px 13px; border-radius: 10px; background: #fff; border: 1px solid #d5e1f2; font-size: 13.5px; font-weight: 650; color: #1e3a8a; box-shadow: 0 2px 6px rgba(15,27,45,.04); }}
+                .dot {{ background: #0f766e; color: #fff; }}
+                .shot-wrap {{ display: flex; justify-content: center; }}
+                .shot-frame {{ width: 510px; }}
+                </style></head><body>
+                  <div class="orb" style="width:450px;height:450px;background:#34d399;bottom:-150px;right:-60px;opacity:.3;"></div>
+                  <div class="orb" style="width:420px;height:420px;background:#60a5fa;top:-140px;left:100px;opacity:.3;"></div>
+                  <div class="layout">
+                    <div class="shot-wrap"><div class="shot-frame"><img src="{img_el}" alt="TabCopy PRO Export UI"></div></div>
+                    <div>
+                      <span class="badge">{loc["ex_badge"]}</span>
+                      <h2>{loc["ex_h2"]}</h2>
+                      <p class="lead">{loc["ex_lead"]}</p>
+                      <div class="fmt-grid">{ex_fmts_html}</div>
+                      <div class="feature-list">{ex_items_html}</div>
+                    </div>
+                  </div>
+                </body></html>"""
+                render_card(browser, tmp, f"export-{sfx}", export_html, out_dir / "03-export-pro.png")
+
+                # 04 — BATCH OPEN URLS (DARK MODE)
+                import_html = f"""<!doctype html><html><head><meta charset="utf-8"><style>
+                {BASE_CARD_CSS}
+                body {{ background: linear-gradient(135deg, #0b1120 0%, #16203a 55%, #111827 100%); color: #f1f5f9; }}
+                .layout {{ width: 100%; height: 100%; padding: 64px 92px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 76px; align-items: center; position: relative; z-index: 2; }}
+                .badge {{ background: rgba(99,102,241,.22); color: #c7d2fe; border: 1px solid rgba(165,180,252,.35); margin-bottom: 18px; }}
+                h2 {{ font-size: 48px; font-weight: 820; line-height: 1.08; letter-spacing: -1.4px; margin-bottom: 18px; }}
+                .lead {{ font-size: 20px; line-height: 1.5; color: #b8c7e0; }}
+                .dot {{ background: #4f46e5; color: #fff; }}
+                .feature-item {{ color: #cbd5e1; }}
+                .feature-item strong {{ color: #fff; }}
+                .shot-wrap {{ display: flex; justify-content: center; }}
+                .shot-frame {{ width: 510px; }}
+                </style></head><body>
+                  <div class="orb" style="width:480px;height:480px;background:#4f46e5;top:-140px;right:-80px;opacity:.38;"></div>
+                  <div class="orb" style="width:420px;height:420px;background:#0ea5e9;bottom:-140px;left:-100px;opacity:.3;"></div>
+                  <div class="layout">
+                    <div>
+                      <span class="badge">{loc["im_badge"]}</span>
+                      <h2>{loc["im_h2"]}</h2>
+                      <p class="lead">{loc["im_lead"]}</p>
+                      <div class="feature-list">{im_items_html}</div>
+                    </div>
+                    <div class="shot-wrap"><div class="shot-frame dark"><img src="{img_id}" alt="TabCopy PRO Open URLs Dark UI"></div></div>
+                  </div>
+                </body></html>"""
+                render_card(browser, tmp, f"import-{sfx}", import_html, out_dir / "04-batch-open-urls.png")
 
             browser.close()
     return 0
