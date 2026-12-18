@@ -5,11 +5,20 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 ### Planned
-- `0.11.0` — **PRO-02:** Batch **Open URLs** tab + JSON PRO v1 group roundtrip.
 - `0.12.0` — **PRO-03/04:** Rich formats (HTML link, HTML table, BBCode), declarative templates & persisted favorites.
 - `0.13.0` — **TC-05:** Universal Chromium compatibility (Edge, Brave, Opera & Vivaldi).
 - `0.14.0` — **TC-06:** Mozilla Firefox support & cross-browser transfer.
 - `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [0.11.0] - 2026-12-18
+### Added
+- **PRO-02 Batch Open URLs (`Extension/import-parser.js`):** parses plain URLs, Title + URL (1-line and 2-line), Markdown links (`- [Title](url)`), `[Group]` / `# Group` headers, and full **JSON PRO v1** roundtrip preserving tab groups, colors, collapsed state, and pinned tabs.
+- **3-Tab Popup UI (`Transferir | Exportar | Abrir URLs`):** added the **Abrir URLs** tab with live validation count, Paste from Clipboard button, opt-in deduplication, line-by-line error preview, and explicit **Abrir N abas** confirmation button.
+- **Strict Channel C Security:** rejects `TABCOPY::` internal packets, unsafe schemes (`javascript:`, `data:`, `chrome:`, etc.), and credential-bearing URLs (`user:pass@`); strictly additive — never closes existing tabs.
+- Automated test suite `Tests/pro-import.test.js` (`PRO-I01`–`PRO-I05`).
+
+### Verified
+- `167/167` automated Node tests passing with 0 failures.
 
 ## [0.10.1] - 2026-12-18
 ### Added

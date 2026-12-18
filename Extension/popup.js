@@ -122,16 +122,91 @@ async function refreshExport(){
   }
 }
 function selectTab(which){
-  const isExport=which==='export';
-  tabTransfer.setAttribute('aria-selected',String(!isExport));
-  tabExport.setAttribute('aria-selected',String(isExport));
-  panelTransfer.hidden=isExport;
-  panelExport.hidden=!isExport;
+  const isTransfer=which==='transfer',isExport=which==='export',isImport=which==='import';
+  tabTransfer?.setAttribute('aria-selected',String(isTransfer));
+  tabExport?.setAttribute('aria-selected',String(isExport));
+  tabImport?.setAttribute('aria-selected',String(isImport));
+  if(panelTransfer)panelTransfer.hidden=!isTransfer;
+  if(panelExport)panelExport.hidden=!isExport;
+  if(panelImport)panelImport.hidden=!isImport;
   if(isExport)void refreshExport();
+  if(isImport)void refreshImport();
 }
+
+const tabImport=$('tab-import'),panelImport=$('panel-import');
+const importInput=$('import-input'),importDedup=$('import-dedup');
+const importSummary=$('import-summary'),importErrors=$('import-errors');
+const importOpenBtn=$('import-open'),importStatus=$('import-status');
+const importPasteClipBtn=$('import-paste-clip'),importClearBtn=$('import-clear');
+let importBusy=false,lastImport=null,importRevision=0;
+
+function showImportStatus(message,state='idle'){
+  if(!importStatus)return;
+  importStatus.textContent=message;
+  importStatus.dataset.state=state;
+}
+function updateImportControls(){
+  if(!importOpenBtn)return;
+  const count=lastImport?.count||0;
+  importOpenBtn.textContent=`Abrir ${count} ${count===1?'aba':'abas'}`;
+  importOpenBtn.disabled=importBusy||windowId===null||count===0;
+}
+async function refreshImport(){
+  if(!importInput)return;
+  const rev=++importRevision;
+  const text=importInput.value||'';
+  if(!text.trim()){
+    lastImport=null;
+    if(importSummary)importSummary.textContent='0 URLs';
+    if(importErrors){importErrors.hidden=true;importErrors.replaceChildren();}
+    showImportStatus('Cole uma lista acima. Nenhuma aba existente será fechada.','idle');
+    updateImportControls();
+    return;
+  }
+  try{
+    const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-preview',windowId,options:{text,dedup:Boolean(importDedup?.checked)}});
+    if(rev!==importRevision)return;
+    lastImport=res;
+    const parts=[`${res.count} ${res.count===1?'URL':'URLs'}`];
+    if(res.groupCount>0)parts.push(`${res.groupCount} ${res.groupCount===1?'grupo':'grupos'}`);
+    if(res.removedDuplicates>0)parts.push(`-${res.removedDuplicates} dup`);
+    if(importSummary)importSummary.textContent=parts.join(' · ');
+    if(importErrors){
+      importErrors.replaceChildren();
+      if(res.errorCount>0){
+        for(const err of res.errors||[]){
+          const p=document.createElement('div');
+          p.textContent=`Linha ${err.line}: ${err.reason}`;
+          importErrors.append(p);
+        }
+        if(res.errorCount>(res.errors?.length||0)){
+          const more=document.createElement('div');
+          more.textContent=`+ ${res.errorCount-res.errors.length} outro(s) aviso(s).`;
+          importErrors.append(more);
+        }
+        importErrors.hidden=false;
+      }else{
+        importErrors.hidden=true;
+      }
+    }
+    if(res.count>0){
+      showImportStatus(res.errorCount>0?`${res.count} válida(s) e ${res.errorCount} ignorada(s). Pronto para abrir.`:'Lista validada. Clique abaixo para abrir as abas.','idle');
+    }else{
+      showImportStatus(res.errors?.[0]?.reason||'Nenhuma URL válida encontrada.','error');
+    }
+  }catch{
+    if(rev!==importRevision)return;
+    lastImport=null;
+    showImportStatus('Não foi possível validar a lista.','error');
+  }finally{
+    if(rev===importRevision)updateImportControls();
+  }
+}
+
 if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   tabTransfer.addEventListener('click',()=>selectTab('transfer'));
   tabExport.addEventListener('click',()=>selectTab('export'));
+  tabImport?.addEventListener('click',()=>selectTab('import'));
   for(const el of [exportScope,exportFormat,exportDedup,exportSort]){
     el?.addEventListener('change',()=>void refreshExport());
   }
@@ -156,6 +231,28 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       showExportStatus(`Arquivo ${a.download} gerado.`,'success');
     }catch{showExportStatus('Não foi possível gerar o arquivo.','error');}
+  });
+  importInput?.addEventListener('input',()=>void refreshImport());
+  importDedup?.addEventListener('change',()=>void refreshImport());
+  importClearBtn?.addEventListener('click',()=>{if(importInput){importInput.value='';void refreshImport();}});
+  importPasteClipBtn?.addEventListener('click',async()=>{
+    if(importBusy)return;
+    showImportStatus('Lendo clipboard…','busy');
+    try{
+      const res=await chrome.runtime.sendMessage({target:'worker',operation:'clipboard-read-text'});
+      if(res?.ok&&importInput){importInput.value=res.text||'';void refreshImport();}
+      else showImportStatus(res?.message||'Não foi possível ler o clipboard.','error');
+    }catch{showImportStatus('Não foi possível ler o clipboard.','error');}
+  });
+  importOpenBtn?.addEventListener('click',async()=>{
+    if(importBusy||windowId===null||!lastImport?.count)return;
+    importBusy=true;updateImportControls();
+    showImportStatus('Abrindo abas…','busy');
+    try{
+      const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-open',windowId,confirmed:true,options:{text:importInput.value,dedup:Boolean(importDedup?.checked)}});
+      showImportStatus(res?.message||'Não foi possível abrir as abas.',res?.ok?'success':'error');
+    }catch{showImportStatus('Falha ao abrir as abas.','error');}
+    finally{importBusy=false;updateImportControls();}
   });
 }
 
