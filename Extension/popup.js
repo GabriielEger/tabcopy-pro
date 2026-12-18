@@ -59,12 +59,42 @@ document.addEventListener('keydown',event=>{
 const tabTransfer=$('tab-transfer'),tabExport=$('tab-export');
 const panelTransfer=$('panel-transfer'),panelExport=$('panel-export');
 const exportScope=$('export-scope'),exportFormat=$('export-format');
+const exportTemplateWrap=$('export-template-wrap'),exportTemplate=$('export-template');
 const exportDedup=$('export-dedup'),exportSort=$('export-sort');
 const exportPreview=$('export-preview'),exportSummary=$('export-summary');
 const exportNote=$('export-note'),exportStatus=$('export-status');
 const exportCopyBtn=$('export-copy'),exportDownloadBtn=$('export-download');
 let exportBusy=false,lastExport=null,exportRevision=0;
 
+function syncTemplateVisibility(){
+  if(exportTemplateWrap&&exportFormat)exportTemplateWrap.hidden=exportFormat.value!=='template';
+}
+function saveProPrefs(){
+  if(!exportScope||!exportFormat)return;
+  const prefs={
+    scope:exportScope.value,
+    format:exportFormat.value,
+    dedup:Boolean(exportDedup?.checked),
+    sort:Boolean(exportSort?.checked),
+    template:exportTemplate?.value||'{index}. {title} — {url}',
+    importDedup:Boolean(importDedup?.checked)
+  };
+  try{chrome.storage?.local?.set?.({proPrefsV1:prefs});}catch{}
+}
+async function loadProPrefs(){
+  if(!exportScope||!exportFormat)return;
+  try{
+    const {proPrefsV1:p}=await chrome.storage.local.get('proPrefsV1');
+    if(!p||typeof p!=='object')return;
+    if(typeof p.scope==='string')exportScope.value=p.scope;
+    if(typeof p.format==='string')exportFormat.value=p.format;
+    if(exportDedup&&typeof p.dedup==='boolean')exportDedup.checked=p.dedup;
+    if(exportSort&&typeof p.sort==='boolean')exportSort.checked=p.sort;
+    if(exportTemplate&&typeof p.template==='string'&&p.template.trim())exportTemplate.value=p.template;
+    if(importDedup&&typeof p.importDedup==='boolean')importDedup.checked=p.importDedup;
+  }catch{}
+  syncTemplateVisibility();
+}
 function showExportStatus(message,state='idle'){
   exportStatus.textContent=message;
   exportStatus.dataset.state=state;
@@ -74,7 +104,8 @@ function exportOptions(){
     scope:exportScope.value,
     format:exportFormat.value,
     dedup:exportDedup.checked,
-    sort:exportSort.checked?'title':'none'
+    sort:exportSort.checked?'title':'none',
+    template:exportTemplate?.value||'{index}. {title} — {url}'
   };
 }
 function updateExportButtons(){
@@ -208,7 +239,18 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   tabExport.addEventListener('click',()=>selectTab('export'));
   tabImport?.addEventListener('click',()=>selectTab('import'));
   for(const el of [exportScope,exportFormat,exportDedup,exportSort]){
-    el?.addEventListener('change',()=>void refreshExport());
+    el?.addEventListener('change',()=>{syncTemplateVisibility();saveProPrefs();void refreshExport();});
+  }
+  exportTemplate?.addEventListener('input',()=>{saveProPrefs();void refreshExport();});
+  for(const chip of document.querySelectorAll('.chip[data-token]')){
+    chip.addEventListener('click',()=>{
+      if(!exportTemplate)return;
+      const token=chip.dataset.token||'';
+      const pos=exportTemplate.selectionStart??exportTemplate.value.length;
+      exportTemplate.value=exportTemplate.value.slice(0,pos)+token+exportTemplate.value.slice(exportTemplate.selectionEnd??pos);
+      exportTemplate.focus();
+      saveProPrefs();void refreshExport();
+    });
   }
   exportCopyBtn?.addEventListener('click',async()=>{
     if(exportBusy||windowId===null||!lastExport?.count)return;
@@ -233,7 +275,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
     }catch{showExportStatus('Não foi possível gerar o arquivo.','error');}
   });
   importInput?.addEventListener('input',()=>void refreshImport());
-  importDedup?.addEventListener('change',()=>void refreshImport());
+  importDedup?.addEventListener('change',()=>{saveProPrefs();void refreshImport();});
   importClearBtn?.addEventListener('click',()=>{if(importInput){importInput.value='';void refreshImport();}});
   importPasteClipBtn?.addEventListener('click',async()=>{
     if(importBusy)return;
@@ -343,5 +385,5 @@ chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void 
     updateControls();
     if(windowId===null)showStatus('Janela atual indisponível.','error');
   }catch{showStatus('Janela atual indisponível.','error');}
-  await Promise.all([refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
+  await Promise.all([loadProPrefs(),refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
 })();

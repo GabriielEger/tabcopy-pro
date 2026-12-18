@@ -23,7 +23,7 @@ async function execute(operation,windowId,payload) {
   if (operation === 'export-copy') {
     const opts = payload && typeof payload === 'object' ? payload : {};
     const snapshot = await captureExportSnapshot(chrome, windowId, opts.scope || 'selected');
-    const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none'});
+    const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', template: opts.template});
     if (!formatted.count) throw Error('Nenhuma aba exportável neste escopo.');
     await clipboard('write', formatted.text);
     return `${formatted.count} aba(s) exportadas para o clipboard.`;
@@ -143,7 +143,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     const opts = msg.options && typeof msg.options === 'object' ? msg.options : {};
     captureExportSnapshot(chrome, msg.windowId, opts.scope || 'selected')
       .then(snapshot => {
-        const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none'});
+        const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', template: opts.template});
         reply({ok:true, ...formatted, skipped: snapshot.skipped, totalGroups: snapshot.totalGroups, totalWindows: snapshot.totalWindows, fallbackReason: snapshot.fallbackReason});
       })
       .catch(e => reply({ok:false, message: e?.message || 'Não foi possível preparar a exportação.'}));

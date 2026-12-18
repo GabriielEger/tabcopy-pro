@@ -9,7 +9,7 @@
 <body>
   <header class="header">
     <div class="brand"><img class="brand-mark" src="icons/icon-64.png" width="36" height="36" alt=""><div><h1>TabCopy PRO</h1><p>Entre janelas e perfis.</p></div></div>
-    <span class="version">0.11.0</span>
+    <span class="version">0.12.0</span>
   </header>
   <nav class="tabs-nav" role="tablist" aria-label="Áreas do TabCopy PRO">
     <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">Transferir</button>
@@ -73,10 +73,26 @@
               <option value="title-url-2">Título + URL (2 linhas)</option>
               <option value="title">Somente títulos</option>
               <option value="markdown">Markdown</option>
+              <option value="html-link">HTML Links (&lt;a&gt;)</option>
+              <option value="html-table">Tabela HTML</option>
+              <option value="bbcode">BBCode (fóruns)</option>
               <option value="csv">CSV (planilha segura)</option>
               <option value="json">JSON PRO v1 (com grupos)</option>
+              <option value="template">Template personalizado</option>
             </select>
           </label>
+          <div id="export-template-wrap" class="field" hidden>
+            <span>Template</span>
+            <input id="export-template" type="text" value="{index}. {title} — {url}" placeholder="{index}. {title} — {url}" aria-label="Template personalizado">
+            <div class="token-chips" aria-label="Variáveis disponíveis">
+              <button type="button" class="chip" data-token="{title}">{title}</button>
+              <button type="button" class="chip" data-token="{url}">{url}</button>
+              <button type="button" class="chip" data-token="{domain}">{domain}</button>
+              <button type="button" class="chip" data-token="{index}">{index}</button>
+              <button type="button" class="chip" data-token="{group}">{group}</button>
+              <button type="button" class="chip" data-token="{window}">{window}</button>
+            </div>
+          </div>
         </div>
         <div class="export-options">
           <label class="check"><input id="export-dedup" type="checkbox"> Remover duplicatas</label>

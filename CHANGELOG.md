@@ -5,10 +5,19 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 ### Planned
-- `0.12.0` — **PRO-03/04:** Rich formats (HTML link, HTML table, BBCode), declarative templates & persisted favorites.
 - `0.13.0` — **TC-05:** Universal Chromium compatibility (Edge, Brave, Opera & Vivaldi).
 - `0.14.0` — **TC-06:** Mozilla Firefox support & cross-browser transfer.
 - `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [0.12.0] - 2026-12-18
+### Added
+- **PRO-03 Rich Export Formats:** added **HTML Links (`<a>`)**, **HTML Table**, and **BBCode** (all safely escaped against HTML/XSS and BBCode bracket injection), expanding the export engine to **11 formats**.
+- **PRO-04 Safe Declarative Custom Templates:** added single-pass token template rendering supporting `{title}`, `{url}`, `{domain}`, `{index}`, `{group}`, and `{window}` with zero code execution and clickable variable chips in the popup.
+- **Persisted Local Favorites (`proPrefsV1`):** automatically remembers your preferred export scope, format, dedup/sort flags, custom template, and import dedup setting in `chrome.storage.local`.
+- Automated test suite `Tests/pro-templates.test.js` (`PRO-T01`–`PRO-T05`).
+
+### Verified
+- `172/172` automated Node tests passing with 0 failures.
 
 ## [0.11.0] - 2026-12-18
 ### Added

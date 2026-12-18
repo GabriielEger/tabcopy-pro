@@ -1,6 +1,6 @@
 ;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Isolated UIA Proof Worker
-;@Ahk2Exe-SetVersion 0.11.0.0
+;@Ahk2Exe-SetVersion 0.12.0.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Off
