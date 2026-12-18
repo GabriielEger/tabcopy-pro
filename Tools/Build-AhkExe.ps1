@@ -40,9 +40,12 @@ $Targets = @(
 
 foreach ($t in $Targets) {
     Write-Host "Compiling $($t.In) -> $($t.Out)..."
-    & $Ahk2Exe /in $t.In /out $t.Out /icon $IconPath /base $BaseExe /silent verbose
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $t.Out)) {
-        throw "Compilation failed for $($t.In) (exit code $LASTEXITCODE)"
+    # Ahk2Exe.exe is a Windows GUI subsystem binary: Start-Process -Wait ensures
+    # PowerShell actually waits for compilation to finish before checking output.
+    $argString = "/in `"$($t.In)`" /out `"$($t.Out)`" /icon `"$IconPath`" /base `"$BaseExe`" /silent"
+    $proc = Start-Process -FilePath $Ahk2Exe -ArgumentList $argString -Wait -PassThru
+    if ($proc.ExitCode -ne 0 -or -not (Test-Path $t.Out)) {
+        throw "Compilation failed for $($t.In) (exit code $($proc.ExitCode))"
     }
     $size = (Get-Item $t.Out).Length
     Write-Host "  OK: $($t.Out) ($size bytes)"
