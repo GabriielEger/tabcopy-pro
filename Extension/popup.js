@@ -4,29 +4,18 @@ import {popupOperation} from './popup-keyboard.js';
 
 const $=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll('button[data-command]')];
-const confirmation=$('confirm'),finish=$('finish'),transfer=$('transfer'),status=$('status');
-let pendingId=null,windowId=null,busy=false,recoveryRevision=0;
+const status=$('status');
+let windowId=null,busy=false,recoveryRevision=0;
 const names={'copy-tabs':'Copiar','cut-tabs':'Recortar','paste-tabs':'Colar'};
+
 function showStatus(message,state='idle'){
   status.textContent=message;
   status.dataset.state=state;
 }
 function updateControls(){
   for(const button of [...buttons,...document.querySelectorAll('.recovery-actions button')]){
-    button.disabled=busy||windowId===null||(button===finish&&(!pendingId||!confirmation.checked));
+    button.disabled=busy||windowId===null;
   }
-  confirmation.disabled=busy;
-}
-async function refreshPending(){
-  confirmation.checked=false;pendingId=null;transfer.hidden=true;
-  try{
-    const {pendingMove:s}=await chrome.storage.session.get('pendingMove');
-    if(s?.windowId===windowId&&s.expires>Date.now()){
-      pendingId=s.id;transfer.hidden=false;
-      $('pending').textContent=s.tabs.length+' aba(s) de uma transferência anterior. Confira o destino antes de concluir.';
-    }
-  }catch{}
-  updateControls();
 }
 async function refreshSelection(){
   if(windowId===null)return;
@@ -45,20 +34,19 @@ async function perform(operation,confirmedId=null,confirmed=false){
     showStatus(result?.message||'Operação não confirmada.',result?.ok?'success':'error');
   }catch{showStatus('Operação não confirmada. Confira as abas.','error');}
   finally{
-    try{await Promise.all([refreshPending(),refreshSelection(),refreshRecovery()]);}
+    try{await Promise.all([refreshSelection(),refreshRecovery()]);}
     finally{busy=false;updateControls();}
   }
 }
-confirmation.addEventListener('change',updateControls);
-$('file-settings').addEventListener('click',async()=>{
+
+$('file-settings')?.addEventListener('click',async()=>{
   if(busy||windowId===null)return;
   try{await chrome.tabs.create({windowId,url:'chrome://extensions/?id='+chrome.runtime.id});}
   catch{showStatus('Abra chrome://extensions e acesse os detalhes do TabCopy.','error');}
 });
 for(const button of buttons)button.addEventListener('click',()=>{
   if(button.disabled||busy)return;
-  if(button===finish&&!confirmation.checked)return;
-  void perform(button.id+'-tabs',button===finish?pendingId:null,button===finish&&confirmation.checked);
+  void perform(button.id+'-tabs');
 });
 document.addEventListener('keydown',event=>{
   if($('panel-transfer')?.hidden)return;
@@ -171,15 +159,21 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   });
 }
 
-const outcomes={preparing:'Preparando transferência.',prepared_native:'Recorte preparado; canal entre perfis registrado.',prepared_local:'Recorte preparado; canal entre perfis indisponível. Mesmo perfil pode usar confirmação local.',prepared_manual:'Recorte preparado; apenas conclusão manual.',pasting:'Colagem de transferência iniciada.',paste_failed:'Colagem não concluída/confirmada; confira as janelas.',destination_changed:'Destino não confirmado: aba ou organização mudou, redirecionou ou desapareceu. Confira antes de concluir manualmente.',local_guard_lost:'Autorização local perdida: origem alterada ou worker reiniciado. Nenhum fechamento automático autorizado.',closed_manual:'Transferência concluída manualmente.',source_changed:'A origem mudou; fechamento recusado.',receipt_changed:'Comprovante ausente ou alterado; fechamento recusado.',clipboard_changed:'Clipboard alterado durante colagem; fechamento recusado.',expired:'Transferência expirada.',same_window:'Escolha outra janela de destino.',closed_local:'Transferência concluída automaticamente no mesmo perfil.',closed_native:'Transferência concluída automaticamente entre perfis.',source_refused:'Origem recusou a autorização ou o comprovante. Confira antes de concluir.',source_unavailable:'Canal da origem indisponível.',rejected:'Canal nativo rejeitou o comprovante.',invalid:'Comprovante nativo inválido.',storage_failed:'Registro local do host indisponível.',source_uncertain:'Fechamento não confirmado: confira origem e destino, não repita.',cancelled:'Transferência cancelada.'};
-const copyOutcomes={copied:'Abas copiadas.',pasted:'Abas abertas sem fechar a origem.',selection_invalid:'Seleção vazia, endereço não suportado ou organização não confirmada.',clipboard_write_failed:'Não foi possível gravar no clipboard.',clipboard_read_failed:'Não foi possível ler o clipboard.',move_receipt:'Clipboard contém comprovante de movimentação; copie novas abas.',clipboard_invalid:'Clipboard não contém pacote de cópia válido.',paste_failed:'Colagem de cópia incompleta; confira as abas abertas e a organização.'};
+const copyOutcomes={
+  copied:'Abas copiadas.',
+  pasted:'Abas abertas sem fechar a origem.',
+  selection_invalid:'Seleção vazia, endereço não suportado ou organização não confirmada.',
+  clipboard_write_failed:'Não foi possível gravar no clipboard.',
+  clipboard_read_failed:'Não foi possível ler o clipboard.',
+  clipboard_invalid:'Clipboard não contém pacote de cópia válido.',
+  paste_failed:'Colagem de cópia incompleta; confira as abas abertas e a organização.'
+};
 
 async function refreshDiagnostics(initial=false){
   try{
-    const {lastCommand:c,lastCopyOutcome:copy,lastMoveOutcome:move}=await chrome.storage.session.get(['lastCommand','lastCopyOutcome','lastMoveOutcome']);
+    const {lastCommand:c,lastCopyOutcome:copy}=await chrome.storage.session.get(['lastCommand','lastCopyOutcome']);
     $('diagnostic').textContent=c?('Último comando: '+(names[c.operation]||c.operation)+' · '+c.phase+(c.ok===null?'':c.ok?' (OK)':' (falha)')+' · '+new Date(c.at).toLocaleTimeString()+(c.code?' · '+operationMessage(c.code):'')+(typeof c.firstInWorker==='boolean'?' · '+(c.firstInWorker?'primeiro comando após iniciar worker':'worker ativo')+' · '+c.durationMs+' ms':'')):'Nenhum comando de teclado nesta sessão.';
     $('copy-outcome').textContent=copy&&copyOutcomes[copy.code]?'Cópia: '+copyOutcomes[copy.code]:'';
-    $('move-outcome').textContent=move&&outcomes[move.code]?'Transferência anterior: '+outcomes[move.code]:'';
     if(initial&&c&&c.ok!==null&&!busy&&Date.now()-c.at<15000){
       showStatus((names[c.operation]||'Operação')+(c.ok?' concluída.':': '+(operationMessage(c.code)||'não confirmada. Confira as abas e o diagnóstico.')),c.ok?'success':'error');
     }
@@ -242,9 +236,9 @@ async function refreshBindings(){
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='local'&&changes.cutRecoveryV1)void refreshRecovery();
-  if(area==='session'&&(changes.lastCommand||changes.lastCopyOutcome||changes.lastMoveOutcome))void refreshDiagnostics();
+  if(area==='session'&&(changes.lastCommand||changes.lastCopyOutcome))void refreshDiagnostics();
 });
-chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void refreshSelection();if(!panelExport.hidden)void refreshExport();}});
+chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void refreshSelection();if(!panelExport?.hidden)void refreshExport();}});
 (async()=>{
   try{
     const win=await chrome.windows.getCurrent();
@@ -252,5 +246,5 @@ chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void 
     updateControls();
     if(windowId===null)showStatus('Janela atual indisponível.','error');
   }catch{showStatus('Janela atual indisponível.','error');}
-  await Promise.all([refreshPending(),refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
+  await Promise.all([refreshRecovery(),refreshSelection(),refreshBindings(),refreshDiagnostics(true)]);
 })();

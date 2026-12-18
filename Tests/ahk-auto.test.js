@@ -4,9 +4,11 @@ import {readFileSync} from 'node:fs';
 const s=readFileSync(new URL('../AutoHotkey/TabCopy.ahk',import.meta.url),'utf8');
 const worker=readFileSync(new URL('../AutoHotkey/ProofWorker.ahk',import.meta.url),'utf8');
 const u=readFileSync(new URL('../AutoHotkey/TabStrip.ahk',import.meta.url),'utf8');
+const manifest=JSON.parse(readFileSync(new URL('../Extension/manifest.json',import.meta.url),'utf8'));
 const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
 test('static: automatic mode starts enabled with no required regions',()=>{
- assert.match(s,/Enabled := BridgeConfigValid\s*A_IconTip := Enabled \? "TabCopy 0\.10\.0 — ativo"/);
+ const ver=manifest.version.replace(/\./g,'\\.');
+ assert.match(s,new RegExp(`Enabled := BridgeConfigValid\\s*A_IconTip := Enabled \\? "TabCopy ${ver} — ativo"`));
  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
  assert.match(section('ResetRegions(*) {','IsTabCopyWindowTitle(title) {'),/IniDelete\(ConfigPath, "Regions"\)/);
 });

@@ -1,6 +1,6 @@
 {
-  "name": "tabcopy",
-  "version": "0.10.0",
+  "name": "tabcopy-pro",
+  "version": "0.10.1",
   "private": true,
   "type": "module",
   "scripts": {

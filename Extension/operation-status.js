@@ -18,7 +18,6 @@ const MESSAGES=Object.freeze({
   clipboard_read:'Não foi possível ler o clipboard.',
   clipboard_changed:'Clipboard mudou. Nenhuma aba fechada.',
   clipboard_invalid:'Clipboard não contém pacote TabCopy válido.',
-  move_receipt:'Clipboard contém comprovante de transferência já colada. Confira a origem antes de repetir.',
   source_changed:'A origem mudou. Nenhuma aba fechada.',
   close_uncertain:'Fechamento não confirmado, possivelmente parcial. Confira a origem e a recuperação no popup.',
   paste_failed:'Colagem não confirmada. Confira as abas abertas; não repita automaticamente.',

@@ -12,9 +12,9 @@ class Element{
 }
 const tick=()=>new Promise(r=>setImmediate(r));
 test('popup initializes buttons, uses same worker actions for clicks and Ctrl keys, and keeps recovery confirmation',async()=>{
- const ids=['copy','cut','paste','finish','cancel','confirm','transfer','pending','status','selection-count','recovery-list','recovery-count','shortcuts','diagnostic','copy-outcome','move-outcome','file-access','file-settings','bridge-warning'];
+ const ids=['copy','cut','paste','status','selection-count','recovery-list','recovery-count','shortcuts','diagnostic','copy-outcome','file-access','file-settings','bridge-warning'];
  const dom=Object.fromEntries(ids.map(id=>[id,new Element(id)]));
- const buttons=['copy','cut','paste','finish','cancel'].map(id=>dom[id]);
+ const buttons=['copy','cut','paste'].map(id=>dom[id]);
  let keydown,selected='',confirmResult=false;const sent=[];
  const nested=(node)=>node.children.flatMap(c=>[c,...nested(c)]);
  globalThis.document={getElementById:id=>dom[id],querySelectorAll:s=>s==='button[data-command]'?buttons:nested(dom['recovery-list']).filter(n=>n.tagName==='button'),createElement:tag=>Object.assign(new Element(),{tagName:tag}),addEventListener:(type,f)=>{if(type==='keydown')keydown=f;}};
@@ -29,7 +29,7 @@ test('popup initializes buttons, uses same worker actions for clicks and Ctrl ke
  };
  try{
    await import('../Extension/popup.js');
-   await tick();assert.equal(dom.copy.disabled,false);assert.equal(dom.finish.disabled,true);
+   await tick();assert.equal(dom.copy.disabled,false);assert.equal(dom.cut.disabled,false);assert.equal(dom.paste.disabled,false);
    assert.equal(dom['selection-count'].textContent,'2 selecionadas');
    assert.equal(dom['recovery-count'].textContent,'1/5');
    dom.copy.click();await tick();

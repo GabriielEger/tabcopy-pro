@@ -1,16 +1,15 @@
 {
   "manifest_version": 3,
   "name": "TabCopy PRO",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "minimum_chrome_version": "116",
-  "description": "Copia e recorta abas localmente, com recuperação dos endereços.",
+  "description": "Copy, cut, paste, and export browser tabs at full speed — preserving groups, colors, and pinned tabs with local FIFO recovery.",
   "permissions": [
     "tabs",
     "clipboardRead",
     "clipboardWrite",
     "offscreen",
     "storage",
-    "nativeMessaging",
     "tabGroups"
   ],
   "background": {

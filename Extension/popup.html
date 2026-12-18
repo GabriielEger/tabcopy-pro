@@ -9,7 +9,7 @@
 <body>
   <header class="header">
     <div class="brand"><img class="brand-mark" src="icons/icon-64.png" width="36" height="36" alt=""><div><h1>TabCopy PRO</h1><p>Entre janelas e perfis.</p></div></div>
-    <span class="version">0.10.0</span>
+    <span class="version">0.10.1</span>
   </header>
   <nav class="tabs-nav" role="tablist" aria-label="Áreas do TabCopy PRO">
     <button id="tab-transfer" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-transfer">Transferir</button>
@@ -28,7 +28,7 @@
         <button id="paste" class="action" data-command disabled>
           <span class="action-icon icon-paste" aria-hidden="true"></span><span class="action-label"><strong>Colar abas</strong><small>Abrir na janela atual</small></span><kbd>Ctrl+V</kbd>
         </button>
-        <p class="hint">No Chrome, clique na barra de abas e use o atalho em até 3 segundos. Também funciona com este popup aberto.</p>
+        <p class="hint">No navegador, clique na barra de abas e use o atalho em até 3 segundos. Também funciona com este popup aberto.</p>
         <div id="file-access" class="file-access" hidden><span>Para abrir ou recortar arquivos, habilite o acesso a URLs de arquivo neste perfil.</span><button id="file-settings">Abrir detalhes</button></div>
         <p id="bridge-warning" class="status" data-state="error" hidden>Confira a compatibilidade dos registros internos. Os botões continuam disponíveis.</p>
         <p id="status" class="status" role="status" data-state="idle">Pronto para copiar, recortar ou colar.</p>
@@ -37,18 +37,12 @@
         <summary><span><strong>Recuperação de recortes</strong><small>Endereços salvos neste perfil</small></span><span class="count" id="recovery-count">–</span></summary>
         <div class="card-content"><p class="hint">Até 5 recortes recentes por perfil. Um novo recorte substitui o mais antigo automaticamente. Confira os endereços antes de restaurar.</p><div id="recovery-list"></div></div>
       </details>
-      <section class="card legacy" id="transfer" hidden>
-        <h2>Transferência anterior</h2><p id="pending"></p>
-        <label><input id="confirm" type="checkbox"> Conferi o destino e autorizo fechar as originais.</label>
-        <button id="finish" data-command disabled>Concluir transferência antiga</button>
-        <button id="cancel" data-command disabled>Cancelar transferência antiga</button>
-      </section>
       <details class="card diagnostic">
         <summary><span><strong>Diagnóstico e compatibilidade</strong><small>Conexão com o TabCopy no Windows</small></span></summary>
         <div class="card-content">
-          <p id="shortcuts">Verificando a configuração do Chrome…</p>
-          <p id="diagnostic"></p><p id="copy-outcome"></p><p id="move-outcome"></p>
-          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas ou de extensões são restritas pelo Chrome.</p>
+          <p id="shortcuts">Verificando a configuração do navegador…</p>
+          <p id="diagnostic"></p><p id="copy-outcome"></p>
+          <p class="hint">Arquivos locais: habilite acesso a URLs de arquivo nos detalhes da extensão em cada perfil. Algumas páginas internas ou de extensões são restritas pelo navegador.</p>
         </div>
       </details>
     </div>

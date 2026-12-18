@@ -191,11 +191,9 @@ test('cycle 034: CreateProcessW runs outside Critical, normal completion disarms
  assert.match(read('./ProofSupervisorIntegration.ahk'),/Regions := Map\(\)/);
 });
 
-test('cycle 034: probe and native commit timeouts attach catch handlers to prevent unhandled rejections',async()=>{
+test('cycle 034: clipboard probe timeout attaches catch handler to prevent unhandled rejections',async()=>{
  const cbSrc=read('../Extension/clipboard.js');
- const nbSrc=read('../Extension/native-broker.js');
  assert.match(cbSrc,/Promise\.resolve\(api\.runtime\.sendMessage\(\{target:'offscreen',operation:'probe'\}\)\)\.catch\(\(\)=>null\)/);
- assert.match(nbSrc,/Promise\.resolve\(runtime\.sendNativeMessage\(HOST,\{op:'commit',\.\.\.p\}\)\)\.catch\(\(\)=>\(\{status:'source_uncertain'\}\)\)/);
  // Verify a late-rejecting probe after timeout does not surface an unhandledRejection.
  let unhandled=0;
  const onUnhandled=()=>{unhandled++;};
