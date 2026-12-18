@@ -1,46 +1,54 @@
 # Changelog
 
 All notable changes to **TabCopy PRO** are documented in this file.
-Versioning follows **Semantic Versioning (SemVer)** on the road to `1.0.0`.
+This project follows **Keep a Changelog** conventions and **Semantic Versioning (SemVer)**.
 
-## [0.10.1] — Architecture Modernization & Legacy Purge
+## [Unreleased]
+### Planned
+- `0.11.0` — **PRO-02:** Batch **Open URLs** tab + JSON PRO v1 group roundtrip.
+- `0.12.0` — **PRO-03/04:** Rich formats (HTML link, HTML table, BBCode), declarative templates & persisted favorites.
+- `0.13.0` — **TC-05:** Universal Chromium compatibility (Edge, Brave, Opera & Vivaldi).
+- `0.14.0` — **TC-06:** Mozilla Firefox support & cross-browser transfer.
+- `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [0.10.1] - 2026-12-18
+### Added
+- **Standalone Windows `.exe` pipeline:** `Compilar-TabCopy.cmd`, `Tools/Build-AhkExe.ps1`, and `Tools/Build-Icon.py` generate a multi-resolution `AutoHotkey/TabCopy.ico` (16–256 px) and compile `AutoHotkey/TabCopy.exe` + `AutoHotkey/ProofWorker.exe` so the accelerator runs with zero AutoHotkey installation required.
+- **Start with Windows (default ON):** `TabCopy.exe` automatically registers a user-level Startup shortcut (`TabCopy PRO.lnk`) with a live **Iniciar com o Windows** toggle in the system tray.
+- **Automated GitHub Releases:** `.github/workflows/release.yml` automatically publishes a formatted GitHub Release from this changelog whenever a `v*` tag is pushed.
+- **Modern Documentation Suite:** consolidated `Documentation/` into `ARCHITECTURE.md`, `RELIABILITY.md`, `ROADMAP.md`, `TESTING.md`, and `PRO-Spec.md`, with English-default `README.md` and Portuguese (BR) `README.pt-BR.md`.
+
+### Changed
+- `ProofSupervisor.ahk` now launches `ProofWorker.exe` directly when compiled (`A_IsCompiled`), preserving full process/COM isolation without `AutoHotkey64.exe`.
+- `Iniciar-TabCopy.cmd` prefers standalone `AutoHotkey/TabCopy.exe` automatically, falling back to AutoHotkey v2 when uncompiled.
+- `Tests/ahk-auto.test.js` dynamically verifies version parity between `Extension/manifest.json` and `AutoHotkey/TabCopy.ahk`.
+- Restored universal browser compatibility (`TC-05` Chromium family + `TC-06` Firefox) into the pre-`1.0.0` roadmap.
+
 ### Removed
-- **Zero NativeHost:** removed legacy `NativeHost/` (Go source, binaries, PowerShell installer), `Instalar-Host.cmd`, `Extension/native-broker.js`, `Extension/move.js`, `Extension/local-guard.js`, and the `nativeMessaging` permission from `manifest.json`.
+- **Zero NativeHost:** removed legacy `NativeHost/` (Go source, binaries, PowerShell installer), `Instalar-Host.cmd`, `Extension/native-broker.js`, `Extension/move.js`, `Extension/local-guard.js`, and the `nativeMessaging` permission from `Extension/manifest.json` (now 6 minimal permissions).
 - Removed dead legacy pending-transfer UI (`#transfer`, `#finish`, `#cancel`, `#move-outcome`) from `popup.html` and `popup.js`.
 - Purged ~200+ redundant historical cycle snapshots (`Documentation/History/`, `ReferenceEvidence/`, stale logs, `00_COMECE_AQUI.md`, `AGENTS.md`, `SHA256SUMS.txt`) now superseded by Git history.
 
-### Added
-- **Standalone Windows `.exe` compilation** (`Compilar-TabCopy.cmd` / `Tools/Build-AhkExe.ps1` / `Tools/Build-Icon.py`) generating `AutoHotkey/TabCopy.exe` and `AutoHotkey/ProofWorker.exe` with the official multi-resolution `AutoHotkey/TabCopy.ico` icon — runs completely independently of AutoHotkey.
-- **Start with Windows (default ON):** `TabCopy.exe` creates/maintains a user-level Startup shortcut (`TabCopy PRO.lnk`) with a tray menu toggle (**Iniciar com o Windows**).
-- Consolidated modern documentation in `Documentation/`: `ARCHITECTURE.md`, `RELIABILITY.md`, `ROADMAP.md`, `TESTING.md`, and `PRO-Spec.md`.
-- Restored universal browser compatibility (`TC-05` Edge/Brave/Opera/Vivaldi + `TC-06` Firefox) into the pre-`1.0.0` roadmap.
-
 ### Verified
-- `162/162` automated Node tests passing with zero failures.
+- `162/162` automated Node tests passing with 0 failures.
 
----
-
-## [0.10.0] — PRO-01: Multi-Scope Export & Direct File Download
+## [0.10.0] - 2026-12-18
 ### Added
-- Pure capture module `Extension/export-snapshot.js` supporting 5 scopes: **Selected**, **Active tab**, **Current group** (with explicit `active-ungrouped` fallback), **Current window**, and **All windows** (excluding incognito and credential-bearing URLs).
-- Pure formatting module `Extension/export-formats.js` supporting 7 formats: **URLs**, **Title + URL (1 line)**, **Title + URL (2 lines)**, **Titles only**, **Markdown**, **Formula-injection-safe CSV**, and **JSON PRO v1** (with tab group metadata), plus opt-in deduplication and alphabetical sorting.
-- Reorganized popup UI with **Transfer | Export** tabs, live preview, **Copy**, and **Download file** via Blob (`tabcopy-export.*`).
+- **PRO-01 Multi-Scope Export (`Extension/export-snapshot.js`):** 5 scopes (**Selected**, **Active tab**, **Current group** with explicit `active-ungrouped` fallback, **Current window**, **All windows** excluding incognito and credential-bearing URLs).
+- **PRO-01 Multi-Format Serialization (`Extension/export-formats.js`):** 7 formats (**URLs**, **Title + URL 1/2 lines**, **Titles only**, **Markdown**, **Formula-injection-safe CSV**, **JSON PRO v1** with tab groups), plus opt-in deduplication and alphabetical sorting.
+- **Tabbed Popup UI:** organized **Transfer | Export** interface with live preview, **Copy**, and direct Blob **Download file** (`tabcopy-export.*`).
 - Automated test suite `Tests/pro-export.test.js`.
 
----
-
-## [0.9.10] — Fast-Flow Runtime
+## [0.9.10] - 2026-12-18
 ### Improved
-- **Pre-warmed standby UIA worker** (`ProofWorker.ahk --standby` + `ProofSupervisor.ahk`): `< 1 ms` dispatch, 0% idle CPU, automatic cleanup via Windows Job Object, and cold fallback.
+- **Pre-warmed standby UIA worker** (`ProofWorker.ahk --standby` + `ProofSupervisor.ahk`): `< 1 ms` dispatch, 0% idle CPU, Windows Job Object cleanup, and automatic cold fallback.
 - **Zero-wait dispatch & held-Ctrl 4-event chord:** `WaitRelease()` waits only for interfering modifiers (`Alt`/`Shift`/`Win`) and dispatches immediately even while `Ctrl` is held down.
-- **Cooperative rapid paste:** `WaitClipboardFresh(previous, hwnd, 350)` waits up to 350 ms for `Ctrl+C`/`Ctrl+X` to finish publishing before `Ctrl+V`.
-- **Inactive Chrome window clicks:** immediate tab-strip clicks on unfocused Chrome windows work smoothly while preserving strict foreground confirmation before dispatch.
+- **Cooperative rapid paste:** `WaitClipboardFresh(previous, hwnd, 350)` waits up to 350 ms for `Ctrl+C`/`Ctrl+X` publication before `Ctrl+V`.
+- **Inactive window clicks:** immediate tab-strip clicks on unfocused Chrome windows work smoothly while preserving strict foreground confirmation before dispatch.
 - **Single-session `write-verify`:** unified write + readback verification in one offscreen document lifecycle.
 - **Fast-click tolerance:** `SameClick` micro-movement threshold calibrated from `5 DIP` to `10 DIP`.
 
----
-
-## [0.9.9] — Runtime Reliability Audit
+## [0.9.9] - 2026-12-18
 ### Fixed
 - Guarded stale/orphaned offscreen clipboard probe timeouts against unhandled promise rejections.
 - Fixed headless AutoHotkey v2 `#Warn` modal popup (`Regions := Map()`) in isolated worker and test harnesses.
