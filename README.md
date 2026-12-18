@@ -4,99 +4,102 @@
 
 # TabCopy PRO
 
-**Copie, recorte, cole e exporte abas do Google Chrome em velocidade máxima — entre janelas, perfis e grupos — com `Ctrl+C`, `Ctrl+X` e `Ctrl+V` nativos na barra de abas.**
+**Copy, cut, paste, and export Google Chrome tabs at full speed — across windows, profiles, and tab groups — using native `Ctrl+C`, `Ctrl+X`, and `Ctrl+V` right on the tab strip.**
 
 `v0.10.0` · `Chrome MV3` · `AutoHotkey v2` · `Windows 10/11` · `100% Local`
+
+**English** · [Português (BR)](README.pt-BR.md)
 
 </div>
 
 ---
 
-## Por que o TabCopy PRO existe
+## Why TabCopy PRO
 
-Mover ou exportar dezenas de abas entre janelas e perfis do Chrome normalmente exige arrastar abas com o mouse ou abrir menus lentos. O **TabCopy PRO** resolve isso com uma arquitetura híbrida:
+Moving or exporting dozens of tabs across Chrome windows and profiles usually means dragging tabs with the mouse or clicking through slow menus. **TabCopy PRO** solves this with a clean hybrid architecture:
 
-- **No Chrome (100% autônomo):** extensão Manifest V3 com popup organizado (**Transferir | Exportar**), preservação de **grupos, cores, estado recolhido e abas fixadas**, **recuperação local FIFO** dos últimos 5 recortes e exportação em **7 formatos** com download direto.
-- **No Windows (acelerador opcional AutoHotkey v2):** detecta cliques reais na barra de abas via processo UIA isolado e pré-aquecido (`< 1 ms`), habilitando **`Ctrl+C`, `Ctrl+X` e `Ctrl+V` puros** por 3 segundos sem interferir na edição de texto em páginas ou formulários.
+- **In Chrome (100% standalone):** Manifest V3 extension with an organized popup (**Transfer | Export**), full preservation of **tab groups, colors, collapsed state, and pinned tabs**, **FIFO local recovery** for the last 5 cuts, and multi-scope export in **7 formats** with direct file download.
+- **On Windows (optional AutoHotkey v2 accelerator):** detects real clicks on the tab strip via an isolated, pre-warmed UIA worker process (`< 1 ms`), enabling pure **`Ctrl+C`, `Ctrl+X`, and `Ctrl+V`** for 3 seconds without ever breaking normal text editing on web pages or forms.
 
 ---
 
-## Funcionalidades principais
+## Key Features
 
-| Recurso | Descrição |
+| Feature | Description |
 |---|---|
-| **Fast-Flow `Ctrl+C` / `Ctrl+X` / `Ctrl+V`** | Worker UIA pré-aquecido em standby (`< 1 ms`), disparo em `0 ms` mesmo segurando `Ctrl`, suporte a clique rápido em janelas inativas e espera cooperativa curta para `Ctrl+V` imediato. |
-| **Preservação de organização** | Mantém ordem visual, abas fixadas (`pinned`), grupos de abas, títulos, cores e estado recolhido/expandido. |
-| **Recorte imediato com rede de segurança** | `Ctrl+X` salva a recuperação local **antes** de gravar no clipboard ou fechar abas (fila FIFO rotativa dos últimos **5 recortes** por perfil, limite de 8 MB UTF-8). |
-| **Exportação Multi-Escopo (`v0.10.0`)** | 5 escopos (**Selecionadas**, **Aba atual**, **Grupo atual**, **Janela atual**, **Todas as janelas**) × 7 formatos (**URLs**, **Título + URL 1/2 linhas**, **Títulos**, **Markdown**, **CSV seguro contra formula injection**, **JSON PRO v1**) + **Copiar** e **Baixar arquivo**. |
-| **Segurança e privacidade local** | Zero telemetria, zero nuvem, zero *host permissions* invasivas. Separação estrita entre Canal A (transferência interna `TABCOPY::`) e Canal B (exportação legível). |
-| **Compatível com Bitwarden** | Atalhos internos padrão `Ctrl+Shift+K`, `U` e `X` — nunca colidem com `L`, `Y` ou `N` reservados pelo Bitwarden. |
+| **Fast-Flow `Ctrl+C` / `Ctrl+X` / `Ctrl+V`** | Pre-warmed standby UIA worker (`< 1 ms`), `0 ms` dispatch even while holding `Ctrl`, fast inactive-window click support, and short cooperative wait for immediate `Ctrl+V`. |
+| **Organization Preservation** | Preserves visual order, pinned tabs, tab groups, group titles, colors, and collapsed/expanded state. |
+| **Instant Cut with Safety Net** | `Ctrl+X` persists local recovery **before** writing to the clipboard or closing tabs (rotating FIFO queue of the last **5 cuts** per profile, 8 MB UTF-8 cap). |
+| **Multi-Scope Export (`v0.10.0`)** | 5 scopes (**Selected**, **Active tab**, **Current group**, **Current window**, **All windows**) × 7 formats (**URLs**, **Title + URL 1/2 lines**, **Titles only**, **Markdown**, **Formula-safe CSV**, **JSON PRO v1**) + **Copy** and **Download file**. |
+| **Local-First Privacy & Security** | Zero telemetry, zero cloud sync, zero invasive host permissions. Strict separation between Channel A (internal `TABCOPY::` transfer) and Channel B (human-readable export). |
+| **Bitwarden-Safe Defaults** | Internal bridge shortcuts default to `Ctrl+Shift+K`, `U`, and `X` — never colliding with Bitwarden's `L`, `Y`, or `N`. |
 
 ---
 
-## Instalação rápida (Windows 10/11)
+## Quick Start (Windows 10/11)
 
-### 1. Carregar a extensão no Chrome
-1. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
-2. Clique em **Carregar sem compactação** e selecione a pasta `Extension/`.
-3. *(Opcional)* Se usar vários perfis do Chrome, repita o passo nos demais perfis.
-4. *(Opcional)* Para recortar/abrir arquivos `file:///`, habilite **Permitir acesso aos URLs de arquivo** nos detalhes da extensão.
+### 1. Load the extension in Chrome
+1. Open `chrome://extensions` and enable **Developer mode**.
+2. Click **Load unpacked** and select the `Extension/` folder.
+3. *(Optional)* Repeat in any other Chrome profiles you transfer tabs between.
+4. *(Optional)* To cut/open local `file:///` tabs, enable **Allow access to file URLs** in the extension details.
 
-### 2. Iniciar o acelerador AutoHotkey v2 *(opcional, recomendado)*
-1. Instale o **AutoHotkey v2** no Windows.
-2. Execute **`Iniciar-TabCopy.cmd`** na raiz do repositório.
-3. Um ícone do TabCopy aparecerá na bandeja do sistema (`TabCopy 0.10.0 — ativo`).
+### 2. Start the AutoHotkey v2 accelerator *(optional, recommended)*
+1. Install **AutoHotkey v2** on Windows.
+2. Run **`Iniciar-TabCopy.cmd`** from the repository root.
+3. A TabCopy icon will appear in the system tray (`TabCopy 0.10.0 — ativo`).
 
-### 3. Como usar no dia a dia
-- **Transferência ultrarrápida (com AHK):** clique em uma aba (ou selecione várias com `Ctrl+Clique` / `Shift+Clique`) ou na área vazia da barra de abas e pressione `Ctrl+C` ou `Ctrl+X` em até **3 segundos**. Na janela/perfil de destino, clique na barra de abas e pressione `Ctrl+V`.
-- **Sem AHK:** use o popup da extensão ou configure atalhos dedicados como `Alt+C/X/V` em `chrome://extensions/shortcuts`.
-- **Exportar abas:** clique no ícone da extensão → aba **Exportar** → escolha escopo, formato e clique em **Copiar** ou **Baixar arquivo**.
+### 3. Daily Workflow
+- **Ultra-fast transfer (with AHK):** click a tab (or multi-select with `Ctrl+Click` / `Shift+Click`) or the empty area of the tab strip and press `Ctrl+C` or `Ctrl+X` within **3 seconds**. In the target window or profile, click the tab strip and press `Ctrl+V`.
+- **Without AHK:** use the extension popup or bind dedicated shortcuts such as `Alt+C/X/V` in `chrome://extensions/shortcuts`.
+- **Export tabs:** click the extension icon → **Export** tab → pick scope & format → click **Copy** or **Download file**.
 
 ---
 
-## Arquitetura do repositório
+## Repository Structure
 
 ```text
 .
-├── Extension/                  # Extensão Chrome Manifest V3 (ES Modules)
-│   ├── manifest.json           # Manifesto MV3 (v0.10.0)
-│   ├── background.js           # Service worker (single-flight, comandos e exportação)
-│   ├── popup.html / .css / .js # Interface do popup (Transferir | Exportar)
-│   ├── protocol.js             # Protocolo interno TABCOPY:: e validação de URLs
-│   ├── organization.js         # Captura e verificação de grupos e abas fixadas
-│   ├── instant-cut.js          # Recorte imediato com recuperação FIFO (5 lotes)
-│   ├── clipboard.js / offscreen.js # Clipboard offscreen com write-verify em sessão única
-│   ├── export-snapshot.js      # Captura multi-escopo isolada (PRO-01)
-│   ├── export-formats.js       # Serialização URL, Texto, Markdown, CSV seguro e JSON PRO v1
-│   └── icons/                  # Ícones oficiais TabCopy PRO
-├── AutoHotkey/                 # Acelerador contextual Win32 + UIA (AutoHotkey v2)
-│   ├── TabCopy.ahk             # Hooks leves, janela de intenção 3 s e despacho rápido
-│   ├── TabStrip.ahk            # Validador geométrico + UIA (IUIAutomation2)
-│   ├── ProofSupervisor.ahk     # Supervisão do worker isolado pré-aquecido + Job Object
-│   ├── ProofWorker.ahk         # Processo filho isolado (--standby e fallback frio)
-│   └── ProofWire.ahk           # Protocolo numérico limitado via WM_COPYDATA
-├── NativeHost/                 # Host nativo Go (v0.6.0, compatibilidade de transferência legada)
-├── Tests/                      # Suíte automatizada (212 testes Node + harness AHK + Python)
-├── Tools/                      # Verificador de integridade e empacotamento (Verify-Release.py)
-├── Documentation/              # Arquitetura, estado canônico, confiabilidade, testes e spec PRO
-├── Iniciar-TabCopy.cmd         # Lançador rápido do AutoHotkey v2
-├── CHANGELOG.md                # Histórico versionado de mudanças
-└── package.json                # Scripts de teste Node
+├── Extension/                  # Chrome Manifest V3 extension (ES Modules)
+│   ├── manifest.json           # MV3 manifest (v0.10.0)
+│   ├── background.js           # Service worker (single-flight, commands & export)
+│   ├── popup.html / .css / .js # Popup UI (Transfer | Export)
+│   ├── protocol.js             # Internal TABCOPY:: protocol & URL validation
+│   ├── organization.js         # Tab group & pinned state capture/verification
+│   ├── instant-cut.js          # Instant cut with 5-batch FIFO local recovery
+│   ├── clipboard.js / offscreen.js # Offscreen clipboard with single-session write-verify
+│   ├── export-snapshot.js      # Isolated multi-scope tab capture (PRO-01)
+│   ├── export-formats.js       # URL, Text, Markdown, Formula-safe CSV & JSON PRO v1
+│   └── icons/                  # Official TabCopy PRO icons
+├── AutoHotkey/                 # Win32 + UIA contextual accelerator (AutoHotkey v2)
+│   ├── TabCopy.ahk             # Lightweight hooks, 3 s intent window & fast dispatch
+│   ├── TabStrip.ahk            # Geometric + UIA (IUIAutomation2) validator
+│   ├── ProofSupervisor.ahk     # Pre-warmed isolated worker supervisor + Job Object
+│   ├── ProofWorker.ahk         # Isolated child process (--standby & cold fallback)
+│   └── ProofWire.ahk           # Bounded numeric IPC over WM_COPYDATA
+├── NativeHost/                 # Go Native Messaging host (v0.6.0, legacy transfer support)
+├── Tests/                      # Automated suite (212 Node tests + AHK harness + Python)
+├── Tools/                      # Release integrity verifier (Verify-Release.py)
+├── Documentation/              # Architecture, canonical state, reliability, tests & PRO spec
+├── Iniciar-TabCopy.cmd         # One-click AutoHotkey v2 launcher
+├── CHANGELOG.md                # Versioned change history
+├── README.pt-BR.md             # Portuguese (Brazil) documentation
+└── package.json                # Node test scripts
 ```
 
 ---
 
-## Testes e verificação
+## Testing & Verification
 
 ```powershell
-# Suíte completa Node (212 testes unitários, integração e regressão)
+# Full Node test suite (212 unit, integration & regression tests)
 npm test
 
-# Verificador de integridade de empacotamento (Python)
+# Release integrity verifier tests (Python)
 python -B Tools/test_verify_release.py
 ```
 
-Para validação nativa de AutoHotkey v2 no Windows:
+Native AutoHotkey v2 self-tests on Windows:
 ```powershell
 AutoHotkey64.exe AutoHotkey\TabCopy.ahk --self-test
 AutoHotkey64.exe Tests\ProofSupervisorIntegration.ahk
@@ -104,25 +107,25 @@ AutoHotkey64.exe Tests\ProofSupervisorIntegration.ahk
 
 ---
 
-## Roadmap até a `1.0.0`
+## Roadmap to `1.0.0`
 
-| Versão | Escopo | Status |
+| Version | Milestone | Status |
 |---|---|---|
-| `0.9.9` | Revisão profunda de confiabilidade do runtime | Concluído |
-| `0.9.10` | **Fast-Flow Runtime** (worker UIA pré-aquecido, disparo 0 ms, `write-verify`) | Concluído |
-| `0.10.0` | **PRO-01 + Download** — Exportação multi-escopo e 7 formatos | **Atual** |
-| `0.11.0` | **PRO-02** — Aba **Abrir URLs** em lote + roundtrip JSON PRO v1 com grupos | Próximo |
-| `0.12.0` | **PRO-03/04** — Formatos ricos (HTML/Tabela/BBCode), templates declarativos e favoritos | Planejado |
-| `1.0.0` | **PRO-05** — QA final, release empacotada verificada e encerramento v1.0 | Planejado |
+| `0.9.9` | Deep runtime reliability audit & fixes | Completed |
+| `0.9.10` | **Fast-Flow Runtime** (pre-warmed UIA worker, `0 ms` dispatch, `write-verify`) | Completed |
+| `0.10.0` | **PRO-01 + Download** — Multi-scope export & 7 formats | **Current** |
+| `0.11.0` | **PRO-02** — Batch **Open URLs** tab + JSON PRO v1 group roundtrip | Next |
+| `0.12.0` | **PRO-03/04** — Rich formats (HTML/Table/BBCode), declarative templates & favorites | Planned |
+| `1.0.0` | **PRO-05** — Final QA, verified release package & v1.0 wrap-up | Planned |
 
 ---
 
-## Documentação detalhada
+## Documentation
 
-- [`00_COMECE_AQUI.md`](00_COMECE_AQUI.md) — Guia rápido de retomada e execução.
-- [`CHANGELOG.md`](CHANGELOG.md) — Registro cronológico de versões.
-- [`Documentation/STATE.md`](Documentation/STATE.md) — Estado canônico, decisões e roadmap.
-- [`Documentation/Architecture.md`](Documentation/Architecture.md) — Arquitetura e contratos de segurança.
-- [`Documentation/Reliability.md`](Documentation/Reliability.md) — Garantias de isolamento e resiliência.
-- [`Documentation/PRO-Spec.md`](Documentation/PRO-Spec.md) — Especificação das features PRO.
-- [`Documentation/Testing.md`](Documentation/Testing.md) — Roteiros de validação manual e automatizada.
+- [`README.pt-BR.md`](README.pt-BR.md) — Documentação em Português (BR).
+- [`CHANGELOG.md`](CHANGELOG.md) — Chronological version history.
+- [`Documentation/STATE.md`](Documentation/STATE.md) — Canonical state, decisions, and roadmap.
+- [`Documentation/Architecture.md`](Documentation/Architecture.md) — Architecture and security contracts.
+- [`Documentation/Reliability.md`](Documentation/Reliability.md) — Isolation and resilience guarantees.
+- [`Documentation/PRO-Spec.md`](Documentation/PRO-Spec.md) — PRO features specification.
+- [`Documentation/Testing.md`](Documentation/Testing.md) — Manual and automated test plans.
