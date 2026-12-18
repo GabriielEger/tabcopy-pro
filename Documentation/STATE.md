@@ -7,17 +7,21 @@ Windows 10/11, Chrome 116+, MV3, AutoHotkey v2. Extensão e AHK **0.10.0**, marc
 - `0.10.0` (ciclo 036 — **atual**): **PRO-01 — Exportação Multi-Escopo & Multi-Formato + Download** (`export-snapshot.js`, `export-formats.js`, aba **Exportar** no popup com 5 escopos, 7 formatos incluindo CSV seguro contra formula injection e JSON PRO v1, dedup/sort opt-in, Copiar e Baixar via Blob). Canal A (`TABCOPY::`) e runtime AHK permanecem isolados e intactos.
 - `0.11.0` (ciclo 037 — **próximo**): **PRO-02 — Abrir URLs em Lote (Importação)** (lista de URLs, Título+URL, Markdown, blocos `[Grupo]`/`# Grupo` e roundtrip JSON PRO v1; prévia de aceitos/rejeitados/duplicatas; dedup opt-in; confirmação explícita sem fechar abas existentes).
 - `0.12.0` (ciclo 038): **PRO-03/04 Consolidado — Formatos Ricos, Templates & Favoritos** (Link rico HTML+Plain, Tabela HTML, BBCode, templates declarativos seguros `{title}`/`{url}`/`{domain}`/`{index}`/`{group}`/`{window}`, persistência local de formato/escopo favorito).
-- `1.0.0` (ciclo 039): **PRO-05 — Consolidação, QA Final & Empacotamento Release 1.0** (empacotamento final verificado com `Verify-Release.py`, limpeza documental, encerramento da v1.0).
-- **Fora do escopo da 1.0.0 (pós-1.0):** `TC-05` (Edge/Brave/Opera), `TC-06` (Firefox/distribuição), `PRO-S01` (gerenciador de sessões salvas) e `contextMenus` (somente se solicitado explicitamente, para não adicionar permissão extra ao manifesto).
+- `0.13.0` (ciclo 039): **TC-05 — Compatibilidade Universal Chromium** — suporte 100% funcional para **Microsoft Edge, Brave, Opera e Vivaldi** (detecção multi-navegador no AHK/UIA para barras de abas horizontais/verticais, paridade de APIs/grupos e transferência direta entre navegadores Chromium distintos).
+- `0.14.0` (ciclo 040): **TC-06 — Mozilla Firefox & Motor Cross-Browser** — build dedicado para **Firefox** (camada de compatibilidade WebExtensions/MV3 para clipboard, background e grupos de abas + detecção AHK/UIA da barra de abas do Firefox + transferência cruzada Chromium ↔ Firefox).
+- `1.0.0` (ciclo 041): **PRO-05 — Consolidação, Matriz Universal de Navegadores & Release 1.0** (QA final ponta a ponta em Chrome, Edge, Brave, Opera, Vivaldi e Firefox, pacotes de release verificados com `Verify-Release.py`, instalador/distribuição limpa e encerramento da v1.0).
+- **Fora do escopo da 1.0.0 (pós-1.0):** `PRO-S01` (gerenciador de sessões salvas) e `contextMenus` (somente se solicitado explicitamente, para não adicionar permissão extra ao manifesto).
 
-## Roadmap R1 (revisado e enxuto para encerramento v1.0)
+## Roadmap R1 (completo rumo à 1.0.0 com compatibilidade universal)
 | Versão / ID | Situação |
 |---|---|
 | `0.9.9` / `0.9.10` (TC-04R) | **Concluído no workspace** (Fast-Flow validado qualitativamente em campo). |
 | `0.10.0` (PRO-01 + Download) | **Implementado e testado (212/212 Node)** — pronto para teste visual no Chrome. |
 | `0.11.0` (PRO-02 Abrir URLs) | **Próxima etapa** — parser seguro + aba Abrir URLs + roundtrip JSON PRO v1. |
 | `0.12.0` (PRO-03/04 Enxuto) | Planejado — HTML rico, Tabela HTML, BBCode, Templates declarativos e favoritos locais. |
-| `1.0.0` (PRO-05 Release Final) | Planejado — QA final, pacote ZIP integral verificado e encerramento. |
+| `0.13.0` (TC-05 Chromium Universal) | Planejado — suporte completo a **Edge, Brave, Opera e Vivaldi** (extensão + AHK/UIA + transferência entre navegadores). |
+| `0.14.0` (TC-06 Firefox & Cross-Browser) | Planejado — suporte completo ao **Firefox** (WebExtensions/MV3 + AHK/UIA + transferência Chromium ↔ Firefox). |
+| `1.0.0` (PRO-05 Release Final) | Planejado — QA final da matriz universal de navegadores, pacotes ZIP verificados e lançamento v1.0. |
 
 ## Próxima ação única
 Recarregar a extensão em `chrome://extensions`, testar rapidamente a nova aba **Exportar** (`0.10.0`) e seguir imediatamente para a implementação da **`0.11.0` (PRO-02 — Abrir URLs em Lote)**.

@@ -116,7 +116,9 @@ AutoHotkey64.exe Tests\ProofSupervisorIntegration.ahk
 | `0.10.0` | **PRO-01 + Download** — Exportação multi-escopo e 7 formatos | **Atual** |
 | `0.11.0` | **PRO-02** — Aba **Abrir URLs** em lote + roundtrip JSON PRO v1 com grupos | Próximo |
 | `0.12.0` | **PRO-03/04** — Formatos ricos (HTML/Tabela/BBCode), templates declarativos e favoritos | Planejado |
-| `1.0.0` | **PRO-05** — QA final, release empacotada verificada e encerramento v1.0 | Planejado |
+| `0.13.0` | **TC-05** — Compatibilidade universal Chromium (**Edge, Brave, Opera e Vivaldi**: extensão + AHK/UIA + transferência entre navegadores) | Planejado |
+| `0.14.0` | **TC-06** — Suporte completo ao **Mozilla Firefox** (WebExtensions/MV3 + AHK/UIA + transferência Chromium ↔ Firefox) | Planejado |
+| `1.0.0` | **PRO-05** — QA final na matriz universal de navegadores, pacotes verificados e lançamento v1.0 | Planejado |
 
 ---
 
