@@ -1,6 +1,6 @@
 ﻿;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Contextual Tab-Strip Accelerator
-;@Ahk2Exe-SetVersion 0.14.0.0
+;@Ahk2Exe-SetVersion 1.0.0.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -43,7 +43,7 @@ SourceClipboardSeq := -1
 try {
     SelfTest()
 } catch Error as e {
-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.14.0", "Iconx")
+    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.0.0", "Iconx")
     ExitApp(1)
 }
 if A_Args.Length = 1 && A_Args[1] = "--self-test"
@@ -51,7 +51,7 @@ if A_Args.Length = 1 && A_Args[1] = "--self-test"
 
 try {
     if OtherTabCopyRunning() {
-        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 0.14.0", "Icon!")
+        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 1.0.0", "Icon!")
         ExitApp(2)
     }
     InitConfig()
@@ -78,19 +78,19 @@ try {
     A_TrayMenu.Add("Instruções", ShowHelp)
     SyncStartupShortcut()
     Enabled := BridgeConfigValid
-    A_IconTip := Enabled ? "TabCopy 0.14.0 — ativo" : "TabCopy 0.14.0 — configuração inválida"
+    A_IconTip := Enabled ? "TabCopy 1.0.0 — ativo" : "TabCopy 1.0.0 — configuração inválida"
     Ready := true
     if !BridgeConfigValid
-        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 0.14.0", "Icon!")
+        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 1.0.0", "Icon!")
 } catch Error as e {
     Ready := false
     Enabled := false
-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 0.14.0", "Iconx")
+    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.0.0", "Iconx")
     ExitApp(1)
 }
 ; Notification is optional and must not prevent startup.
 if Enabled
-    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 0.14.0")
+    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 1.0.0")
 
 IsSupportedBrowserWindow(hwnd) {
     if !hwnd
@@ -237,7 +237,7 @@ Calibrate() {
     }
     Enabled := true
     LastDetection := "Contingência manual configurada."
-    A_IconTip := "TabCopy 0.14.0 — ativo"
+    A_IconTip := "TabCopy 1.0.0 — ativo"
     TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
 }
 ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
@@ -570,7 +570,7 @@ Toggle(*) {
     }
     ClearIntent()
     Enabled := !Enabled
-    A_IconTip := Enabled ? "TabCopy 0.14.0 — ativo" : "TabCopy 0.14.0 — desativado"
+    A_IconTip := Enabled ? "TabCopy 1.0.0 — ativo" : "TabCopy 1.0.0 — desativado"
     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
 }
 StartupShortcutPath() {
@@ -686,7 +686,7 @@ ConfigureShortcuts(*) {
     }
     ClearIntent()
     Enabled := false
-    A_IconTip := "TabCopy 0.14.0 — desativado"
+    A_IconTip := "TabCopy 1.0.0 — desativado"
     CopyLetter := x, PasteLetter := y, CutLetter := z
     BridgeConfigValid := true
     try {

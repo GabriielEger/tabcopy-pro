@@ -1,9 +1,11 @@
 {
   "name": "tabcopy-pro",
-  "version": "0.14.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test Tests/*.test.js"
+    "test": "node --test Tests/*.test.js",
+    "build:firefox": "python -B Tools/Build-Firefox.py",
+    "build:release": "python -B Tools/Build-Release.py"
   }
 }

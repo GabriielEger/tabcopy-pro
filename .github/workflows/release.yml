@@ -15,6 +15,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run automated test suite
+        run: npm test
+
+      - name: Build universal release bundles
+        run: python3 -B Tools/Build-Release.py
+
       - name: Extract release notes for tag
         id: notes
         shell: python3 {0}
@@ -26,7 +37,6 @@ jobs:
           pattern = rf"(?ms)^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)"
           m = re.search(pattern, text)
           body = m.group(1).strip() if m else f"Release {tag}."
-          # Remove trailing link reference block if matched at EOF
           body = re.sub(r"(?ms)\n\[[^\]]+\]:\s+https://.*$", "", body).strip()
           with open("RELEASE_NOTES.md", "w", encoding="utf-8") as f:
               f.write(body + "\n")
@@ -37,3 +47,6 @@ jobs:
           name: "TabCopy PRO ${{ github.ref_name }}"
           body_path: RELEASE_NOTES.md
           generate_release_notes: false
+          files: |
+            dist/TabCopy-PRO-*.zip
+            dist/TabCopy-PRO-*-SHA256SUMS.txt

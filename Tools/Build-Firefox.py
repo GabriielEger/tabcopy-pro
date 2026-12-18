@@ -40,17 +40,23 @@ def main() -> int:
         print(f"Error: Extension directory not found: {EXT_DIR}", file=sys.stderr)
         return 1
 
-    if OUT_DIR.exists():
-        shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for excluded in EXCLUDE_FILES:
+        stale = OUT_DIR / excluded
+        if stale.is_file():
+            try:
+                stale.unlink()
+            except OSError:
+                pass
 
     copied = 0
+    ff_manifest = {}
     for item in sorted(EXT_DIR.iterdir()):
         if item.name in EXCLUDE_FILES:
             continue
         dest = OUT_DIR / item.name
         if item.is_dir():
-            shutil.copytree(item, dest)
+            shutil.copytree(item, dest, dirs_exist_ok=True)
             copied += 1
         elif item.name == "manifest.json":
             src_manifest = json.loads(item.read_text(encoding="utf-8"))
@@ -58,6 +64,7 @@ def main() -> int:
             dest.write_text(
                 json.dumps(ff_manifest, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
+                newline="\n",
             )
             copied += 1
         else:
@@ -66,7 +73,7 @@ def main() -> int:
 
     print(
         f"Built Firefox MV3 package in {OUT_DIR} "
-        f"({copied} entries, version {ff_manifest['version']})"
+        f"({copied} entries, version {ff_manifest.get('version', 'unknown')})"
     )
     return 0
 

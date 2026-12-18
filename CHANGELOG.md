@@ -4,8 +4,19 @@ All notable changes to **TabCopy PRO** are documented in this file.
 This project follows **Keep a Changelog** conventions and **Semantic Versioning (SemVer)**.
 
 ## [Unreleased]
-### Planned
-- `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [1.0.0] - 2026-12-18
+### Added
+- **PRO-05 Universal Release Packager (`Tools/Build-Release.py` & `Empacotar-Release.cmd`):** verifies version parity across all 6 project files and builds verified `TabCopy-PRO-1.0.0-Chromium.zip`, `TabCopy-PRO-1.0.0-Firefox.zip`, `TabCopy-PRO-1.0.0-Windows-Full.zip`, and `TabCopy-PRO-1.0.0-SHA256SUMS.txt` in `dist/`.
+- **Automated Release Asset Publishing (`.github/workflows/release.yml`):** runs `npm test`, builds all universal release ZIPs + SHA-256 checksums, and attaches them automatically to GitHub Releases on `v*` tag push.
+- **Release QA Suite (`Tests/release-v1.test.js`):** verifies cross-file version parity (`V1-01`), release archive & checksum generation (`V1-02`), and bilingual documentation parity (`V1-03`).
+
+### Changed
+- Finalized `README.md`, `README.pt-BR.md`, `Documentation/ROADMAP.md`, and `package.json` (`build:firefox`, `build:release`) for the universal `1.0.0` launch across Chrome, Edge, Brave, Opera, Vivaldi, Chromium, and Mozilla Firefox.
+
+### Verified
+- `184/184` automated Node tests passing with 0 failures (`npm test`).
+- Full universal release bundle build verified (`python -B Tools/Build-Release.py`).
 
 ## [0.14.0] - 2026-12-18
 ### Added
