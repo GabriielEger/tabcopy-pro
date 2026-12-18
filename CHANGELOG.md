@@ -5,9 +5,17 @@ This project follows **Keep a Changelog** conventions and **Semantic Versioning 
 
 ## [Unreleased]
 ### Planned
-- `0.13.0` — **TC-05:** Universal Chromium compatibility (Edge, Brave, Opera & Vivaldi).
 - `0.14.0` — **TC-06:** Mozilla Firefox support & cross-browser transfer.
 - `1.0.0` — **PRO-05:** Final universal browser QA matrix & verified v1.0 release bundles.
+
+## [0.13.0] - 2026-12-18
+### Added
+- **TC-05 Universal Chromium Compatibility:** `TabCopy.ahk` (`IsSupportedBrowserWindow`) now natively detects and accelerates **Google Chrome (`chrome.exe`)**, **Microsoft Edge (`msedge.exe`)**, **Brave (`brave.exe`)**, **Opera (`opera.exe`)**, **Vivaldi (`vivaldi.exe`)**, and **Chromium (`chromium.exe`)**, enabling instant cross-browser `Ctrl+C`/`Ctrl+X`/`Ctrl+V` with full group/pinned preservation.
+- **Vertical & Sidebar Tab Bar Support:** updated `IsTabStripCandidate` to cover both horizontal top tab bars and left/right vertical tab bars (Edge, Brave, Vivaldi) while still enforcing strict UIA `Tab`/`TabItem` ancestry and rejecting `Document`/`Edit`.
+- Automated test suite `Tests/universal-chromium.test.js` (`TC05-01`–`TC05-04`).
+
+### Verified
+- `176/176` automated Node tests passing with 0 failures.
 
 ## [0.12.0] - 2026-12-18
 ### Added

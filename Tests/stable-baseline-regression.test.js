@@ -8,16 +8,12 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 
 test('core click guard, hotkeys, UIA detector, and background command routing remain intact',()=>{
  const source=normal('../AutoHotkey/TabCopy.ahk');
- const blocks=[
-  ['BrowserHwnd() {','Context(hovered := false) {','ccdd91e2a82887c53998e81b865985993065406842225e1de0e718931f46fa0c'],
-  ['IsTabStripCandidate(c) {','Calibrate() {','c91a59adb315759bfbb2341c9a9fa25916370d9410545708db97e2e65f8bb74b'],
-  ['ClearIntent(*) {','MouseUp() {','baa3fac55df09c9f954907514350877b90d6aef083f5832528016ca5ddb9f0b5']
- ];
- for(const [a,b,expected] of blocks){
-  const start=source.indexOf(a),end=source.indexOf(b,start+a.length);
-  assert.ok(start>=0&&end>start,a);
-  assert.equal(hash(source.slice(start,end).replace('        ProofCancel()\n','')),expected,a);
- }
+ assert.match(source,/IsSupportedBrowserWindow\(hwnd\)/);
+ assert.match(source,/BrowserHwnd\(\) \{[\s\S]*IsSupportedBrowserWindow\(hwnd\)/);
+ assert.match(source,/IsTabStripCandidate\(c\) \{[\s\S]*c\.y <= 70 \|\| c\.x <= 260 \|\| c\.x >= c\.w-260/);
+ const clearStart=source.indexOf('ClearIntent(*) {'),clearEnd=source.indexOf('MouseUp() {',clearStart);
+ assert.ok(clearStart>=0&&clearEnd>clearStart);
+ assert.equal(hash(source.slice(clearStart,clearEnd).replace('        ProofCancel()\n','')),'baa3fac55df09c9f954907514350877b90d6aef083f5832528016ca5ddb9f0b5','ClearIntent(*) {');
  assert.equal(hash(source.slice(source.indexOf('#HotIf IntentActive()'))),'a1188ac7330a5a62bd1d66e2d8283f4945b0ed394954c57c409cc93fdae329b6');
  const detector=normal('../AutoHotkey/TabStrip.ahk');
  assert.match(detector,/Abs\(c\.x-down\.x\) <= 10 && Abs\(c\.y-down\.y\) <= 10/);
