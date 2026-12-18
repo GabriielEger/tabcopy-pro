@@ -19,10 +19,12 @@ export async function appendTabs(api, windowId, records, {now=()=>performance.no
     if(withOrganization){
       const groups=new Map();
       records.forEach((r,i)=>{if(r.group){if(!groups.has(r.group.key))groups.set(r.group.key,{...r.group,ids:[]});groups.get(r.group.key).ids.push(created[i]);}});
-      for(const g of groups.values()){
+      if(groups.size){
         if(now()-started>=maxDurationMs)throw Error('Limite operacional de tempo.');
-        const id=await api.group({tabIds:g.ids,createProperties:{windowId}});
-        await tabGroups.update(id,{title:g.title,color:g.color,collapsed:g.collapsed});
+        await Promise.all([...groups.values()].map(async g=>{
+          const id=await api.group({tabIds:g.ids,createProperties:{windowId}});
+          await tabGroups.update(id,{title:g.title,color:g.color,collapsed:g.collapsed});
+        }));
       }
       if(!await organizationMatches({tabs:api,tabGroups},windowId,created,records))throw Error('Organização de destino não confirmada.');
     }

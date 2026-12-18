@@ -177,7 +177,7 @@ test('cycle 034: CreateProcessW runs outside Critical, normal completion disarms
  const coldPart=startFn.slice(startFn.indexOf('; Cold fallback'));
  assert.ok(coldPart.indexOf('CreateProcessW')>0 && coldPart.indexOf('CreateProcessW')<coldPart.indexOf('Critical("On")'));
  assert.match(coldPart,/if !adopted \{[\s\S]*TerminateProcess[\s\S]*CloseHandle/);
- const cancelFn=sup.slice(sup.indexOf('ProofCancel(terminate := true) {'),sup.indexOf('ProofJob(handle) {'));
+ const cancelFn=sup.slice(sup.indexOf('ProofCancel(terminate := true, forceKill := false) {'),sup.indexOf('ProofJob(handle) {'));
  assert.match(cancelFn,/if !terminate \{[\s\S]*SetInformationJobObject[\s\S]*\}[\s\S]*CloseHandle","Ptr",p\.job/);
  const deadlineFn=sup.slice(sup.indexOf('ProofDeadline(epoch)'),sup.indexOf('ProofResponse('));
  assert.match(deadlineFn,/stillCurrent := ProofStillCurrent\(epoch\)[\s\S]*if stillCurrent[\s\S]*ProofTimeouts \+= 1/);
@@ -256,7 +256,7 @@ test('cycle 035 fast-flow: pre-warmed standby worker, held-Ctrl 4-event chord, a
  assert.match(sup,/0x54433357[\s\S]*StandbyWorker\.ready := true/);
  assert.match(sup,/0x54433352,ProofRequestEncode\(epoch,c\),150/);
  assert.match(main,/ctrlHeld := GetKeyState\("LCtrl","P"\) \|\| GetKeyState\("RCtrl","P"\)[\s\S]*BuildChord\(letter, true, !ctrlHeld\)/);
- assert.match(main,/WaitClipboardFresh\(previous, hwnd, maxMs := 350\)/);
+ assert.match(main,/WaitClipboardFresh\(previous, hwnd, maxMs := 700\)/);
  assert.match(main,/WaitRelease\(key\) \{[\s\S]*\["LAlt","RAlt","LShift","RShift","LWin","RWin"\]/);
  assert.doesNotMatch(main.slice(main.indexOf('WaitRelease(key)'),main.indexOf('ClipboardSequence()')),/"LCtrl"|"RCtrl"/);
 });

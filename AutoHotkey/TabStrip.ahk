@@ -117,15 +117,19 @@ TabProof(status,region,roles,started) {
         trace .= (trace = "" ? "" : ">") role
     return {status:status,region:region,roles:trace,elapsedMs:A_TickCount-started}
 }
-DetectTabStrip(c) {
+DetectTabStrip(c, warmUia := 0) {
     element := 0, walker := 0, rootElement := 0
     stage := "create"
     started := A_TickCount, roles := []
     deadline := started + 750 ; soft total budget, no polling or delay
     try {
-        uia := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}","{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")
-        ComCall(61,uia,"UInt",250)
-        ComCall(63,uia,"UInt",250)
+        if IsObject(warmUia) {
+            uia := warmUia
+        } else {
+            uia := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}","{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")
+            ComCall(61,uia,"UInt",250)
+            ComCall(63,uia,"UInt",250)
+        }
         stage := "point"
         point := Buffer(8,0)
         NumPut("Int",c.px,"Int",c.py,point)
@@ -368,7 +372,7 @@ RootSearchChildren(node,c,st,cache,condition,depth,inList,inItem) {
             ObjRelease(children)
     }
 }
-DetectNativeTabFromRoot(c,current) {
+DetectNativeTabFromRoot(c,current,warmUia := 0) {
     started := A_TickCount
     st := {status:"root-no-tab-proof",roles:[],visited:0,item:0,rect:0,
         pid:0,current:current,deadline:Min(c.releasedAt+2700,TickNow()+1200)}
@@ -376,9 +380,13 @@ DetectNativeTabFromRoot(c,current) {
     try {
         if !RootSearchAlive(st)
             return TabProof("root-budget-or-context",false,st.roles,started)
-        uia := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}","{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")
-        ComCall(61,uia,"UInt",250)
-        ComCall(63,uia,"UInt",250)
+        if IsObject(warmUia) {
+            uia := warmUia
+        } else {
+            uia := ComObject("{E22AD333-B25F-460C-83D0-0581107395C9}","{34723AFF-0C9D-49D0-9896-7AB52DF8CD8A}")
+            ComCall(61,uia,"UInt",250)
+            ComCall(63,uia,"UInt",250)
+        }
         ComCall(6,uia,"Ptr",c.hwnd,"Ptr*",&root)
         if !root
             return TabProof("root-provider-unavailable",false,st.roles,started)

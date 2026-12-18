@@ -8,7 +8,7 @@ test('static: C/V/X share capture while recognition is pending and after proof',
  const p=part('ShortcutContext(key) {','PendingShortcutContext() {');
  assert.match(p,/return Resolving \? PendingShortcutContext\(\) : TabIntent\(key\)/);
  const q=part('PendingShortcutContext() {','RecordOperation(key,message) {');
- assert.match(q,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
+ assert.match(q,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick, TickNow\(\)-ResolvingClick\.releasedAt <= 260\)/);
  assert.doesNotMatch(p+q,/ProtectedPasteContext|MouseGetPos|CursorInClickRow/);
 });
 test('static: interrupted click lookup is allowed to finish; first captured command only, no polling',()=>{

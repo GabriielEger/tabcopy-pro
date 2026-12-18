@@ -4,6 +4,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+Microsoft/
 
 # Runtime local / configurações por máquina e executáveis compilados localmente
 AutoHotkey/TabCopy.ini

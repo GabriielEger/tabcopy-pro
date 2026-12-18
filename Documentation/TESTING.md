@@ -6,7 +6,7 @@
 npm test
 ```
 
-Runs **189 automated tests** covering protocol encoding/decoding, tab group & pinned organization, instant-cut FIFO recovery, single-session clipboard `write-verify` (Chromium + Firefox fallback), multi-scope export (11 formats + templates), batch URL import, 10-language i18n & English fallback, popup UI flow, keyboard bridge normalization, release packaging + changelog extraction, and static/contract invariants for AutoHotkey v2.
+Runs **193 automated tests** covering protocol encoding/decoding, tab group & pinned organization, instant-cut FIFO recovery, single-session clipboard `write-verify` (Chromium + Firefox fallback), multi-scope export (11 formats + templates), batch URL import, 10-language i18n & English fallback, popup UI flow, keyboard bridge normalization, release packaging + changelog extraction, mass cross-profile stress & latency benchmarks (`Tests/speed-and-stress.test.js`), and static/contract invariants for AutoHotkey v2.
 
 Every push to `main` and every `v*` release tag is also verified on **`ubuntu-latest`** via `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
 

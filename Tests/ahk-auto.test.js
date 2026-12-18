@@ -14,7 +14,7 @@ test('static: automatic mode starts enabled with no required regions',()=>{
 });
 test('static: UIA executes exclusively in isolated worker after completed click, not in hook process',()=>{
  assert.doesNotMatch(s,/DetectTabStrip\(c\)|DetectNativeTabFromRoot\(/);
- assert.equal((worker.match(/DetectTabStrip\(c\)/g)||[]).length,2);
+ assert.equal((worker.match(/DetectTabStrip\(c[,)]/g)||[]).length,2);
  assert.equal((worker.match(/DetectNativeTabFromRoot\(c,/g)||[]).length,1);
  assert.match(section('MouseUp() {','TabIntent(key'),/if !ProofStillCurrent\(epoch\)[\s\S]*if ProofStart\(c,epoch\)/);
  assert.doesNotMatch(section('ClickStillCurrent(click','RecordOperation(key,message) {'),/DetectTabStrip|ComCall|ProofStart/);
@@ -53,7 +53,7 @@ test('static: startup includes pure geometry self-test, with no UIA calls',()=>{
 });
 
 test('static: bounded passive UIA ancestry and original native root proof',()=>{
- const detector=u.slice(u.indexOf('DetectTabStrip(c) {'));
+ const detector=u.slice(u.indexOf('DetectTabStrip(c, warmUia := 0) {'));
  assert.match(detector,/uia-not-tab-role-/);
  assert.match(detector,/role = 50030 \|\| role = 50004 \|\| role = 50000 \|\| role = 50005/);
  assert.match(detector,/if !region && \(role = 50018 \|\| role = 50019\)/);

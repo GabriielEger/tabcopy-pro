@@ -18,7 +18,7 @@ test('V11-02: TabCopy cross-window activation uses bounded retries (up to 260 ms
   const ahk = read('AutoHotkey/TabCopy.ahk');
   const css = read('Extension/popup.css');
   assert.match(ahk, /CompleteClickProof\(epoch,detection,retries := 0\)/);
-  assert.match(ahk, /retries < 10 && hook\.InProgress && region && RegionContains\(region,c\) && TickNow\(\)-c\.releasedAt <= 260/);
+  assert.match(ahk, /retries < 26 && hook\.InProgress && region && RegionContains\(region,c\) && TickNow\(\)-c\.releasedAt <= 260/);
   assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
 });
 

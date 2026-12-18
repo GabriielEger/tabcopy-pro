@@ -48,9 +48,14 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
     if(tabs.some(t=>!validURL(t.url)))throw issue('selection_url');
     let records,text;
     try{records=await captureOrganization(api,tabs);text=encode(tabs,records);}catch{throw issue('selection_organization');}
-    await checkNavigationAccess(api,records);
     let batches;
-    try{batches=await read();}catch(e){if(e?.code==='recovery_invalid')throw e;throw issue('recovery_failed');}
+    try{
+      const [,loaded]=await Promise.all([checkNavigationAccess(api,records),read()]);
+      batches=loaded;
+    }catch(e){
+      if(e?.code==='file_access'||e?.code==='recovery_invalid')throw e;
+      throw issue('recovery_failed');
+    }
     const entry={id:uuid(),at:now(),state:'prepared',records};
     const next=planRecoveryRotation(batches,entry);
     // Persist the rotated recovery before publishing or removing anything.

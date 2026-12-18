@@ -1,7 +1,7 @@
 ;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Companion Worker
 ;@Ahk2Exe-SetCompanyName TabCopy PRO
-;@Ahk2Exe-SetVersion 1.1.1.0
+;@Ahk2Exe-SetVersion 1.1.2.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Off
@@ -95,11 +95,13 @@ RunWarmProof(seq,req) {
 }
 
 RunProofJob(parent,epoch,c) {
-    detection := DetectTabStrip(c)
+    global WarmUia
+    uia := IsObject(WarmUia) ? WarmUia : 0
+    detection := DetectTabStrip(c,uia)
     if !detection.region && RootFallbackAllowed(detection.status) && WorkerCurrent(c,parent)
         && TickNow()-c.releasedAt <= 1750 {
         first := detection
-        detection := DetectNativeTabFromRoot(c,() => WorkerCurrent(c,parent))
+        detection := DetectNativeTabFromRoot(c,() => WorkerCurrent(c,parent),uia)
         detection.firstStatus := first.status
         detection.firstMs := first.elapsedMs
         if !detection.region && ManualFallbackAllowed(first.status)

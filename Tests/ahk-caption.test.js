@@ -32,7 +32,7 @@ test('static: signed native screen point and pure geometry startup checks',()=>{
 });
 test('static: guarded paste never sends native Ctrl+V for a TabCopy packet or read failure',()=>{
  const d=part(s,'Dispatch(operation, key, expectedEpoch := 0) {','ShowDiagnostic(*) {');
- assert.match(d,/native := false\s*if operation = "paste" \{[\s\S]*?WaitClipboardFresh\(SourceClipboardSeq, hwnd, 350\)[\s\S]*?before := ClipboardSequence\(\)\s*try native := SubStr\(A_Clipboard,1,9\) != "TABCOPY::"\s*catch \{[\s\S]*?return\s*\}/);
+ assert.match(d,/native := false\s*if operation = "paste" \{[\s\S]*?WaitClipboardFresh\(SourceClipboardSeq, hwnd, 700\)[\s\S]*?before := ClipboardSequence\(\)\s*try native := SubStr\(A_Clipboard,1,9\) != "TABCOPY::"\s*catch \{[\s\S]*?return\s*\}/);
  assert.match(d,/if !intended \{[\s\S]*?return\s*\}[\s\S]*if native \{\s*SourceClipboardSeq := -1\s*SendEvent\("\^v"\)[\s\S]*?return\s*\}\s*letter :=/);
  assert.equal((d.match(/SendEvent\(/g)||[]).length,1);
  assert.ok(d.indexOf('WaitRelease(key)')<d.indexOf('SubStr(A_Clipboard'));
@@ -42,7 +42,7 @@ test('static: shared provisional capture protects paste but needs a completed cl
  const p=part(s,'PendingShortcutContext() {','RecordOperation(key,message) {');
  assert.match(s,/return Resolving \? PendingShortcutContext\(\) : TabIntent\(key\)/);
  assert.match(p,/!Resolving \|\| !IsObject\(IntentHook\) \|\| !IntentHook.InProgress \|\| !IsObject\(ResolvingClick\)/);
- assert.match(p,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
+ assert.match(p,/return IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick, TickNow\(\)-ResolvingClick\.releasedAt <= 260\)/);
  assert.match(part(s,'ClearIntent(*) {','NewIntentHook() {'),/ResolvingHwnd := 0[\s\S]*ArmedHwnd := 0/);
 });
 test('static: restored default mapping and validated config and contextual cut',()=>{

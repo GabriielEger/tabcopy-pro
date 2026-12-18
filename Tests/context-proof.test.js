@@ -63,7 +63,7 @@ test('a transient UIA failure permits at most one re-observation of stored click
  const mouse=block(a,'MouseUp() {','ClickFailureDetail(reason,down,up) {');
  const condition=/if !detection.region && RootFallbackAllowed\(detection.status\) && WorkerCurrent\(c,parent\)\s*&& TickNow\(\)-c.releasedAt <= 1750/;
  assert.match(worker,condition);
- assert.equal((worker.match(/DetectTabStrip\(c\)/g)||[]).length,2);
+ assert.equal((worker.match(/DetectTabStrip\(c[,)]/g)||[]).length,2);
  assert.equal((mouse.match(/releasedAt := TickNow\(\)/g)||[]).length,1);
  assert.match(worker,/detection.firstStatus := first.status/);
  assert.match(worker,/ManualFallbackAllowed\(first.status\)\s*&& detection.status = "root-provider-unavailable"/);

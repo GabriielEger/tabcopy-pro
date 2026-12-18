@@ -20,7 +20,7 @@ test('static: 3000 ms budget is monotonic from actual release, never refreshed a
 test('static: all routes need window proof and live guard; pending uses candidate only',()=>{
  assert.match(part('ClickStillCurrent(click','TabIntent(key'),/return ClickWithinWindow\(click,TickNow\(\)\) && ClickWindowCurrent\(click,allowActivating\)/);
  assert.match(part('TabIntent(key','IntentActive() {'),/!IntentHook.InProgress\s*return false\s*return ClickStillCurrent\(ArmedClick\)/);
- assert.match(part('PendingShortcutContext() {','RecordOperation(key,message) {'),/IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick\)/);
+ assert.match(part('PendingShortcutContext() {','RecordOperation(key,message) {'),/IsTabStripCandidate\(ResolvingClick\) && ClickStillCurrent\(ResolvingClick, TickNow\(\)-ResolvingClick\.releasedAt <= 260\)/);
  assert.match(u,/CaptionCandidate\(c\) \{[\s\S]*minY := c.HasOwnProp\("mode"\) && c.mode = 1 \? 1 : 6\s*return c.y >= minY && c.y <= 56 && c.x >= 48 && c.x <= c.w-140/);
 });
 test('static: invalidation cannot replay captured command or overwrite a newer epoch',()=>{

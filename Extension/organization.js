@@ -19,19 +19,30 @@ export function validateOrganization(records){
   });
 }
 export async function captureOrganization(api,tabs){
-  const groups=new Map(),records=[];
-  for(const t of tabs){
-    const id=groupId(t);let group=null;
-    if(id!==-1&&api.tabGroups?.get){
-      if(!groups.has(id)){
-        const g=await api.tabGroups.get(id);
-        if(g.id!==id||g.windowId!==t.windowId)throw Error('Grupo de origem mudou.');
-        groups.set(id,{key:id,...properties(g)});
+  const uniqueGroupIds=[];
+  const groupWindowMap=new Map();
+  if(api.tabGroups?.get){
+    for(const t of tabs){
+      const id=groupId(t);
+      if(id!==-1&&!groupWindowMap.has(id)){
+        groupWindowMap.set(id,t.windowId);
+        uniqueGroupIds.push(id);
       }
-      group=groups.get(id);
     }
-    records.push({url:t.pendingUrl||t.url,pinned:!!t.pinned,group});
   }
+  const groups=new Map();
+  if(uniqueGroupIds.length){
+    const fetched=await Promise.all(uniqueGroupIds.map(id=>api.tabGroups.get(id)));
+    for(let i=0;i<uniqueGroupIds.length;i++){
+      const id=uniqueGroupIds[i],g=fetched[i];
+      if(g?.id!==id||g.windowId!==groupWindowMap.get(id))throw Error('Grupo de origem mudou.');
+      groups.set(id,{key:id,...properties(g)});
+    }
+  }
+  const records=tabs.map(t=>{
+    const id=groupId(t);
+    return {url:t.pendingUrl||t.url,pinned:!!t.pinned,group:id!==-1&&groups.has(id)?groups.get(id):null};
+  });
   return validateOrganization(records);
 }
 // Check membership, distinct recreated groups, metadata, and relative order.
@@ -39,9 +50,10 @@ export async function captureOrganization(api,tabs){
 export async function organizationMatches(api,windowId,ids,records,{source=false}={}){
   try{
     if(!ids.length||ids.length!==records.length||new Set(ids).size!==ids.length)return false;
+    const fetchedTabs=await Promise.all(ids.map(id=>api.tabs.get(id)));
     const mapped=new Map(),used=new Set();let index=-1;
     for(let i=0;i<ids.length;i++){
-      const t=await api.tabs.get(ids[i]),r=records[i];
+      const t=fetchedTabs[i],r=records[i];
       if(t?.id!==ids[i]||t.windowId!==windowId||(source&&t.pendingUrl)||(t.pendingUrl||t.url)!==r.url||!!t.pinned!==r.pinned||!Number.isInteger(t.index)||t.index<=index)return false;
       index=t.index;const id=groupId(t);
       if(!r.group){if(id!==-1)return false;continue;}
@@ -49,10 +61,28 @@ export async function organizationMatches(api,windowId,ids,records,{source=false
       if(mapped.has(r.group.key)){if(mapped.get(r.group.key)!==id)return false;}
       else {if(used.has(id))return false;mapped.set(r.group.key,id);used.add(id);}
     }
-    for(const r of records){if(!r.group)continue;const id=mapped.get(r.group.key);if(!used.has(id))continue;used.delete(id);
-      const g=await api.tabGroups.get(id);
-      if(g?.id!==id||g.windowId!==windowId||!sameProperties(properties(g),r.group))return false;
-      if(!source){const members=await api.tabs.query({windowId,groupId:id});const expected=ids.filter((_,i)=>records[i].group?.key===r.group.key);if(members.length!==expected.length||members.some(t=>!expected.includes(t.id)))return false;}
+    const groupChecks=[];
+    for(const r of records){
+      if(!r.group)continue;
+      const id=mapped.get(r.group.key);
+      if(!used.has(id))continue;
+      used.delete(id);
+      groupChecks.push({id,group:r.group});
+    }
+    if(groupChecks.length){
+      const results=await Promise.all(groupChecks.map(async ({id,group})=>{
+        const [g,members]=await Promise.all([
+          api.tabGroups.get(id),
+          source?Promise.resolve(null):api.tabs.query({windowId,groupId:id})
+        ]);
+        if(g?.id!==id||g.windowId!==windowId||!sameProperties(properties(g),group))return false;
+        if(!source){
+          const expected=ids.filter((_,i)=>records[i].group?.key===group.key);
+          if(members.length!==expected.length||members.some(t=>!expected.includes(t.id)))return false;
+        }
+        return true;
+      }));
+      if(results.some(ok=>!ok))return false;
     }
     return ids.length===records.length;
   }catch{return false;}

@@ -6,14 +6,14 @@
 
 **Copy, cut, paste, export, and batch-open browser tabs at full speed — across windows, profiles, tab groups, and browsers — using native `Ctrl+C`, `Ctrl+X`, and `Ctrl+V` right on the tab strip.**
 
-`v1.1.1` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `10 Languages` · `TabCopy PRO Companion (.exe)` · `100% Local`
+`v1.1.2` · `Chrome · Edge · Brave · Opera · Vivaldi · Firefox` · `10 Languages` · `TabCopy PRO Companion (.exe)` · `100% Local`
 
 **English** · [Português (BR)](README.pt-BR.md)
 
 <br />
 <br />
 
-<img src="assets/screenshots/01-hero-showcase.png" alt="TabCopy PRO v1.1.1 Showcase" width="100%" />
+<img src="assets/screenshots/01-hero-showcase.png" alt="TabCopy PRO v1.1.2 Showcase" width="100%" />
 
 </div>
 
@@ -57,9 +57,9 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 ### 1. Load the extension in your browser
 - **Chrome / Edge / Brave / Opera / Vivaldi:**
   1. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`, etc.) and enable **Developer mode**.
-  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.1.1-Chromium.zip`).
+  2. Click **Load unpacked** and select the `Extension/` folder (or extract `TabCopy-PRO-1.1.2-Chromium.zip`).
 - **Mozilla Firefox:**
-  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.1.1-Firefox.zip`).
+  1. Run `npm run build:firefox` (or extract `TabCopy-PRO-1.1.2-Firefox.zip`).
   2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → select `dist/firefox/manifest.json` (or install the signed package when distributed).
 - *(Optional)* Repeat in any other profiles or browsers you transfer tabs between. To cut/open local `file:///` tabs on Chromium, enable **Allow access to file URLs** in extension details.
 
@@ -69,10 +69,10 @@ Moving, exporting, or restoring dozens of tabs across windows, profiles, and dif
 
 ### 3. Build Release Packages *(optional)*
 Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verified bundles in `dist/`:
-- `TabCopy-PRO-1.1.1-Chromium.zip`
-- `TabCopy-PRO-1.1.1-Firefox.zip`
-- `TabCopy-PRO-1.1.1-Windows-Full.zip`
-- `TabCopy-PRO-1.1.1-SHA256SUMS.txt`
+- `TabCopy-PRO-1.1.2-Chromium.zip`
+- `TabCopy-PRO-1.1.2-Firefox.zip`
+- `TabCopy-PRO-1.1.2-Windows-Full.zip`
+- `TabCopy-PRO-1.1.2-SHA256SUMS.txt`
 
 ---
 
@@ -81,7 +81,7 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 ```text
 .
 ├── Extension/                  # Universal MV3 extension (ES Modules, 6 minimal permissions)
-│   ├── manifest.json           # MV3 manifest (v1.1.1)
+│   ├── manifest.json           # MV3 manifest (v1.1.2)
 │   ├── background.js           # Service worker (single-flight, commands, export & import)
 │   ├── popup.html / .css / .js # 480px 3-tab Popup UI (Transfer | Export | Open URLs)
 │   ├── i18n.js                 # 10-language i18n engine (Auto OS detect + English fallback)
@@ -102,7 +102,7 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 │   ├── ProofWire.ahk           # Bounded numeric IPC over WM_COPYDATA
 │   └── TabCopy.ico             # Multi-resolution Windows icon (16–256 px)
 ├── Tools/                      # Icon generator, Ahk2Exe compiler, Firefox, Release & Changelog tools
-├── Tests/                      # Automated suite (189 Node tests + AHK harness, Windows & Linux CI)
+├── Tests/                      # Automated suite (193 Node tests + AHK harness, Windows & Linux CI)
 ├── Documentation/              # ARCHITECTURE, RELIABILITY, ROADMAP, TESTING & PRO-Spec
 ├── .github/workflows/          # Automated Linux CI (ci.yml) & GitHub Release publisher (release.yml)
 ├── Compilar-TabCopy.cmd        # One-click standalone .exe compiler (TabCopy.exe + ProofWorker.exe)
@@ -118,7 +118,7 @@ Run **`Empacotar-Release.cmd`** (or `npm run build:release`) to generate verifie
 ## Testing & Verification
 
 ```powershell
-# Full automated Node test suite (189 unit, integration, cross-browser, i18n & release tests)
+# Full automated Node test suite (193 unit, integration, cross-browser, i18n & release tests)
 npm test
 
 # Build Firefox MV3 package & full release bundles

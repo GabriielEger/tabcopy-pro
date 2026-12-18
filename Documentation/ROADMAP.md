@@ -16,6 +16,7 @@ All planned milestones through **`1.0.0` Universal Release** and **`1.1.x` Relia
 | `1.0.1` | **State-of-the-Art Popup UX** | 480px desktop-grade popup redesign, segmented nav (`Alt+1/2/3`), 2+1 action grid, persisted `Auto/Light/Dark` theme toggle, and EN + PT-BR showcase banners | **Completed** |
 | `1.1.0` | **Bulletproof Reliability & 10-Language i18n** | Full vertical/sidebar tab & maximized blank-bar hardening, `260 ms` cross-window activation retries, shortcut normalization, friendly popup cleanup, and 10-language i18n with English fallback | **Completed** |
 | `1.1.1` | **Linux CI Hardening & TabCopy PRO Companion** | Case-sensitive Git index fix, cross-platform `python3` tests, tested `Extract-Release-Notes.py`, `ci.yml` workflow, clean **`TabCopy PRO Companion`** Windows Startup identity, and full repo parity | **Completed** |
+| `1.1.2` | **Speed-of-Light Latency & Stress Engine** | Zero-allocation `WarmUia` reuse, standby survival on rapid multi-clicks + sleep/resume self-healing, `10 ms` cross-window activation + `PendingShortcutContext` fix, `5 ms`/`700 ms` idle-MV3 clipboard wait, parallelized multi-tab/multi-group extension hot path, and `193/193` stress suite | **Completed** |
 
 ## Future Ideas
 - `PRO-S01`: Local saved session manager (named snapshots & restore).

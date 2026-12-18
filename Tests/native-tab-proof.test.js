@@ -69,7 +69,7 @@ test('root alternate only for incomplete and generic hit, with positive deny and
  for(const status of ['uia-interactive-boundary-50000','uia-not-tab-role-50030','uia-not-tab-role-50004','uia-not-tab-role-50005','uia-not-tab-role-50021','uia-pid-mismatch','uia-other-native-window','uia-tab-rectangle-invalid','root-blocked-role-50000'])assert.ok(!alternate.has(status));
  const mouse=read('../AutoHotkey/ProofWorker.ahk');
  assert.match(mouse,/!detection.region && RootFallbackAllowed\(detection.status\)/);
- assert.match(mouse,/DetectNativeTabFromRoot\(c,\(\) => WorkerCurrent\(c,parent\)\)/);
+ assert.match(mouse,/DetectNativeTabFromRoot\(c,\(\) => WorkerCurrent\(c,parent\),uia\)/);
  assert.match(mouse,/ManualFallbackAllowed\(first.status\)\s*&& detection.status = "root-provider-unavailable"/);
  assert.equal((mouse.match(/DetectNativeTabFromRoot\(/g)||[]).length,1);
  assert.match(s,/deadline:Min\(c.releasedAt\+2700,TickNow\(\)\+1200\)/);

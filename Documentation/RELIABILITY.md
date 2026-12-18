@@ -10,18 +10,18 @@
 
 2. **Cross-Browser & Cross-Window Activation Resilience**
    - Supports **Chrome, Edge, Brave, Opera, Vivaldi, Chromium** (`Chrome_WidgetWin_1`) and **Mozilla Firefox, LibreWolf, Zen, Waterfox** (`MozillaWindowClass`).
-   - `CompleteClickProof()` uses bounded `25 ms` activation retries (up to `260 ms` total from click release) so rapid clicks switching between different windows or browsers never drop silently.
+   - `CompleteClickProof()` uses crisp `10 ms` activation retries (up to `260 ms` total from click release), and `PendingShortcutContext()` honors the same `260 ms` activation window so rapid shortcuts immediately after clicking an inactive browser window queue cleanly and never drop.
    - `Extension/keyboard-bridge.js` normalizes browser-specific shortcut formatting (`normalizeShortcut()`) while strictly rejecting Bitwarden's `Ctrl+Shift+L`, `Ctrl+Shift+Y`, and `Ctrl+Shift+N`.
 
 3. **Process & COM/UIA Isolation**
    - No `IUIAutomation2` or COM calls ever run on the main AHK hook thread.
-   - All UIA recognition executes in an isolated `ProofWorker.exe` (**TabCopy PRO Companion Worker**) child process supervised by `ProofSupervisor.ahk` with a Windows Job Object (`KILL_ON_JOB_CLOSE`) and a hard deadline anchored to the original click release.
+   - All UIA recognition executes in an isolated `ProofWorker.exe` (**TabCopy PRO Companion Worker**) child process supervised by `ProofSupervisor.ahk` with a Windows Job Object (`KILL_ON_JOB_CLOSE`), `WM_POWERBROADCAST` sleep/resume self-healing, and zero-allocation `WarmUia` reuse across clicks.
 
-4. **Fast-Flow Latency Budget**
-   - Pre-warmed standby worker keeps UIA recognition under `< 1 ms` dispatch overhead (0% idle CPU, zero polling).
-   - `SendChord` dispatches immediately even while `Ctrl` is physically held down (4-event chord).
-   - `WaitClipboardFresh` waits cooperatively up to `350 ms` on rapid `Ctrl+V` after `Ctrl+C`/`Ctrl+X` to avoid stale-clipboard races without blind retries.
-   - Single-session `write-verify` in `clipboard.js` / `offscreen.js` verifies clipboard writes in one offscreen lifecycle (or direct `navigator.clipboard` read-back on Firefox).
+4. **Speed-of-Light Latency Budget**
+   - Pre-warmed standby worker keeps UIA recognition under `< 1 ms` dispatch overhead (0% idle CPU, zero polling) and survives rapid multi-select clicks (`< 250 ms`) without cold respawns.
+   - `SendChord` dispatches in `0 ms` even while `Ctrl` is physically held down (4-event chord).
+   - `WaitClipboardFresh` polls every `5 ms` (up to `700 ms` cooperative ceiling) so warm pastes fire in `0–5 ms` while idle MV3 service-worker wake-ups never fail.
+   - Parallelized `captureOrganization()`, `organizationMatches()`, and multi-group reconstruction keep 50-tab transfers fast; single-session `write-verify` verifies clipboard writes in one offscreen lifecycle (or direct `navigator.clipboard` read-back on Firefox).
 
 5. **Instant-Cut Safety Net (FIFO Recovery)**
    - Before `Ctrl+X` writes to the clipboard or closes any tab, the full tab list and group metadata are persisted to `chrome.storage.local` (`cutRecoveryV1`).

@@ -5,15 +5,21 @@
 ProofInit() {
     global ProofState := 0, StandbyWorker := 0, ProofStarts := 0, ProofWarmHits := 0, ProofTimeouts := 0, ProofFailures := 0
     OnMessage(0x4A,ProofResponse)
+    OnMessage(0x0218,ProofOnPowerBroadcast)
     OnExit(ProofExit)
-    SetTimer(ProofWarmup,-150)
+    SetTimer(ProofWarmup,-50)
+}
+ProofOnPowerBroadcast(wParam,*) {
+    ; Auto-heal standby worker after Windows sleep/hibernation with 0% idle CPU.
+    if wParam = 0x12 || wParam = 0x07
+        SetTimer(ProofWarmup,-150)
 }
 RecordProofFailure() {
     global ProofFailures
     ProofFailures += 1
 }
 ProofExit(*) {
-    ProofCancel(true)
+    ProofCancel(true,true)
     ProofStopStandby()
 }
 ProofStopStandby() {
@@ -79,7 +85,7 @@ ProofWarmup() {
         Critical("Off")
     }
 }
-ProofCancel(terminate := true) {
+ProofCancel(terminate := true, forceKill := false) {
     global ProofState, StandbyWorker
     if !IsSet(ProofState) || !IsObject(ProofState)
         return
@@ -88,12 +94,13 @@ ProofCancel(terminate := true) {
     if p.timer
         SetTimer(p.timer,0)
     if p.warm {
-        if terminate {
-            ; Cancelled mid-flight or timed out: terminate the wedged standby
-            ; worker so a subsequent click never waits behind a stale COM call.
+        if terminate && (forceKill || !p.HasOwnProp("startedAt") || TickNow()-p.startedAt >= 250) {
+            ; Timed out or wedged standby worker: terminate and re-warm quickly.
             ProofStopStandby()
-            SetTimer(ProofWarmup,-200)
+            SetTimer(ProofWarmup,-50)
         } else if IsObject(StandbyWorker) && StandbyWorker.pid = p.pid {
+            ; Rapid multi-click (e.g. Ctrl+Click multi-select): keep warm worker
+            ; alive; WorkerSeq + epoch gating drop any superseded response.
             StandbyWorker.busy := false
         }
         return
@@ -142,7 +149,7 @@ ProofStart(c,epoch,fixturePath := "") {
                 ProofCancel(true)
                 StandbyWorker.busy := true
                 targetHwnd := StandbyWorker.hwnd
-                ProofState := {warm:true,handle:StandbyWorker.handle,pid:StandbyWorker.pid,epoch:epoch,timer:0,job:0}
+                ProofState := {warm:true,handle:StandbyWorker.handle,pid:StandbyWorker.pid,epoch:epoch,startedAt:TickNow(),timer:0,job:0}
                 ProofState.timer := ProofDeadline.Bind(epoch)
                 SetTimer(ProofState.timer,-remaining)
             }
@@ -159,7 +166,7 @@ ProofStart(c,epoch,fixturePath := "") {
             Critical("On")
             try {
                 if IsObject(ProofState) && ProofState.epoch = epoch
-                    ProofCancel(true)
+                    ProofCancel(true,true)
                 else
                     ProofStopStandby()
             } finally {
@@ -198,11 +205,11 @@ ProofStart(c,epoch,fixturePath := "") {
         }
         ProofStarts += 1
         if fixturePath = "" && (!IsSet(StandbyWorker) || !IsObject(StandbyWorker))
-            SetTimer(ProofWarmup,-400)
+            SetTimer(ProofWarmup,-50)
         return true
     } catch {
         if adopted
-            ProofCancel(true)
+            ProofCancel(true,true)
         return false
     } finally {
         if !adopted {
@@ -223,7 +230,7 @@ ProofDeadline(epoch) {
         stillCurrent := ProofStillCurrent(epoch)
         if stillCurrent
             ProofTimeouts += 1
-        ProofCancel(true)
+        ProofCancel(true,true)
     } finally {
         Critical("Off")
     }

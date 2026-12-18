@@ -17,7 +17,7 @@ test('core click guard, hotkeys, UIA detector, and background command routing re
  assert.equal(hash(source.slice(source.indexOf('#HotIf IntentActive()'))),'a1188ac7330a5a62bd1d66e2d8283f4945b0ed394954c57c409cc93fdae329b6');
  const detector=normal('../AutoHotkey/TabStrip.ahk');
  assert.match(detector,/Abs\(c\.x-down\.x\) <= 10 && Abs\(c\.y-down\.y\) <= 10/);
- assert.match(detector,/DetectTabStrip\(c\) \{[\s\S]*DetectNativeTabFromRoot\(c,current\) \{/);
+ assert.match(detector,/DetectTabStrip\(c, warmUia := 0\) \{[\s\S]*DetectNativeTabFromRoot\(c,current,warmUia := 0\) \{/);
  const worker=normal('../Extension/background.js');
  const start=worker.indexOf('chrome.commands.onCommand.addListener('),end=worker.indexOf('chrome.runtime.onMessage.addListener(',start);
  const routing=worker.slice(start,end);
