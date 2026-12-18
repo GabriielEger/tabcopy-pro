@@ -70,11 +70,13 @@ try {
     if !A_IsCompiled && FileExist(A_ScriptDir "\TabCopy.ico")
         try TraySetIcon(A_ScriptDir "\TabCopy.ico")
     A_TrayMenu.Add("Ativar/desativar TabCopy", Toggle)
+    A_TrayMenu.Add("Iniciar com o Windows", ToggleStartup)
     A_TrayMenu.Add("Diagnóstico", ShowDiagnostic)
     A_TrayMenu.Add("Restabelecer captura (sem reiniciar)", RecoverHooks)
     A_TrayMenu.Add("Configurar atalhos internos", ConfigureShortcuts)
     A_TrayMenu.Add("Limpar calibrações", ResetRegions)
     A_TrayMenu.Add("Instruções", ShowHelp)
+    SyncStartupShortcut()
     Enabled := BridgeConfigValid
     A_IconTip := Enabled ? "TabCopy 0.10.0 — ativo" : "TabCopy 0.10.0 — configuração inválida"
     Ready := true
@@ -553,6 +555,53 @@ Toggle(*) {
     Enabled := !Enabled
     A_IconTip := Enabled ? "TabCopy 0.10.0 — ativo" : "TabCopy 0.10.0 — desativado"
     TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy")
+}
+StartupShortcutPath() {
+    return A_Startup "\TabCopy PRO.lnk"
+}
+StartupEnabled() {
+    global ConfigPath
+    try return Trim(IniRead(ConfigPath, "General", "StartWithWindows", "1")) != "0"
+    return true
+}
+ApplyStartupShortcut(on) {
+    lnk := StartupShortcutPath()
+    if on {
+        if A_IsCompiled {
+            target := A_ScriptFullPath, args := "", icon := A_ScriptFullPath
+        } else if FileExist(A_ScriptDir "\TabCopy.exe") {
+            target := A_ScriptDir "\TabCopy.exe", args := "", icon := target
+        } else {
+            target := A_AhkPath, args := '"' A_ScriptFullPath '"'
+            icon := FileExist(A_ScriptDir "\TabCopy.ico") ? A_ScriptDir "\TabCopy.ico" : ""
+        }
+        FileCreateShortcut(target, lnk, A_ScriptDir, args, "TabCopy PRO", icon)
+    } else if FileExist(lnk) {
+        FileDelete(lnk)
+    }
+}
+SyncStartupShortcut() {
+    on := StartupEnabled()
+    try ApplyStartupShortcut(on)
+    if on
+        A_TrayMenu.Check("Iniciar com o Windows")
+    else
+        A_TrayMenu.Uncheck("Iniciar com o Windows")
+}
+ToggleStartup(*) {
+    global ConfigPath
+    next := !StartupEnabled()
+    try {
+        IniWrite(next ? "1" : "0", ConfigPath, "General", "StartWithWindows")
+        ApplyStartupShortcut(next)
+        if next
+            A_TrayMenu.Check("Iniciar com o Windows")
+        else
+            A_TrayMenu.Uncheck("Iniciar com o Windows")
+        TrayTip(next ? "TabCopy PRO iniciará automaticamente com o Windows." : "Inicialização automática com o Windows desativada.", "TabCopy PRO")
+    } catch Error as e {
+        MsgBox("Não foi possível atualizar a inicialização automática: " e.Message, "TabCopy PRO", "Icon!")
+    }
 }
 ResetRegions(*) {
     global Regions, ConfigPath
