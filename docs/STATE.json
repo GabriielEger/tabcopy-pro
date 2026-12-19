@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "project": "tabcopy-pro",
+  "profile": "full-release",
+  "version": "1.1.4",
+  "last_released_tag": "v1.1.4",
+  "runtime_platform": "cross-platform",
+  "active_gates": [
+    "tests",
+    "privacy_audit",
+    "eol_check",
+    "version_sync",
+    "packager_sha256"
+  ]
+}
