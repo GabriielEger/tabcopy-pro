@@ -6,21 +6,32 @@ desktop.ini
 .idea/
 Microsoft/
 
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
 # Runtime local / configurações por máquina e executáveis compilados localmente
 AutoHotkey/TabCopy.ini
 AutoHotkey/Keyboard.ini
 AutoHotkey/*.exe
 *.log
+*.tmp
+*.bak
 
-# Node & Python
+# Node, Python & Build Artifacts
 node_modules/
 __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+bin/
+obj/
+TestResults/
 
 # Builds / Releases empacotadas
 dist/
+release/
 releases/
 *.zip
 *.sha256
