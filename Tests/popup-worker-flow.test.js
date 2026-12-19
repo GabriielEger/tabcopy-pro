@@ -24,7 +24,7 @@ test('popup initializes buttons, uses same worker actions for clicks and Ctrl ke
   windows:{getCurrent:async()=>({id:44,type:'normal'})},
   tabs:{query:async()=>[{id:10},{id:11}],onHighlighted:{addListener:()=>{}}},
   commands:{getAll:async()=>Object.entries(BINDINGS).map(([name,shortcut])=>({name,shortcut}))},
-  storage:{session:{get:async()=>({})},local:{get:async()=>({cutRecoveryV1:[{id:'saved',at:1,state:'closed',records:[{url:'file:///C:/example.pdf'}]}]})},onChanged:{addListener:()=>{}}},
+  storage:{session:{get:async()=>({})},local:{get:async()=>({proPrefsV1:{lang:'pt-BR'},cutRecoveryV1:[{id:'saved',at:1,state:'closed',records:[{url:'file:///C:/example.pdf'}]}]})},onChanged:{addListener:()=>{}}},
   runtime:{sendMessage:async m=>{sent.push(m);return {ok:true,message:'Concluído'};}}
  };
  try{
