@@ -1,30 +1,67 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
   pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  hygiene:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LANG: en_US.UTF-8
+      LC_ALL: C.UTF-8
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Run repository hygiene, privacy & version-sync audit
+        run: python3 -B Tools/Audit-Repo.py
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LANG: en_US.UTF-8
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Run automated test suite
         run: npm test
 
-      - name: Verify universal release packager
-        run: python3 -B Tools/Build-Release.py
+      - name: Verify universal release packager & SHA-256 checksums
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/tabcopy-dist"
+          trap 'rm -rf "${OUT_DIR}"' EXIT
+          python3 -B Tools/Build-Release.py --out-dir "${OUT_DIR}"
+          (cd "${OUT_DIR}" && sha256sum -c TabCopy-PRO-*-SHA256SUMS.txt)

@@ -11,19 +11,29 @@ on:
       - '.github/workflows/sync-releases.yml'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: sync-releases-${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   sync-releases:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      LANG: en_US.UTF-8
+      LC_ALL: C.UTF-8
     steps:
       - name: Checkout full repository and tags
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
