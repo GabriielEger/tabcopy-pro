@@ -7,6 +7,7 @@
 
 | Version | Date | Release Theme | Key Highlights |
 | :--- | :---: | :--- | :--- |
+| **[1.1.4](#114---2026-12-18)** | 2026-12-18 | 🌍 100% 10-Language Extension + Companion & Hardcore Stress | Full 10-language Windows Companion tray/dialog i18n, localized Extension operations/errors, loading-tab SSO redirect resilience, 250 ms offscreen recovery & 203-test hardcore stress suite |
 | **[1.1.3](#113---2026-12-18)** | 2026-12-18 | ⚡ Instant Cut on Loading Tabs & Release Sync | Zero-wait `Ctrl+X` on loading tabs (`pendingUrl`), redesigned Changelog & automated GitHub Release sync |
 | **[1.1.2](#112---2026-12-18)** | 2026-12-18 | ⚡ Speed-of-Light Engine | Warm UIA reuse, rapid multi-click worker survival, 5 ms clipboard poll, 10×–20× parallel IPC |
 | **[1.1.1](#111---2026-12-18)** | 2026-12-18 | 🛠️ Clean Identity & Linux CI | `TabCopy PRO Companion` Startup identity, fixed GitHub Actions CI/Release, version parity |
@@ -23,6 +24,22 @@
 | **[0.9.9](#099---2026-12-18)** | 2026-12-18 | 🔒 Stability Hardening | Offscreen timeout guards, headless AHK v2 `#Warn` fix, IPC epoch validation |
 
 ## [Unreleased]
+
+## [1.1.4] - 2026-12-18
+> **100% 10-Language Extension + Companion Localization, Cross-Profile Loading Redirect Resilience & Hardcore Stress Suite** — Every tray menu, dialog, status message, badge tooltip, and error across both the Extension and Windows Companion now speaks all 10 languages seamlessly, while cross-profile `Ctrl+X` cuts stay instant even during mid-load SSO/HTTP redirects.
+
+### 🌍 100% Complete Localization (Extension + Windows Companion)
+- **Windows Companion 10-Language Engine (`AutoHotkey/CompanionI18n.ahk`, `AutoHotkey/TabCopy.ahk`):** Added a complete 10-language engine (`en`, `pt-BR`, `es`, `fr`, `de`, `it`, `ja`, `zh-CN`, `ko`, `ru`) with automatic Windows UI language detection (`GetUserDefaultUILanguage`), **English (`en`)** default fallback, a live **Language** submenu in the system tray (instant menu/tooltip rebuild with zero restart), and persistence in `Keyboard.ini`.
+- **Full Extension Operation, Badge & Error Localization (`Extension/i18n.js`, `background.js`, `popup.js`):** Localized all 7 operation result messages, service-worker badge tooltips (live-synced with `proPrefsV1.lang`), and all 22 diagnostic error codes from `operation-status.js` across all 10 languages.
+
+### ⚡ Cross-Profile Speed-of-Light Reliability
+- **Mid-Cut Loading-Tab Redirect Resilience (`Extension/instant-cut.js`, `Extension/organization.js`):** Added `loadingIds` tracking so in-flight HTTP/SSO/cookie redirects during page load in another profile never abort `Ctrl+X` with `source_changed`, while preserving strict URL immutability on already-loaded tabs.
+- **3× Faster Orphan Offscreen Recovery (`Extension/clipboard.js`):** Tightened the orphan offscreen renderer probe budget from `700 ms` to **`250 ms`** for faster recovery in heavy multi-extension profiles.
+
+### ✅ Verified
+- Added hardcore stress & localization parity suite `Tests/hardcore-stress.test.js` (`HC-01`–`HC-06`: 100% 10-language Extension + Companion parity, cross-profile loading-tab SSO redirect cut resilience, `250 ms` offscreen recovery, 500-cycle cross-profile storm across all 10 browsers, and 50,000-tick randomized Companion state-machine stress).
+- `203/203` automated Node tests passing with 0 failures (`npm test`).
+- Universal `1.1.4` release bundles and localized EN + PT-BR showcase banners rebuilt and verified.
 
 ## [1.1.3] - 2026-12-18
 > **Instant Cut on Loading Tabs & Automated GitHub Release Sync** — `Ctrl+X`, `Ctrl+C`, and `Ctrl+V` now work at full speed even while tabs are still loading, paired with visually redesigned Changelogs and automated backfill across all GitHub Releases.

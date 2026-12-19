@@ -1,6 +1,6 @@
 // Each service-worker generation owns its lock. A surviving renderer is not
 // proof that its message listener is ready: verify it before any clipboard IO.
-export function createClipboard({probeMs=700, directClipboard=null}={}) {
+export function createClipboard({probeMs=250, directClipboard=null}={}) {
   let inUse=false;
   const fn = async function clipboard(operation,text,api=chrome,log=console) {
     if (!['read','write','write-verify'].includes(operation)) throw Error('Operação inválida.');

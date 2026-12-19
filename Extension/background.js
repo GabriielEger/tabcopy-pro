@@ -10,11 +10,32 @@ import {singleFlight} from './single-flight.js';
 import {captureExportSnapshot} from './export-snapshot.js';
 import {formatExport} from './export-formats.js';
 import {parseImportText} from './import-parser.js';
+import {t,tError,formatOperationResult,resolveLang} from './i18n.js';
 
 const clipboard=createClipboard();
 const writeDiagnostic=diagnosticWriter(values=>chrome.storage.session.set(values));
 const workerStarted=performance.now();
 const cuts=instantCuts(chrome,clipboard);
+
+let activeLang=resolveLang('auto');
+void chrome.storage?.local?.get?.('proPrefsV1')?.then?.(res=>{
+  if(typeof res?.proPrefsV1?.lang==='string')activeLang=resolveLang(res.proPrefsV1.lang);
+}).catch?.(()=>{});
+chrome.storage?.onChanged?.addListener?.((changes,area)=>{
+  if(area==='local'&&changes.proPrefsV1){
+    const next=changes.proPrefsV1.newValue?.lang;
+    activeLang=resolveLang(typeof next==='string'?next:'auto');
+  }
+});
+
+function extractMeta(operation,message){
+  const raw=String(message||'');
+  const numMatch=raw.match(/(\d+)/);
+  const count=numMatch?Number(numMatch[1]):0;
+  const grpMatch=operation==='import-open'?raw.match(/(\d+)\s+grupo/i):null;
+  const groupCount=grpMatch?Number(grpMatch[1]):0;
+  return {op:operation,count,groupCount};
+}
 
 function reportCopy(code){writeDiagnostic('lastCopyOutcome',{code,at:Date.now()});}
 
@@ -105,16 +126,19 @@ let activeOperation = null;
 const runSingle = singleFlight(async (operation,windowId,payload)=>{
   activeOperation = operation;
   const start = performance.now();
-  badge('…','Operação em andamento','#555555');
+  badge('…',t('opBadgeBusy',null,activeLang),'#555555');
   let result;
   try {
-    const message = await execute(operation,windowId,payload);
+    const rawMessage = await execute(operation,windowId,payload);
+    const meta = extractMeta(operation,rawMessage);
+    const message = formatOperationResult(meta,activeLang) || rawMessage;
     badge('OK',message,'#176b39');
-    result = {ok:true,message};
+    result = {ok:true,message,meta};
   } catch(e) {
-    const message = e instanceof SyntaxError ? 'Pacote JSON inválido.' : (e.message || 'Operação falhou.');
+    const code = operationCode(e);
+    const message = code !== 'unknown' ? tError(code,activeLang) : (e instanceof SyntaxError ? tError('clipboard_invalid',activeLang) : (e.message || tError('unknown',activeLang)));
     badge('!',message,'#a52a2a');
-    result = {ok:false,message,code:operationCode(e)};
+    result = {ok:false,message,code};
   } finally {
     activeOperation = null;
   }

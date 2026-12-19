@@ -1,7 +1,7 @@
 ﻿;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Companion
 ;@Ahk2Exe-SetCompanyName TabCopy PRO
-;@Ahk2Exe-SetVersion 1.1.3.0
+;@Ahk2Exe-SetVersion 1.1.4.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -14,6 +14,8 @@ Ready := false
 Enabled := false
 Regions := Map()
 ConfigPath := A_ScriptDir "\TabCopy.ini"
+CompanionLangPref := "auto"
+CompanionLang := "en"
 ArmedClick := 0
 ResolvingClick := 0
 PendingCommand := 0
@@ -44,18 +46,19 @@ SourceClipboardSeq := -1
 try {
     SelfTest()
 } catch Error as e {
-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.3", "Iconx")
+    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.4", "Iconx")
     ExitApp(1)
 }
 if A_Args.Length = 1 && A_Args[1] = "--self-test"
     ExitApp(0)
 
 try {
+    InitConfig()
+    CompanionInitLang()
     if OtherTabCopyRunning() {
-        MsgBox("Outra instância do TabCopy está aberta. Encerre a versão anterior pela bandeja e execute novamente este lançador.", "TabCopy 1.1.3", "Icon!")
+        MsgBox(CT("otherInstance"), "TabCopy 1.1.4", "Icon!")
         ExitApp(2)
     }
-    InitConfig()
     CopyLetter := ReadLetter("Copy", "K")
     PasteLetter := ReadLetter("Paste", "U")
     CutLetter := ReadLetter("Cut", "X")
@@ -70,28 +73,22 @@ try {
     ProofInit()
     if !A_IsCompiled && FileExist(A_ScriptDir "\TabCopy.ico")
         try TraySetIcon(A_ScriptDir "\TabCopy.ico")
-    A_TrayMenu.Add("Ativar/desativar TabCopy", Toggle)
-    A_TrayMenu.Add("Iniciar com o Windows", ToggleStartup)
-    A_TrayMenu.Add("Diagnóstico", ShowDiagnostic)
-    A_TrayMenu.Add("Restabelecer captura (sem reiniciar)", RecoverHooks)
-    A_TrayMenu.Add("Configurar atalhos internos", ConfigureShortcuts)
-    A_TrayMenu.Add("Limpar calibrações", ResetRegions)
-    A_TrayMenu.Add("Instruções", ShowHelp)
-    SyncStartupShortcut()
     Enabled := BridgeConfigValid
-    A_IconTip := Enabled ? "TabCopy 1.1.3 — ativo" : "TabCopy 1.1.3 — configuração inválida"
+    RebuildTrayMenu()
+    SyncStartupShortcut()
+    UpdateIconTip()
     Ready := true
     if !BridgeConfigValid
-        MsgBox("A configuração Keyboard.ini (ou TabCopy.ini legado) contém letras incompatíveis ou repetidas. O envio foi desativado. Na bandeja, configure os registros internos de acordo com o Chrome. Não use L, Y ou N, reservados pelo Bitwarden.", "TabCopy 1.1.3", "Icon!")
+        MsgBox(CT("badConfig"), "TabCopy 1.1.4", "Icon!")
 } catch Error as e {
     Ready := false
     Enabled := false
-    MsgBox("Inicialização TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.3", "Iconx")
+    MsgBox("TabCopy startup failed: " e.Message "`nLine: " e.Line, "TabCopy 1.1.4", "Iconx")
     ExitApp(1)
 }
 ; Notification is optional and must not prevent startup.
 if Enabled
-    try TrayTip("Script ativo. Clique nas abas ou na área vazia da barra; Ctrl+C/V/X em até 3 s. Calibração somente se necessário.", "TabCopy 1.1.3")
+    try TrayTip(CT("startupReady"), "TabCopy 1.1.4")
 
 IsSupportedBrowserWindow(hwnd) {
     if !hwnd
@@ -209,9 +206,57 @@ PhysicalClientGeometry(hwnd) {
             Critical("Off")
     }
 }
+#Include %A_ScriptDir%\CompanionI18n.ahk
 #Include %A_ScriptDir%\TabStrip.ahk
 #Include %A_ScriptDir%\ProofWire.ahk
 #Include %A_ScriptDir%\ProofSupervisor.ahk
+UpdateIconTip() {
+    global Enabled, BridgeConfigValid
+    A_IconTip := !BridgeConfigValid ? "TabCopy 1.1.4 — " CT("tipInvalid") : Enabled ? "TabCopy 1.1.4 — " CT("tipActive") : "TabCopy 1.1.4 — " CT("tipDisabled")
+}
+RebuildTrayMenu() {
+    global CompanionLangPref
+    A_TrayMenu.Delete()
+    A_TrayMenu.Add(CT("menuToggle"), Toggle)
+    A_TrayMenu.Add(CT("menuStartup"), ToggleStartup)
+    if StartupEnabled()
+        A_TrayMenu.Check(CT("menuStartup"))
+    langMenu := Menu()
+    langMenu.Add(CT("menuLangAuto"), SelectLanguage.Bind("auto"))
+    if CompanionLangPref = "auto"
+        langMenu.Check(CT("menuLangAuto"))
+    langMenu.Add()
+    for item in CompanionSupportedLangs() {
+        if item.featured {
+            langMenu.Add(item.label, SelectLanguage.Bind(item.code))
+            if CompanionLangPref = item.code
+                langMenu.Check(item.label)
+        }
+    }
+    langMenu.Add()
+    for item in CompanionSupportedLangs() {
+        if !item.featured {
+            langMenu.Add(item.label, SelectLanguage.Bind(item.code))
+            if CompanionLangPref = item.code
+                langMenu.Check(item.label)
+        }
+    }
+    A_TrayMenu.Add(CT("menuLang"), langMenu)
+    A_TrayMenu.Add()
+    A_TrayMenu.Add(CT("menuDiag"), ShowDiagnostic)
+    A_TrayMenu.Add(CT("menuRecover"), RecoverHooks)
+    A_TrayMenu.Add(CT("menuShortcuts"), ConfigureShortcuts)
+    A_TrayMenu.Add(CT("menuReset"), ResetRegions)
+    A_TrayMenu.Add(CT("menuHelp"), ShowHelp)
+    A_TrayMenu.Add()
+    A_TrayMenu.Add(CT("menuExit"), (*) => ExitApp(0))
+}
+SelectLanguage(code, *) {
+    CompanionSetLang(code)
+    RebuildTrayMenu()
+    UpdateIconTip()
+    try TrayTip(CT("langChanged"), "TabCopy PRO Companion")
+}
 ; Cheap geometric prefilter only. Never call UI Automation inside #HotIf.
 IsTabStripCandidate(c) {
     ; Supports horizontal top tab strip (Chrome/Edge/Brave/Opera/Vivaldi)
@@ -222,24 +267,24 @@ IsTabStripCandidate(c) {
 Calibrate() {
     global Regions, Enabled, ConfigPath, LastDetection, BridgeConfigValid
     if !BridgeConfigValid {
-        MsgBox("Corrija os registros internos antes de reativar o TabCopy.", "TabCopy")
+        MsgBox(CT("fixConfigFirst"), "TabCopy PRO")
         return
     }
     c := Context()
     if !c || c.y < 7 || c.y > 55 || c.x < 40 || c.x > c.w-100 {
-        MsgBox("Calibração opcional: posicione o cursor no centro de uma aba em uma janela normal.", "TabCopy")
+        MsgBox(CT("calibrateHint"), "TabCopy PRO")
         return
     }
     ClearIntent()
     Regions[c.key] := c.y
     try IniWrite(Round(c.y,2), ConfigPath, "Regions", c.key)
     catch {
-        TrayTip("Calibração disponível apenas nesta sessão; não foi possível salvar.", "TabCopy")
+        TrayTip(CT("calibrateSessionOnly"), "TabCopy PRO")
     }
     Enabled := true
-    LastDetection := "Contingência manual configurada."
-    A_IconTip := "TabCopy 1.1.3 — ativo"
-    TrayTip("Calibração opcional salva quando possível. Clique nas abas ou na área vazia da barra antes de Ctrl+C/V/X.", "TabCopy")
+    LastDetection := "manual-calibrated"
+    UpdateIconTip()
+    TrayTip(CT("calibrateSaved"), "TabCopy PRO")
 }
 ; Only a completed left-click in a recognized or explicitly calibrated strip arms one operation.
 ; Hovering alone does not arm. Every other click clears the previous intent.
@@ -567,13 +612,13 @@ MouseUpNeeded() {
 Toggle(*) {
     global Enabled, Regions, BridgeConfigValid
     if !BridgeConfigValid {
-        MsgBox("Corrija os registros internos na bandeja antes de reativar.", "TabCopy")
+        MsgBox(CT("fixConfigFirst"), "TabCopy PRO")
         return
     }
     ClearIntent()
     Enabled := !Enabled
-    A_IconTip := Enabled ? "TabCopy 1.1.3 — ativo" : "TabCopy 1.1.3 — desativado"
-    TrayTip(Enabled ? "Ativo com detecção automática." : "Atalhos convencionais restaurados.", "TabCopy PRO Companion")
+    UpdateIconTip()
+    TrayTip(Enabled ? CT("toggleOn") : CT("toggleOff"), "TabCopy PRO Companion")
 }
 StartupShortcutPath() {
     return A_Startup "\TabCopy PRO Companion.lnk"
@@ -608,10 +653,12 @@ ApplyStartupShortcut(on) {
 SyncStartupShortcut() {
     on := StartupEnabled()
     try ApplyStartupShortcut(on)
-    if on
-        A_TrayMenu.Check("Iniciar com o Windows")
-    else
-        A_TrayMenu.Uncheck("Iniciar com o Windows")
+    try {
+        if on
+            A_TrayMenu.Check(CT("menuStartup"))
+        else
+            A_TrayMenu.Uncheck(CT("menuStartup"))
+    }
 }
 ToggleStartup(*) {
     global ConfigPath
@@ -619,13 +666,10 @@ ToggleStartup(*) {
     try {
         IniWrite(next ? "1" : "0", ConfigPath, "General", "StartWithWindows")
         ApplyStartupShortcut(next)
-        if next
-            A_TrayMenu.Check("Iniciar com o Windows")
-        else
-            A_TrayMenu.Uncheck("Iniciar com o Windows")
-        TrayTip(next ? "TabCopy PRO iniciará automaticamente com o Windows." : "Inicialização automática com o Windows desativada.", "TabCopy PRO")
+        SyncStartupShortcut()
+        TrayTip(next ? CT("startupOn") : CT("startupOff"), "TabCopy PRO Companion")
     } catch Error as e {
-        MsgBox("Não foi possível atualizar a inicialização automática: " e.Message, "TabCopy PRO", "Icon!")
+        MsgBox(CT("startupErr") e.Message, "TabCopy PRO Companion", "Icon!")
     }
 }
 ResetRegions(*) {
@@ -634,9 +678,9 @@ ResetRegions(*) {
     Regions.Clear()
     try {
         IniDelete(ConfigPath, "Regions")
-        TrayTip("Calibrações removidas; detecção automática disponível.", "TabCopy")
+        TrayTip(CT("resetDone"), "TabCopy PRO Companion")
     } catch {
-        TrayTip("Calibrações limpas nesta sessão. Confira a configuração local Keyboard.ini se reaparecerem.", "TabCopy")
+        TrayTip(CT("resetSessionOnly"), "TabCopy PRO Companion")
     }
 }
 ; Startup-only check across extracted folders; never closes an existing process.
@@ -678,23 +722,23 @@ ReadLetter(name, fallback) {
 }
 ConfigureShortcuts(*) {
     global CopyLetter, PasteLetter, CutLetter, Enabled, ConfigPath, BridgeConfigValid
-    a := InputBox("Letra do comando de copiar (Ctrl+Shift+letra).", "TabCopy", "w420", CopyLetter)
+    a := InputBox(CT("inputCopy"), "TabCopy PRO", "w420", CopyLetter)
     if a.Result != "OK"
         return
-    b := InputBox("Letra do comando de colar (Ctrl+Shift+letra).", "TabCopy", "w420", PasteLetter)
+    b := InputBox(CT("inputPaste"), "TabCopy PRO", "w420", PasteLetter)
     if b.Result != "OK"
         return
-    cutInput := InputBox("Letra do comando de recortar (Ctrl+Shift+letra).", "TabCopy", "w420", CutLetter)
+    cutInput := InputBox(CT("inputCut"), "TabCopy PRO", "w420", CutLetter)
     if cutInput.Result != "OK"
         return
     x := StrUpper(Trim(a.Value)), y := StrUpper(Trim(b.Value)), z := StrUpper(Trim(cutInput.Value))
     if !BridgeLettersAllowed(x,y,z) {
-        MsgBox("Use três letras diferentes de A a Z, exceto L, Y e N (Bitwarden). Confira se não são usadas por outras extensões ou pelo Chrome.", "TabCopy")
+        MsgBox(CT("lettersInvalid"), "TabCopy PRO")
         return
     }
     ClearIntent()
     Enabled := false
-    A_IconTip := "TabCopy 1.1.3 — desativado"
+    UpdateIconTip()
     CopyLetter := x, PasteLetter := y, CutLetter := z
     BridgeConfigValid := true
     try {
@@ -702,9 +746,9 @@ ConfigureShortcuts(*) {
         IniWrite(y, ConfigPath, "Shortcuts", "Paste")
         IniWrite(z, ConfigPath, "Shortcuts", "Cut")
     } catch {
-        MsgBox("Configuração aplicada apenas nesta sessão.", "TabCopy")
+        MsgBox(CT("shortcutsSessionOnly"), "TabCopy PRO")
     }
-    MsgBox("Configuração aplicada. Confira no Chrome as mesmas três letras para copiar, colar e recortar, em todos os perfis; só então reative o TabCopy na bandeja.", "TabCopy")
+    MsgBox(CT("shortcutsApplied"), "TabCopy PRO")
 }
 ; Raw Win32 INPUT ABI: x64=40 bytes / union offset 8; x86=28 / offset 4.
 ; One batch, no automatic retry (could otherwise duplicate tabs).
@@ -948,7 +992,7 @@ Dispatch(operation, key, expectedEpoch := 0) {
         if operation = "paste" {
             if !WaitClipboardFresh(SourceClipboardSeq, hwnd, 700) {
                 RecordOperation(key, "paste | cancelado: clipboard ainda não confirmado")
-                TrayTip("Aguarde a confirmação da origem e clique na barra do destino para colar novamente. Nada foi reenviado.", "TabCopy")
+                TrayTip(CT("waitClipboard"), "TabCopy PRO")
                 return
             }
             if CancelDispatch || BrowserHwnd() != hwnd {
@@ -967,7 +1011,7 @@ Dispatch(operation, key, expectedEpoch := 0) {
             ; known unchanged packet after a captured C/X; no retry or poll.
             if !before || !after || !SourceClipboardReady(SourceClipboardSeq,after) || before != after {
                 RecordOperation(key, "paste | cancelado: clipboard ainda não confirmado ou alterado")
-                TrayTip("Aguarde a confirmação da origem e clique na barra do destino para colar novamente. Nada foi reenviado.", "TabCopy")
+                TrayTip(CT("waitClipboard"), "TabCopy PRO")
                 return
             }
         }
@@ -1007,10 +1051,10 @@ Dispatch(operation, key, expectedEpoch := 0) {
         result := SendChord(letter)
         RecordOperation(key, operation " | TabCopy | SendInput " result.sent "/" result.expected " | erro Win32 " result.error)
         if result.sent != result.expected
-            TrayTip("Envio incompleto. Consulte Diagnóstico. Não houve reenvio automático.", "TabCopy")
+            TrayTip(CT("incompleteSend"), "TabCopy PRO")
     } catch Error as e {
         RecordOperation(key, operation " | falha local: " Type(e))
-        TrayTip("Falha local. Consulte Diagnóstico.", "TabCopy")
+        TrayTip(CT("localError"), "TabCopy PRO")
     } finally {
         ; A fast subsequent shortcut must not observe Busy=false before the
         ; old target and key are cleared, or lose its newly published target.
@@ -1024,17 +1068,20 @@ Dispatch(operation, key, expectedEpoch := 0) {
         }
     }
 }
+YesNoText(v) {
+    return v ? CT("yes") : CT("no")
+}
 ShowDiagnostic(*) {
-    global Enabled, Regions, LastDispatch, CopyLetter, PasteLetter, CutLetter, ArmedHwnd, LastDetection, OperationLog, RecentOperations, BridgeConfigValid, ProofStarts, ProofWarmHits, ProofTimeouts, ProofFailures
+    global Enabled, Regions, LastDispatch, CopyLetter, PasteLetter, CutLetter, ArmedHwnd, LastDetection, OperationLog, RecentOperations, BridgeConfigValid, ProofStarts, ProofWarmHits, ProofTimeouts, ProofFailures, CompanionLang
     recent := ""
     for entry in RecentOperations
         recent .= entry "`n"
     c := Context()
-    contextText := c ? "Navegador reconhecido; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrado: " (Regions.Has(c.key) ? "sim" : "não") " | intenção de teclado: " (TabIntent() ? "sim" : "não") : "Cursor não está na janela do navegador ativa (normal se abriu pelo menu)."
-    MsgBox("AHK " A_AhkVersion " | TabCopy PRO 1.1.3`nAtivo: " (Enabled ? "sim" : "não") " | Intenção ativa: " (IntentActive() ? "sim" : "não") " | Regiões: " Regions.Count "`nProvas isoladas: " ProofStarts " (aquecidas: " ProofWarmHits ") | timeouts: " ProofTimeouts " | falhas de início: " ProofFailures "`nConfiguração: " (BridgeConfigValid ? "válida" : "inválida; desativado") "`nRegistros técnicos — não usar diretamente:`nCopiar: Ctrl+Shift+" CopyLetter " | Colar: Ctrl+Shift+" PasteLetter " | Recortar: Ctrl+Shift+" CutLetter "`n" contextText "`nDetecção: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`nCompare o horário com o último comando no popup. 4/4 ou 6/6 significa eventos inseridos.`n`nÚltimos eventos (memória da sessão):`n" recent, "TabCopy PRO diagnóstico")
+    contextText := c ? "Browser OK; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrated: " YesNoText(Regions.Has(c.key)) " | intent: " YesNoText(TabIntent()) : "Cursor outside active browser window."
+    MsgBox("AHK " A_AhkVersion " | TabCopy PRO 1.1.4 (" CompanionLang ")`nActive: " YesNoText(Enabled) " | Intent: " YesNoText(IntentActive()) " | Regions: " Regions.Count "`nProofs: " ProofStarts " (warm: " ProofWarmHits ") | timeouts: " ProofTimeouts " | failures: " ProofFailures "`nConfig: " (BridgeConfigValid ? CT("valid") : CT("invalidDisabled")) "`nShortcuts: Copy Ctrl+Shift+" CopyLetter " | Paste Ctrl+Shift+" PasteLetter " | Cut Ctrl+Shift+" CutLetter "`n" contextText "`nDetection: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`n`nRecent:`n" recent, CT("diagTitle"))
 }
 ShowHelp(*) {
-    MsgBox("Clique/selecione abas e use Ctrl+C; no destino clique numa aba ou na área vazia reconhecida da barra e use Ctrl+V. Detecção automática; Ctrl+Alt+T é contingência opcional. Solte as teclas antes de ativar outra janela. Cada clique válido habilita uma única operação em até 3 segundos, independentemente da posição do cursor, enquanto a janela clicada continuar ativa.`nClique fora da barra, use outra ação invalidante ou aguarde a expiração para voltar à edição normal. Após 3 s, mesmo com o cursor sobre a barra, é necessário novo clique. Se a origem ainda não publicou o clipboard, confira a confirmação antes de colar novamente. Ctrl+X contextual salva a recuperação local e fecha as abas selecionadas imediatamente; Ctrl+V abre no destino sem fechar outras abas. Confira o popup para recuperação. Fora da intenção contextual, Ctrl+X permanece nativo. Diagnóstico e opções na bandeja. A contingência salva só é usada se a detecção automática estiver inicialmente indisponível; é específica por monitor, DPI e modo.", "TabCopy")
+    MsgBox(CT("helpBody"), "TabCopy PRO Companion")
 }
 RecoverHooks(*) {
     global LastDetection
@@ -1044,11 +1091,11 @@ RecoverHooks(*) {
     try {
         InstallKeybdHook(true,true)
         InstallMouseHook(true,true)
-        LastDetection := "captura local reinstalada a pedido"
-        TrayTip("Captura reinstalada. Faça um novo clique válido; nenhum comando foi repetido.", "TabCopy")
+        LastDetection := "capture-reinstalled"
+        TrayTip(CT("hooksOk"), "TabCopy PRO Companion")
     } catch {
-        LastDetection := "falha na reinstalação solicitada"
-        TrayTip("Não foi possível restabelecer a captura. Encerre e inicie o TabCopy.", "TabCopy")
+        LastDetection := "capture-reinstall-failed"
+        TrayTip(CT("hooksFail"), "TabCopy PRO Companion")
     }
 }
 #HotIf IntentActive()

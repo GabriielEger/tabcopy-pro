@@ -8,7 +8,8 @@ const manifest=JSON.parse(readFileSync(new URL('../Extension/manifest.json',impo
 const section=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)+a.length));
 test('static: automatic mode starts enabled with no required regions',()=>{
  const ver=manifest.version.replace(/\./g,'\\.');
- assert.match(s,new RegExp(`Enabled := BridgeConfigValid\\s*A_IconTip := Enabled \\? "TabCopy ${ver} — ativo"`));
+ assert.match(s,/Enabled := BridgeConfigValid[\s\S]*UpdateIconTip\(\)/);
+ assert.match(s,new RegExp(`"TabCopy ${ver} — "`));
  assert.doesNotMatch(section('Toggle(*) {','ResetRegions(*) {'),/!Regions.Count/);
  assert.match(section('ResetRegions(*) {','IsTabCopyWindowTitle(title) {'),/IniDelete\(ConfigPath, "Regions"\)/);
 });

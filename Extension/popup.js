@@ -1,7 +1,6 @@
-import {operationMessage} from './operation-status.js';
 import {bindingStatus} from './keyboard-bridge.js';
 import {popupOperation} from './popup-keyboard.js';
-import {resolveLang, t, applyI18nToDocument} from './i18n.js';
+import {resolveLang, t, tError, formatOperationResult, applyI18nToDocument} from './i18n.js';
 
 const $=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll('button[data-command]')];
@@ -35,12 +34,20 @@ async function refreshSelection(){
     $('file-access').hidden=!hasFile||!!await chrome.extension?.isAllowedFileSchemeAccess?.();
   }catch{$('selection-count').textContent=tr('currentWindow');$('file-access').hidden=true;}
 }
+function localizeWorkerResult(result,fallback){
+  if(result?.ok){
+    if(result.meta)return formatOperationResult(result.meta,currentLang)||result.message||fallback;
+    return result.message||fallback;
+  }
+  if(result?.code&&result.code!=='unknown')return tError(result.code,currentLang);
+  return result?.message||fallback;
+}
 async function perform(operation,confirmedId=null,confirmed=false){
   if(busy||windowId===null)return;
   busy=true;updateControls();showStatus(tr('statusBusy'),'busy');
   try{
     const result=await chrome.runtime.sendMessage({target:'worker',operation,windowId,confirmedId,confirmed});
-    showStatus(result?.message||tr('statusUnconfirmed'),result?.ok?'success':'error');
+    showStatus(localizeWorkerResult(result,tr('statusUnconfirmed')),result?.ok?'success':'error');
   }catch{showStatus(tr('statusUnconfirmedCheck'),'error');}
   finally{
     try{await Promise.all([refreshSelection(),refreshRecovery()]);}
@@ -350,7 +357,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
     showExportStatus(tr('exportCopying'),'busy');
     try{
       const res=await chrome.runtime.sendMessage({target:'worker',operation:'export-copy',windowId,options:exportOptions()});
-      showExportStatus(res?.message||tr('exportErrCopy'),res?.ok?'success':'error');
+      showExportStatus(localizeWorkerResult(res,tr('exportErrCopy')),res?.ok?'success':'error');
     }catch{showExportStatus(tr('exportErrCopy'),'error');}
     finally{exportBusy=false;updateExportButtons();}
   });
@@ -384,7 +391,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
     showImportStatus(tr('importOpening'),'busy');
     try{
       const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-open',windowId,confirmed:true,options:{text:importInput.value,dedup:Boolean(importDedup?.checked)}});
-      showImportStatus(res?.message||tr('importErrOpen'),res?.ok?'success':'error');
+      showImportStatus(localizeWorkerResult(res,tr('importErrOpen')),res?.ok?'success':'error');
     }catch{showImportStatus(tr('importErrOpen'),'error');}
     finally{importBusy=false;updateImportControls();}
   });
@@ -396,10 +403,10 @@ async function refreshDiagnostics(initial=false){
     const time=c?new Date(c.at).toLocaleTimeString():'';
     const act=c?actionName(c.operation):'';
     $('diagnostic').textContent=c?(c.ok===false?tr('lastActionFail',{action:act,time}):tr('lastActionOk',{action:act,time})):'';
-    const copyMsg=copy&&copy.code!=='copied'&&copy.code!=='pasted'?(operationMessage(copy.code)||''):'';
+    const copyMsg=copy&&copy.code!=='copied'&&copy.code!=='pasted'?tError(copy.code,currentLang):'';
     $('copy-outcome').textContent=copyMsg;
     if(initial&&c&&c.ok!==null&&!busy&&Date.now()-c.at<15000){
-      showStatus(c.ok?tr('statusDone',{action:act}):`${act}: ${operationMessage(c.code)||tr('statusUnconfirmedCheck')}`,c.ok?'success':'error');
+      showStatus(c.ok?tr('statusDone',{action:act}):`${act}: ${c.code?tError(c.code,currentLang):tr('statusUnconfirmedCheck')}`,c.ok?'success':'error');
     }
   }catch{$('diagnostic').textContent='';}
 }

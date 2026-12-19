@@ -47,7 +47,7 @@ export async function captureOrganization(api,tabs){
 }
 // Check membership, distinct recreated groups, metadata, and relative order.
 // Source mode additionally requires the original native group ID.
-export async function organizationMatches(api,windowId,ids,records,{source=false}={}){
+export async function organizationMatches(api,windowId,ids,records,{source=false,loadingIds=null}={}){
   try{
     if(!ids.length||ids.length!==records.length||new Set(ids).size!==ids.length)return false;
     const fetchedTabs=await Promise.all(ids.map(id=>api.tabs.get(id)));
@@ -55,7 +55,8 @@ export async function organizationMatches(api,windowId,ids,records,{source=false
     for(let i=0;i<ids.length;i++){
       const t=fetchedTabs[i],r=records[i];
       const liveUrl=t?.pendingUrl||t?.url||'';
-      if(t?.id!==ids[i]||t.windowId!==windowId||(source?liveUrl!==r.url:(liveUrl&&liveUrl!==r.url))||!!t.pinned!==r.pinned||!Number.isInteger(t.index)||t.index<=index)return false;
+      const inFlightRedirect=Boolean(source&&loadingIds?.has(t?.id)&&(t?.status==='loading'||t?.pendingUrl));
+      if(t?.id!==ids[i]||t.windowId!==windowId||(!inFlightRedirect&&(source?liveUrl!==r.url:(liveUrl&&liveUrl!==r.url)))||!!t.pinned!==r.pinned||!Number.isInteger(t.index)||t.index<=index)return false;
       index=t.index;const id=groupId(t);
       if(!r.group){if(id!==-1)return false;continue;}
       if(!Number.isInteger(id)||id<0||(source&&id!==r.group.key))return false;

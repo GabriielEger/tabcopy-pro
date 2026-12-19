@@ -34,7 +34,7 @@ test('static: removes diagnostic chords; Ctrl+X is contextual',()=>{
   assert.doesNotMatch(s,/\$\^![cvd]::/i);
   assert.match(s,/\$\^!t::Calibrate\(\)/);
   assert.match(s,/#HotIf ShortcutContext\("x"\)\s*\$\^x::Dispatch\("cut", "x"\)/);
-  assert.match(s,/A_TrayMenu\.Add\("Diagnóstico", ShowDiagnostic\)/);
+  assert.match(s,/A_TrayMenu\.Add\(CT\("menuDiag"\), ShowDiagnostic\)/);
 });
 
 test('static: fresh guard per click, no asynchronous callbacks on C/V',()=>{

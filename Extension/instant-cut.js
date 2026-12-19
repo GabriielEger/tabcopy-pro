@@ -55,6 +55,7 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
       if(e?.code==='file_access'||e?.code==='recovery_invalid')throw e;
       throw issue('recovery_failed');
     }
+    const loadingIds=new Set(tabs.filter(t=>t.status==='loading'||Boolean(t.pendingUrl)).map(t=>t.id));
     const entry={id:uuid(),at:now(),state:'prepared',records};
     const next=planRecoveryRotation(batches,entry);
     // Persist the rotated recovery before publishing or removing anything.
@@ -74,7 +75,7 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
       if(published!==text)throw issue('clipboard_changed');
       entry.state='closing';
       try{await save(next);}catch{throw issue('recovery_failed');}
-      if(!await organizationMatches(api,windowId,ids,records,{source:true}))
+      if(!await organizationMatches(api,windowId,ids,records,{source:true,loadingIds}))
         throw issue('source_changed');
     }catch(e){
       try{await save(batches);}catch{throw issue('recovery_rollback_failed');}

@@ -165,7 +165,7 @@ test('busy diagnostic storage never holds actual worker lock or prevents C/V aft
 });
 
 test('manual hook recovery invalidates intent and re-registers only on explicit tray action',()=>{
- assert.match(main,/A_TrayMenu.Add\("Restabelecer captura \(sem reiniciar\)", RecoverHooks\)/);
+ assert.match(main,/A_TrayMenu\.Add\(CT\("menuRecover"\), RecoverHooks\)/);
  const recovery=main.slice(main.indexOf('RecoverHooks(*) {'),main.indexOf('#HotIf IntentActive()'));
  assert.match(recovery,/ClearIntent\(\)[\s\S]*InstallKeybdHook\(true,true\)[\s\S]*InstallMouseHook\(true,true\)/);
  assert.doesNotMatch(recovery,/SendChord\(|SendEvent\(|SetTimer\(/);

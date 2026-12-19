@@ -33,7 +33,8 @@ test('copy captures selection before a slow badge and a second operation complet
   assert.deepEqual(cosmetic,[]);
   badge.resolve();
   await new Promise(r=>setImmediate(r));
-  assert.deepEqual(cosmetic,['OK','TabCopy: 1 aba(s) copiadas']);
+  assert.equal(cosmetic[0],'OK');
+  assert.match(cosmetic[1],/^TabCopy: .*1/);
  }finally{badge.resolve();delete globalThis.chrome;}
 });
 

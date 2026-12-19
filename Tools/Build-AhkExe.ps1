@@ -38,13 +38,37 @@ $Targets = @(
     @{ In = (Join-Path $AhkDir "ProofWorker.ahk"); Out = (Join-Path $AhkDir "ProofWorker.exe") }
 )
 
+# Stop any running companion processes so Windows does not lock the target .exe files.
+foreach ($procName in @("TabCopy", "ProofWorker")) {
+    $running = Get-Process -Name $procName -ErrorAction SilentlyContinue
+    if ($running) {
+        Write-Host "Stopping running $procName.exe..."
+        $running | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 350
+    }
+}
+
 foreach ($t in $Targets) {
+    Write-Host "Syntax-checking $($t.In)..."
+    $synErr = Join-Path $env:TEMP ("ahk_syn_" + [guid]::NewGuid().ToString("N") + ".log")
+    $chk = Start-Process -FilePath $BaseExe -ArgumentList "/ErrorStdOut=UTF-8 /iLib NUL `"$($t.In)`"" -Wait -PassThru -NoNewWindow -RedirectStandardError $synErr
+    $synText = if (Test-Path $synErr) { Get-Content $synErr -Raw -Encoding UTF8 } else { "" }
+    Remove-Item $synErr -Force -ErrorAction SilentlyContinue
+    if ($chk.ExitCode -ne 0 -or ($synText -and $synText.Trim().Length -gt 0)) {
+        if ($synText) { Write-Host $synText -ForegroundColor Red }
+        throw "AHK v2 syntax error in $($t.In) (exit code $($chk.ExitCode))"
+    }
     Write-Host "Compiling $($t.In) -> $($t.Out)..."
-    # Ahk2Exe.exe is a Windows GUI subsystem binary: Start-Process -Wait ensures
-    # PowerShell actually waits for compilation to finish before checking output.
-    $argString = "/in `"$($t.In)`" /out `"$($t.Out)`" /icon `"$IconPath`" /base `"$BaseExe`" /silent"
-    $proc = Start-Process -FilePath $Ahk2Exe -ArgumentList $argString -Wait -PassThru
+    $ahkOut = Join-Path $env:TEMP ("ahk_out_" + [guid]::NewGuid().ToString("N") + ".log")
+    $ahkErr = Join-Path $env:TEMP ("ahk_err_" + [guid]::NewGuid().ToString("N") + ".log")
+    $argString = "/in `"$($t.In)`" /out `"$($t.Out)`" /icon `"$IconPath`" /base `"$BaseExe`" /silent verbose"
+    $proc = Start-Process -FilePath $Ahk2Exe -ArgumentList $argString -Wait -PassThru -NoNewWindow -RedirectStandardOutput $ahkOut -RedirectStandardError $ahkErr
+    $outText = if (Test-Path $ahkOut) { Get-Content $ahkOut -Raw -Encoding UTF8 } else { "" }
+    $errText = if (Test-Path $ahkErr) { Get-Content $ahkErr -Raw -Encoding UTF8 } else { "" }
+    Remove-Item $ahkOut, $ahkErr -Force -ErrorAction SilentlyContinue
     if ($proc.ExitCode -ne 0 -or -not (Test-Path $t.Out)) {
+        if ($outText -and $outText.Trim().Length -gt 0) { Write-Host "Ahk2Exe stdout:`n$outText" -ForegroundColor Yellow }
+        if ($errText -and $errText.Trim().Length -gt 0) { Write-Host "Ahk2Exe stderr:`n$errText" -ForegroundColor Red }
         throw "Compilation failed for $($t.In) (exit code $($proc.ExitCode))"
     }
     $size = (Get-Item $t.Out).Length

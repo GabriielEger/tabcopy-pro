@@ -244,7 +244,7 @@ def main() -> int:
             "dir": OUT,
             "suffix": "en",
             "lang": "en",
-            "hero_badge": "v1.1.3 · 10 Languages · 100% Local",
+            "hero_badge": "v1.1.4 · 10 Languages · 100% Local",
             "hero_h1": "Move tabs at <span>full speed.</span>",
             "hero_lead": "Copy, cut, paste, export, and batch-open browser tabs across windows, profiles, tab groups, and browsers — with native <strong>Ctrl+C / X / V</strong>.",
             "stats": [
@@ -282,7 +282,7 @@ def main() -> int:
             "dir": OUT_PT,
             "suffix": "pt-br",
             "lang": "pt-BR",
-            "hero_badge": "v1.1.3 · 10 Idiomas · 100% Local",
+            "hero_badge": "v1.1.4 · 10 Idiomas · 100% Local",
             "hero_h1": "Mova abas sem <span>perder o ritmo.</span>",
             "hero_lead": "Copie, recorte, cole, exporte e abra abas em lote entre janelas, perfis, grupos e navegadores — usando <strong>Ctrl+C, X e V</strong> direto na barra de abas.",
             "stats": [
