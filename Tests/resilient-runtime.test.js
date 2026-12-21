@@ -247,7 +247,7 @@ test('cycle 035 fast-flow: single-session write-verify in offscreen + clipboard 
  await assert.rejects(()=>instantCuts(extApi,failCb).cut(1),e=>e.code==='clipboard_read');
 });
 
-test('cycle 035 fast-flow: pre-warmed standby worker, held-Ctrl 4-event chord, and bounded clipboard wait',()=>{
+test('cycle 035 fast-flow: pre-warmed standby worker, atomic 6-event chord with scan codes, and bounded clipboard wait',()=>{
  assert.match(wire,/ProofRequestEncode\(epoch,c\)/);
  assert.match(wire,/ProofRequestDecode\(wire\)/);
  assert.match(wire,/SendCopyData\(target,tag,wire,timeoutMs := 400\)/);
@@ -255,7 +255,7 @@ test('cycle 035 fast-flow: pre-warmed standby worker, held-Ctrl 4-event chord, a
  assert.match(sup,/ProofWarmup\(\)[\s\S]*--standby[\s\S]*ProofStopStandby\(\)/);
  assert.match(sup,/0x54433357[\s\S]*StandbyWorker\.ready := true/);
  assert.match(sup,/0x54433352,ProofRequestEncode\(epoch,c\),150/);
- assert.match(main,/ctrlHeld := GetKeyState\("LCtrl","P"\) \|\| GetKeyState\("RCtrl","P"\)[\s\S]*BuildChord\(letter, true, !ctrlHeld\)/);
+ assert.match(main,/MapVirtualKeyW[\s\S]*BuildChord\(letter, true, true\)/);
  assert.match(main,/WaitClipboardFresh\(previous, hwnd, maxMs := 700\)/);
  assert.match(main,/WaitRelease\(key\) \{[\s\S]*\["LAlt","RAlt","LShift","RShift","LWin","RWin"\]/);
  assert.doesNotMatch(main.slice(main.indexOf('WaitRelease(key)'),main.indexOf('ClipboardSequence()')),/"LCtrl"|"RCtrl"/);

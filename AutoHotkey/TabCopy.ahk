@@ -762,8 +762,10 @@ BuildChord(letter, withShift := true, withCtrl := true) {
     buf := Buffer(size*keys.Length, 0)
     for i, code in keys {
         base := (i-1)*size
+        scan := DllCall("User32\MapVirtualKeyW", "UInt", code, "UInt", 0, "UInt")
         NumPut("UInt", 1, buf, base)
         NumPut("UShort", code, buf, base+offset)
+        NumPut("UShort", scan, buf, base+offset+2)
         NumPut("UInt", i > keys.Length/2 ? 2 : 0, buf, base+offset+4)
     }
     return {buf:buf, keys:keys, size:size, offset:offset}
@@ -856,10 +858,9 @@ SelfTest() {
     }
 }
 SendChord(letter) {
-    ; If Ctrl is already physically held, omit LCtrl down/up so we inject in 0 ms
-    ; without fighting or prematurely releasing the user's held Ctrl key.
-    ctrlHeld := GetKeyState("LCtrl","P") || GetKeyState("RCtrl","P")
-    chord := BuildChord(letter, true, !ctrlHeld)
+    ; Always emit the complete 6-event atomic Ctrl+Shift+Letter chord with
+    ; hardware scan codes so Chromium never drops fast Ctrl+C/X/V taps.
+    chord := BuildChord(letter, true, true)
     keys := chord.keys, buf := chord.buf, size := chord.size
     n := DllCall("User32\SendInput", "UInt", keys.Length, "Ptr", buf.Ptr, "Int", size, "UInt")
     err := n = keys.Length ? 0 : A_LastError
