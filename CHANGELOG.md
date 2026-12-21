@@ -26,6 +26,8 @@
 ## [Unreleased]
 
 ### Added
+- **CI A11y/i18n Gate & Store Checklist (`PKG-005`)**: Added zero-dependency `Tools/Audit-A11y.mjs` (`npm run audit:a11y`) wired into `.github/workflows/ci.yml` enforcing WCAG 2.2 AA contrast, `320px` reflow, ARIA wiring, and 10-language parity, plus `docs/STORE-SUBMISSIONS.md`.
+- **Sanitized Diagnostic Export & WinGet Template (`PKG-006`)**: Added `Extension/diagnostic-summary.js` and a **Copy diagnostic summary** button inside the Help panel (strictly zero URLs, titles, or clipboard content), plus optional `Packaging/winget/GabriielEger.TabCopyPRO.yaml` manifest template.
 - **Local Workspaces (`workspacesV1` — `PKG-004`)**: New 4th segmented tab (`Alt+4`, 2×2 grid on `<= 380px`) to save, restore, and export named local tab collections (preserving groups, colors, collapsed state, and pinned tabs) with fail-closed `30` snapshots / `4 MB` UTF-8 limits, JSON PRO v1 export, and `6s` / `Ctrl+Z` Undo-First deletion.
 - **On-Demand Clipboard Peek (`PKG-003`)**: Optional check bar in `Transfer` that reports only aggregated tab/group counts on click (0 automatic clipboard reads on popup open, zero URL/title exposure).
 - **Quick Export Filter & Skip Already-Open URLs (`PKG-003`)**: Live text/domain/group filter in `Export` (`150 ms` debounce) and persisted `Skip already open` toggle in `Open URLs`.
@@ -34,10 +36,10 @@
 
 ### Improved
 - **WCAG 2.2 AA Accessibility & Responsive Reflow (`PKG-001`)**: Upgraded Light & Dark semantic tokens (`>= 4.5:1` text, `>= 3.4:1` control borders), `320px`–`480px` reflow, `prefers-reduced-motion`, roving `tabindex` + `ArrowLeft/Right/Home/End` tablist navigation, `Escape` help drawer close, `#theme-icon` SVG sync, and `role="alert"` on urgent errors.
-- **Worker Ergonomics & 10-Language Parity (`PKG-002`–`PKG-004`)**: Replaced brittle PT-BR regex parsing with structured `{message, meta}` responses, added OS-aware readiness hint on non-Windows platforms, and expanded `Extension/i18n.js` to **198 keys × 10 locales** (100% parity).
+- **Worker Ergonomics & 10-Language Parity (`PKG-002`–`PKG-006`)**: Replaced brittle PT-BR regex parsing with structured `{message, meta}` responses, added OS-aware readiness hint on non-Windows platforms, and expanded `Extension/i18n.js` to **201 keys × 10 locales** (100% parity).
 
 ### Verified
-- **214/214** automated tests passing (`Tests/*.test.js`, including `TST-001`..`TST-009`) and `Tools/Audit-Repo.py` PASSED (`0` privacy/secret hits).
+- **217/217** automated tests passing (`Tests/*.test.js`, including `TST-001`..`TST-010`), `npm run audit:a11y` PASSED, and `Tools/Audit-Repo.py` PASSED (`131` tracked files, `0` privacy/secret hits).
 
 ## [1.1.4] - 2026-12-18
 > **100% 10-Language Extension + Companion Localization, Cross-Profile Loading Redirect Resilience & Hardcore Stress Suite** — Every tray menu, dialog, status message, badge tooltip, and error across both the Extension and Windows Companion now speaks all 10 languages seamlessly, while cross-profile `Ctrl+X` cuts stay instant even during mid-load SSO/HTTP redirects.
