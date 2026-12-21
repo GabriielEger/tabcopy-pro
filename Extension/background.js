@@ -30,12 +30,24 @@ chrome.storage?.onChanged?.addListener?.((changes,area)=>{
 
 function reportCopy(code){writeDiagnostic('lastCopyOutcome',{code,at:Date.now()});}
 
+async function filterOpenUrls(windowId, parsed, skipOpen) {
+  if (!skipOpen || !parsed.records.length || !Number.isInteger(windowId) || windowId < 0) {
+    return { records: parsed.records, skippedOpen: 0, groupCount: parsed.groupCount || 0 };
+  }
+  const openTabs = await chrome.tabs.query({ windowId });
+  const openUrls = new Set(openTabs.map(tab => String(tab.pendingUrl || tab.url || '').trim()).filter(Boolean));
+  const records = parsed.records.filter(r => !openUrls.has(String(r.url || '').trim()));
+  const skippedOpen = parsed.records.length - records.length;
+  const groupCount = new Set(records.map(r => r.group?.key).filter(Boolean)).size;
+  return { records, skippedOpen, groupCount };
+}
+
 async function execute(operation,windowId,payload) {
   if (!Number.isInteger(windowId) || windowId < 0) throw issue('window_unavailable');
   if (operation === 'export-copy') {
     const opts = payload && typeof payload === 'object' ? payload : {};
     const snapshot = await captureExportSnapshot(chrome, windowId, opts.scope || 'selected');
-    const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', template: opts.template});
+    const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', filter: opts.filter || '', template: opts.template});
     if (!formatted.count) throw Error('Nenhuma aba exportável neste escopo.');
     await clipboard('write', formatted.text);
     return {message:`${formatted.count} aba(s) exportadas para o clipboard.`,meta:{op:operation,count:formatted.count,groupCount:0}};
@@ -44,10 +56,12 @@ async function execute(operation,windowId,payload) {
     const opts = payload && typeof payload === 'object' ? payload : {};
     const parsed = parseImportText(opts.text || '', {dedup: Boolean(opts.dedup)});
     if (!parsed.count) throw Error(parsed.errors[0]?.reason || 'Nenhuma URL válida para abrir.');
-    await checkNavigationAccess(chrome, parsed.records);
-    const result = await appendTabs(chrome.tabs, windowId, parsed.records, {tabGroups: chrome.tabGroups});
-    const message = `${result.count} aba(s) abertas` + (parsed.groupCount ? ` em ${parsed.groupCount} grupo(s).` : '.');
-    return {message,meta:{op:operation,count:result.count,groupCount:parsed.groupCount||0}};
+    const filtered = await filterOpenUrls(windowId, parsed, Boolean(opts.skipOpen));
+    if (!filtered.records.length) throw Error('Todas as URLs já estão abertas nesta janela.');
+    await checkNavigationAccess(chrome, filtered.records);
+    const result = await appendTabs(chrome.tabs, windowId, filtered.records, {tabGroups: chrome.tabGroups});
+    const message = `${result.count} aba(s) abertas` + (filtered.groupCount ? ` em ${filtered.groupCount} grupo(s).` : '.');
+    return {message,meta:{op:operation,count:result.count,groupCount:filtered.groupCount||0}};
   }
   if (operation === 'cut-tabs') {
     const out = await cuts.cut(windowId, {structured:true});
@@ -190,7 +204,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     const opts = msg.options && typeof msg.options === 'object' ? msg.options : {};
     captureExportSnapshot(chrome, msg.windowId, opts.scope || 'selected')
       .then(snapshot => {
-        const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', template: opts.template});
+        const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', filter: opts.filter || '', template: opts.template});
         reply({ok:true, ...formatted, skipped: snapshot.skipped, totalGroups: snapshot.totalGroups, totalWindows: snapshot.totalWindows, fallbackReason: snapshot.fallbackReason});
       })
       .catch(e => reply({ok:false, message: e?.message || 'Não foi possível preparar a exportação.'}));
@@ -199,7 +213,32 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if (msg.operation === 'import-preview') {
     const opts = msg.options && typeof msg.options === 'object' ? msg.options : {};
     const parsed = parseImportText(opts.text || '', {dedup: Boolean(opts.dedup)});
-    reply({ok:true, sourceFormat:parsed.sourceFormat, count:parsed.count, groupCount:parsed.groupCount, removedDuplicates:parsed.removedDuplicates, errorCount:parsed.errorCount, errors:parsed.errors.slice(0, 12), hasFileUrls:parsed.hasFileUrls});
+    filterOpenUrls(msg.windowId, parsed, Boolean(opts.skipOpen))
+      .then(filtered => reply({
+        ok:true, sourceFormat:parsed.sourceFormat, count:filtered.records.length,
+        groupCount:filtered.groupCount, removedDuplicates:parsed.removedDuplicates,
+        skippedOpen:filtered.skippedOpen, errorCount:parsed.errorCount,
+        errors:parsed.errors.slice(0, 12), hasFileUrls:parsed.hasFileUrls
+      }))
+      .catch(() => reply({
+        ok:true, sourceFormat:parsed.sourceFormat, count:parsed.count,
+        groupCount:parsed.groupCount, removedDuplicates:parsed.removedDuplicates,
+        skippedOpen:0, errorCount:parsed.errorCount,
+        errors:parsed.errors.slice(0, 12), hasFileUrls:parsed.hasFileUrls
+      }));
+    return true;
+  }
+  if (msg.operation === 'clipboard-peek') {
+    // Privacy guardrail (OBJ-005 / INV-001): strictly on-demand, returns ONLY aggregated counts, never URLs.
+    clipboard('read').then(text => {
+      try {
+        const records = decode(text);
+        const groupCount = new Set(records.map(r => r.group?.key).filter(k => k !== undefined && k !== null)).size;
+        reply({ok:true, hasPacket:true, count:records.length, groupCount});
+      } catch {
+        reply({ok:true, hasPacket:false, count:0, groupCount:0});
+      }
+    }, () => reply({ok:false, message:'Não foi possível ler o clipboard.'}));
     return true;
   }
   if (msg.operation === 'clipboard-read-text') {

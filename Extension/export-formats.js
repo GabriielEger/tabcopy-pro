@@ -74,14 +74,22 @@ export function renderDeclarativeTemplate(templateStr, tab, index) {
   return tpl.replace(/\{(title|url|domain|index|group|window)\}/g, (_, key) => vars[key]);
 }
 
-function transformWindows(snapshot, {dedup = false, sort = 'none'} = {}) {
+function transformWindows(snapshot, {dedup = false, sort = 'none', filter = ''} = {}) {
   const seenUrls = new Set();
+  const needle = typeof filter === 'string' ? filter.trim().toLowerCase() : '';
   let removedDuplicates = 0;
   const windows = [];
 
   for (const w of snapshot.windows || []) {
     let tabs = [];
     for (const tab of w.tabs || []) {
+      if (needle) {
+        const hay = `${tab.title || ''}
+${tab.url || ''}
+${extractDomain(tab.url)}
+${tab.groupTitle || ''}`.toLowerCase();
+        if (!hay.includes(needle)) continue;
+      }
       if (dedup) {
         if (seenUrls.has(tab.url)) {
           removedDuplicates++;
@@ -109,12 +117,12 @@ function timestampSlug(now = new Date()) {
   return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
 }
 
-export function formatExport(snapshot, {format = 'url', dedup = false, sort = 'none', safeCsv = true, template = DEFAULT_TEMPLATE, now = new Date()} = {}) {
+export function formatExport(snapshot, {format = 'url', dedup = false, sort = 'none', filter = '', safeCsv = true, template = DEFAULT_TEMPLATE, now = new Date()} = {}) {
   const meta = EXPORT_FORMATS[format];
   if (!meta) throw Error('Formato de exportação inválido.');
   if (!['none', 'title', 'url'].includes(sort)) throw Error('Ordenação inválida.');
 
-  const {windows, removedDuplicates} = transformWindows(snapshot, {dedup, sort});
+  const {windows, removedDuplicates} = transformWindows(snapshot, {dedup, sort, filter});
   const flat = [];
   for (const w of windows) {
     for (const tab of w.tabs) {

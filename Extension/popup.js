@@ -61,6 +61,12 @@ const isFirefox=(()=>{
   try{return chrome.runtime?.getURL?.('').startsWith('moz-extension://')||/firefox/i.test(navigator.userAgent||'');}
   catch{return false;}
 })();
+function isWindowsPlatform(){
+  try{
+    const sig=String(globalThis.navigator?.platform||globalThis.navigator?.userAgent||'');
+    return !sig||/win/i.test(sig);
+  }catch{return true;}
+}
 $('file-settings')?.addEventListener('click',async()=>{
   if(busy||windowId===null)return;
   const url=isFirefox?'about:addons':'chrome://extensions/?id='+chrome.runtime.id;
@@ -77,6 +83,29 @@ helpToggleBtn?.addEventListener('click',()=>{
   const open=helpPanel.hidden;
   helpPanel.hidden=!open;
   helpToggleBtn.setAttribute('aria-expanded',String(open));
+});
+const clipboardPeekBtn=$('clipboard-peek-btn'),clipboardPeekText=$('clipboard-peek-text');
+let peekBusy=false;
+clipboardPeekBtn?.addEventListener('click',async()=>{
+  if(peekBusy)return;
+  peekBusy=true;clipboardPeekBtn.disabled=true;
+  if(clipboardPeekText)clipboardPeekText.textContent=tr('peekChecking');
+  try{
+    const res=await chrome.runtime.sendMessage({target:'worker',operation:'clipboard-peek'});
+    if(!res?.ok){
+      if(clipboardPeekText)clipboardPeekText.textContent=tr('peekErr');
+    }else if(!res.hasPacket){
+      if(clipboardPeekText)clipboardPeekText.textContent=tr('peekEmpty');
+    }else if(res.groupCount>0){
+      if(clipboardPeekText)clipboardPeekText.textContent=tr('peekReadyGroups',{n:res.count,g:res.groupCount});
+    }else{
+      if(clipboardPeekText)clipboardPeekText.textContent=tr('peekReady',{n:res.count});
+    }
+  }catch{
+    if(clipboardPeekText)clipboardPeekText.textContent=tr('peekErr');
+  }finally{
+    peekBusy=false;clipboardPeekBtn.disabled=false;
+  }
 });
 
 document.addEventListener('keydown',event=>{
@@ -108,6 +137,7 @@ const tabTransfer=$('tab-transfer'),tabExport=$('tab-export');
 const panelTransfer=$('panel-transfer'),panelExport=$('panel-export');
 const exportScope=$('export-scope'),exportFormat=$('export-format');
 const exportTemplateWrap=$('export-template-wrap'),exportTemplate=$('export-template');
+const exportFilter=$('export-filter');
 const exportDedup=$('export-dedup'),exportSort=$('export-sort');
 const exportPreview=$('export-preview'),exportSummary=$('export-summary');
 const exportNote=$('export-note'),exportStatus=$('export-status');
@@ -146,6 +176,8 @@ function applyLanguage(pref,refresh=true){
   currentLang=resolveLang(currentLangPref);
   if(langSelect)langSelect.value=currentLangPref;
   applyI18nToDocument(document,currentLang);
+  const tipInline=$('tip-inline-text');
+  if(tipInline&&!isWindowsPlatform())tipInline.textContent=tr('tipNonWindows');
   const gFeat=$('lang-group-featured'),gMore=$('lang-group-more');
   if(gFeat)gFeat.label=tr('langFeatured');
   if(gMore)gMore.label=tr('langMore');
@@ -195,6 +227,7 @@ function saveProPrefs(){
     sort:Boolean(exportSort?.checked),
     template:exportTemplate?.value||'{index}. {title} — {url}',
     importDedup:Boolean(importDedup?.checked),
+    importSkipOpen:Boolean(importSkipOpen?.checked),
     theme:currentTheme,
     lang:currentLangPref
   };
@@ -210,6 +243,7 @@ async function loadProPrefs(){
       if(exportSort&&typeof p.sort==='boolean')exportSort.checked=p.sort;
       if(exportTemplate&&typeof p.template==='string'&&p.template.trim())exportTemplate.value=p.template;
       if(importDedup&&typeof p.importDedup==='boolean')importDedup.checked=p.importDedup;
+      if(importSkipOpen&&typeof p.importSkipOpen==='boolean')importSkipOpen.checked=p.importSkipOpen;
       if(typeof p.theme==='string')applyTheme(p.theme);
       if(typeof p.lang==='string')applyLanguage(p.lang,false);
       else applyLanguage('auto',false);
@@ -231,7 +265,8 @@ function exportOptions(){
     format:exportFormat.value,
     dedup:exportDedup.checked,
     sort:exportSort.checked?'title':'none',
-    template:exportTemplate?.value||'{index}. {title} — {url}'
+    template:exportTemplate?.value||'{index}. {title} — {url}',
+    filter:exportFilter?.value||''
   };
 }
 function updateExportButtons(){
@@ -304,7 +339,7 @@ function selectTab(which,focusTab=false){
   if(isImport)void refreshImport();
 }
 
-const importInput=$('import-input'),importDedup=$('import-dedup');
+const importInput=$('import-input'),importDedup=$('import-dedup'),importSkipOpen=$('import-skip-open');
 const importSummary=$('import-summary'),importErrors=$('import-errors');
 const importOpenBtn=$('import-open'),importStatus=$('import-status');
 const importPasteClipBtn=$('import-paste-clip'),importClearBtn=$('import-clear');
@@ -344,12 +379,13 @@ async function refreshImport(){
     return;
   }
   try{
-    const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-preview',windowId,options:{text,dedup:Boolean(importDedup?.checked)}});
+    const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-preview',windowId,options:{text,dedup:Boolean(importDedup?.checked),skipOpen:Boolean(importSkipOpen?.checked)}});
     if(rev!==importRevision)return;
     lastImport=res;
     const parts=[tr(res.count===1?'urlOne':'urlMany',{n:res.count})];
     if(res.groupCount>0)parts.push(tr(res.groupCount===1?'groupOne':'groupMany',{n:res.groupCount}));
     if(res.removedDuplicates>0)parts.push(`-${res.removedDuplicates} dup`);
+    if(res.skippedOpen>0)parts.push(tr('importSkippedOpen',{n:res.skippedOpen}));
     if(importSummary)importSummary.textContent=parts.join(' · ');
     if(importErrors){
       importErrors.replaceChildren();
@@ -399,6 +435,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
     el?.addEventListener('change',()=>{clearTimeout(exportDebounceTimer);syncTemplateVisibility();saveProPrefs();void refreshExport();});
   }
   exportTemplate?.addEventListener('input',()=>{saveProPrefs();scheduleExportRefresh();});
+  exportFilter?.addEventListener('input',()=>scheduleExportRefresh());
   for(const chip of document.querySelectorAll('.chip[data-token]')){
     chip.addEventListener('click',()=>{
       if(!exportTemplate)return;
@@ -433,6 +470,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   });
   importInput?.addEventListener('input',()=>scheduleImportRefresh());
   importDedup?.addEventListener('change',()=>{clearTimeout(importDebounceTimer);saveProPrefs();void refreshImport();});
+  importSkipOpen?.addEventListener('change',()=>{clearTimeout(importDebounceTimer);saveProPrefs();void refreshImport();});
   importClearBtn?.addEventListener('click',()=>{clearTimeout(importDebounceTimer);if(importInput){importInput.value='';void refreshImport();}});
   importPasteClipBtn?.addEventListener('click',async()=>{
     if(importBusy)return;
@@ -449,7 +487,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
     importBusy=true;updateImportControls();
     showImportStatus(tr('importOpening'),'busy');
     try{
-      const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-open',windowId,confirmed:true,options:{text:importInput.value,dedup:Boolean(importDedup?.checked)}});
+      const res=await chrome.runtime.sendMessage({target:'worker',operation:'import-open',windowId,confirmed:true,options:{text:importInput.value,dedup:Boolean(importDedup?.checked),skipOpen:Boolean(importSkipOpen?.checked)}});
       showImportStatus(localizeWorkerResult(res,tr('importErrOpen')),res?.ok?'success':'error');
     }catch{showImportStatus(tr('importErrOpen'),'error');}
     finally{importBusy=false;updateImportControls();}

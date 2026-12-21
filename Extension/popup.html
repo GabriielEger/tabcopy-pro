@@ -127,6 +127,11 @@
           <kbd>Ctrl+V</kbd>
         </button>
 
+        <div class="peek-bar">
+          <span id="clipboard-peek-text" class="peek-text" aria-live="polite" data-i18n="peekIdle">Clipboard not checked</span>
+          <button id="clipboard-peek-btn" class="btn-inline" type="button" data-i18n="peekBtn">Check</button>
+        </div>
+
         <div id="file-access" class="file-access" hidden>
           <span data-i18n="fileAccessMsg">To move local files, allow access to file URLs in this profile.</span>
           <button id="file-settings" type="button" data-i18n="fileSettingsBtn">Open details</button>
@@ -135,7 +140,7 @@
         <p id="status" class="status" role="status" data-state="idle" data-i18n="statusIdle">Ready to copy, cut, or paste.</p>
         <p class="tip-inline">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-          <span><span data-i18n="tipPrefix">Click the tab strip and press</span> <strong>Ctrl+C / X / V</strong> <span data-i18n="tipSuffix">within 3 s.</span></span>
+          <span id="tip-inline-text"><span data-i18n="tipPrefix">Click the tab strip and press</span> <strong>Ctrl+C / X / V</strong> <span data-i18n="tipSuffix">within 3 s.</span></span>
         </p>
       </section>
 
@@ -228,6 +233,10 @@
           </div>
         </div>
 
+        <label class="field">
+          <input id="export-filter" type="search" class="filter-input" data-i18n-placeholder="exportFilterPlaceholder" data-i18n-aria="exportFilterPlaceholder" placeholder="Filter by title, domain, or group…" aria-label="Filter by title, domain, or group…">
+        </label>
+
         <div class="export-options">
           <label class="check-pill"><input id="export-dedup" type="checkbox"><span data-i18n="removeDuplicates">Remove duplicates</span></label>
           <label class="check-pill"><input id="export-sort" type="checkbox"><span data-i18n="sortByTitle">Sort by title</span></label>
@@ -265,7 +274,10 @@
         </div>
 
         <div class="import-toolbar">
-          <label class="check-pill"><input id="import-dedup" type="checkbox"><span data-i18n="removeDuplicates">Remove duplicates</span></label>
+          <div class="import-checks">
+            <label class="check-pill"><input id="import-dedup" type="checkbox"><span data-i18n="removeDuplicates">Remove duplicates</span></label>
+            <label class="check-pill"><input id="import-skip-open" type="checkbox"><span data-i18n="skipOpenTabs">Skip already open</span></label>
+          </div>
           <div class="import-toolbar-btns">
             <button id="import-paste-clip" class="btn-inline" type="button" data-i18n="importPaste">Paste</button>
             <button id="import-clear" class="btn-inline" type="button" data-i18n="importClear">Clear</button>
