@@ -13,6 +13,7 @@
 Ready := false
 Enabled := false
 Regions := Map()
+ProvenTabBands := Map()
 ConfigPath := A_ScriptDir "\TabCopy.ini"
 CompanionLangPref := "auto"
 CompanionLang := "en"
@@ -406,6 +407,11 @@ MouseUp() {
         CompleteClickProof(epoch,detection)
         return
     }
+    detection := DetectProvenBand(c,down)
+    if detection.region {
+        CompleteClickProof(epoch,detection)
+        return
+    }
     if !ProofStillCurrent(epoch) {
         CompleteClickProof(epoch,{status:"proof-context-lost",region:false})
         return
@@ -424,8 +430,23 @@ ProofStillCurrent(epoch) {
         return false
     return ClickStillCurrent(ResolvingClick, TickNow()-ResolvingClick.releasedAt <= 260)
 }
+DetectProvenBand(c,down) {
+    global ProvenTabBands
+    miss := {status:"no-proven-band",region:false}
+    if !SameClick(c,down) || !ProvenTabBands.Has(c.hwnd)
+        return miss
+    band := ProvenTabBands[c.hwnd]
+    if band.key != c.key || band.wx != c.wx || band.wy != c.wy || band.ww != c.ww || band.wh != c.wh
+        return miss
+    padLeft := Round(40 * c.dpi / 96)
+    padRight := Round(140 * c.dpi / 96)
+    r := {kind:"tab-band",hwnd:c.hwnd,key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,left:c.wx+padLeft,right:c.wx+c.ww-padRight,top:band.top,bottom:band.bottom}
+    if r.right <= r.left || !RegionContains(r,c) || !RegionContains(r,down)
+        return miss
+    return {status:"band-confirmed",region:r}
+}
 CompleteClickProof(epoch,detection,retries := 0) {
-    global IntentEpoch, Resolving, ResolvingHwnd, ResolvingClick, IntentHook, Regions, ArmedClick, ArmedHwnd, LastDetection, PendingCommand
+    global IntentEpoch, Resolving, ResolvingHwnd, ResolvingClick, IntentHook, Regions, ProvenTabBands, ArmedClick, ArmedHwnd, LastDetection, PendingCommand
     request := 0
     Critical("On")
     try {
@@ -448,6 +469,11 @@ CompleteClickProof(epoch,detection,retries := 0) {
             Resolving := false
             ResolvingHwnd := 0
             ResolvingClick := 0
+            if region.HasOwnProp("top") && region.HasOwnProp("bottom") && region.kind != "caption" && region.kind != "manual" && region.kind != "tab-band" {
+                if ProvenTabBands.Count >= 24 && !ProvenTabBands.Has(c.hwnd)
+                    ProvenTabBands.Clear()
+                ProvenTabBands[c.hwnd] := {key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,top:region.top,bottom:region.bottom}
+            }
             if IsObject(PendingCommand)
                 request := PendingCommand
         } else if retries < 26 && hook.InProgress && region && RegionContains(region,c) && TickNow()-c.releasedAt <= 260 && ClickStillCurrent(c,true) {
@@ -673,9 +699,10 @@ ToggleStartup(*) {
     }
 }
 ResetRegions(*) {
-    global Regions, ConfigPath
+    global Regions, ProvenTabBands, ConfigPath
     ClearIntent()
     Regions.Clear()
+    ProvenTabBands.Clear()
     try {
         IniDelete(ConfigPath, "Regions")
         TrayTip(CT("resetDone"), "TabCopy PRO Companion")
@@ -956,6 +983,7 @@ Dispatch(operation, key, expectedEpoch := 0) {
         ; Revalidate queued commands using the exact same deadline and proof.
         ; No accepted-route bypass after expiry or a newer click.
         target := IsObject(ArmedClick) ? ArmedClick.hwnd : 0
+        savedClick := intended && IsObject(ArmedClick) ? ArmedClick : 0
         if operation != "paste"
             SourceClipboardSeq := ClipboardSequence()
         RecordOperation(key, operation " | interceptado | intenção: " (intended ? "clique" : "não"))
@@ -1053,6 +1081,21 @@ Dispatch(operation, key, expectedEpoch := 0) {
         RecordOperation(key, operation " | TabCopy | SendInput " result.sent "/" result.expected " | erro Win32 " result.error)
         if result.sent != result.expected
             TrayTip(CT("incompleteSend"), "TabCopy PRO")
+        else if !CancelDispatch && IsObject(savedClick) && BrowserHwnd() = hwnd {
+            ; Keep the 3-second tab-strip intent alive for rapid consecutive Ctrl+C/X/V
+            ; presses until the user clicks elsewhere, scrolls, switches windows, or types.
+            Critical("On")
+            try {
+                if !CancelDispatch && !Resolving && !ArmedHwnd && ClickStillCurrent(savedClick) && BrowserHwnd() = hwnd {
+                    ArmedClick := savedClick
+                    ArmedHwnd := hwnd
+                    IntentHook := NewIntentHook()
+                    IntentHook.Start()
+                }
+            } finally {
+                Critical("Off")
+            }
+        }
     } catch Error as e {
         RecordOperation(key, operation " | falha local: " Type(e))
         TrayTip(CT("localError"), "TabCopy PRO")
