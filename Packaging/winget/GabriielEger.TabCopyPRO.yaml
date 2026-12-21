@@ -1,0 +1,22 @@
+# WinGet manifest template for TabCopy PRO Companion (Windows).
+# Replace the placeholder fields below with values from the published
+# GitHub Release and SHA256SUMS file before submitting to winget-pkgs.
+PackageIdentifier: GabriielEger.TabCopyPRO
+PackageVersion: 1.1.4
+PackageLocale: en-US
+Publisher: GabriielEger
+PackageName: TabCopy PRO
+License: MIT
+ShortDescription: 100% local-first universal browser tab transfer, export, batch-open, and workspace companion.
+PackageUrl: REPLACE_WITH_REPOSITORY_URL
+Installers:
+  - Architecture: x64
+    InstallerType: zip
+    NestedInstallerType: portable
+    NestedInstallerFiles:
+      - RelativeFilePath: TabCopy.exe
+        PortableCommandAlias: TabCopy
+    InstallerUrl: REPLACE_WITH_RELEASE_WINDOWS_FULL_ZIP_URL
+    InstallerSha256: REPLACE_WITH_SHA256_FROM_RELEASE_SUMS
+ManifestType: singleton
+ManifestVersion: 1.6.0

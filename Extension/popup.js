@@ -2,6 +2,7 @@ import {bindingStatus} from './keyboard-bridge.js';
 import {popupOperation} from './popup-keyboard.js';
 import {resolveLang, t, tError, formatOperationResult, applyI18nToDocument} from './i18n.js';
 import {workspaceToJsonExport} from './workspaces.js';
+import {buildSanitizedDiagnosticSummary} from './diagnostic-summary.js';
 
 const $=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll('button[data-command]')];
@@ -84,6 +85,33 @@ helpToggleBtn?.addEventListener('click',()=>{
   const open=helpPanel.hidden;
   helpPanel.hidden=!open;
   helpToggleBtn.setAttribute('aria-expanded',String(open));
+});
+$('copy-diagnostic')?.addEventListener('click',async()=>{
+  try{
+    const [sessionData,localData,commands]=await Promise.all([
+      chrome.storage?.session?.get?.(['lastCommand','lastCopyOutcome']).catch(()=>({})),
+      chrome.storage?.local?.get?.(['cutRecoveryV1','workspacesV1']).catch(()=>({})),
+      chrome.commands?.getAll?.().catch(()=>null)
+    ]);
+    const manifest=chrome.runtime?.getManifest?.();
+    const summary=buildSanitizedDiagnosticSummary({
+      version:manifest?.version||'1.1.4',
+      browser:isFirefox?'firefox-gecko':'chromium',
+      platform:globalThis.navigator?.platform||globalThis.navigator?.userAgent||'unknown',
+      lang:currentLang,
+      theme:currentTheme,
+      shortcutsReady:Array.isArray(commands)?bindingStatus(commands).problems.length===0:null,
+      recoveryCount:Array.isArray(localData?.cutRecoveryV1)?localData.cutRecoveryV1.length:0,
+      workspaceCount:Array.isArray(localData?.workspacesV1)?localData.workspacesV1.length:0,
+      lastOperation:sessionData?.lastCommand?.operation||null,
+      lastOk:sessionData?.lastCommand?.ok??null,
+      lastCode:sessionData?.lastCommand?.code||sessionData?.lastCopyOutcome?.code||null
+    });
+    await navigator.clipboard.writeText(JSON.stringify(summary,null,2));
+    showStatus(tr('diagCopied'),'success');
+  }catch{
+    showStatus(tr('diagCopyErr'),'error');
+  }
 });
 const clipboardPeekBtn=$('clipboard-peek-btn'),clipboardPeekText=$('clipboard-peek-text');
 let peekBusy=false;

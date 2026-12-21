@@ -58,6 +58,9 @@ jobs:
       - name: Run automated test suite
         run: npm test
 
+      - name: Run WCAG 2.2 AA, reflow, ARIA & 10-language parity gate
+        run: npm run audit:a11y
+
       - name: Verify universal release packager & SHA-256 checksums
         run: |
           set -euo pipefail

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test Tests/*.test.js",
+    "audit:a11y": "node Tools/Audit-A11y.mjs",
     "build:firefox": "python -B Tools/Build-Firefox.py",
     "build:release": "python -B Tools/Build-Release.py"
   }
