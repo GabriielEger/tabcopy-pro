@@ -17,8 +17,8 @@ This folder is the canonical home of the **v5.0 GOLD** systemic audit, architect
 - **`PKG-001`** (WCAG 2.2 AA tokens, `320px` reflow, `tablist` keyboard, reduced motion, `#theme-icon` sync, help drawer): **Completed** (`d6451c7`).
 - **`PKG-002`** (Undo-First `6s`/`Ctrl+Z` fail-safe recovery, single-tab reopen, `150ms` IPC debounce, structured `{message, meta}`): **Completed** (`d6451c7`).
 - **`PKG-003`** (On-demand Clipboard Peek, OS readiness hint, `Export` quick filter, `Open URLs` skip already open): **Completed** (`e6a45f2`).
-- **`PKG-004`** (Local Workspaces `workspacesV1`, 4th tab `Alt+4`, 30 snapshots / 4 MB cap, Undo-First delete): **Next / In Progress**.
-- **`PKG-005`** (CI A11y Gates + Web Store submissions): **Planned**.
+- **`PKG-004`** (Local Workspaces `workspacesV1`, 4th tab `Alt+4`, 30 snapshots / 4 MB cap, Undo-First delete): **Completed** (`42d4218`).
+- **`PKG-005`** (CI A11y Gates + Web Store submissions): **Next**.
 - **`PKG-006`** (Windows Companion Winget/MSIX + sanitized diagnostic export): **Planned**.
 
 See [`docs/ROADMAP.md`](../ROADMAP.md) for the consolidated roadmap table and protected invariants (`INV-001..006`).

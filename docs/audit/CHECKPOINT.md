@@ -5,7 +5,7 @@
 - **Perfil:** `L2 — REVAMP` (somente leitura `K03`, 0 mutações no código de produção)
 - **Teto Epistêmico:** Produto + Código + Testes Automatizados (`C` + `R` + `V-prog` estático; browser live / NVDA / JAWS pendentes de homologação externa em `TST-001..010`)
 - **Gates:** `G0 ✅ aprovado` | `G1 ✅ aprovado` | `G2 ✅ aprovado` | `G3 ✅ aprovado` | `G4 ✅ aprovado`
-- **Última Evidência:** `EVD-010` + auditoria de paridade `Extension/i18n.js` (`10 locales × 176 chaves`, 0 ausentes) + Validação automatizada SSoT (68 registros, 0 erros, 0 ciclos no DAG, 0 `OBJ-` críticas abertas) + **`211/211` testes automatizados** (`Tests/*.test.js`) + `Tools/Audit-Repo.py` PASSED (`123` arquivos rastreados, `0` vazamentos).
+- **Última Evidência:** `EVD-010` + auditoria de paridade `Extension/i18n.js` (`10 locales × 198 chaves`, 0 ausentes) + Validação automatizada SSoT (68 registros, 0 erros, 0 ciclos no DAG, 0 `OBJ-` críticas abertas) + **`214/214` testes automatizados** (`Tests/*.test.js`) + `Tools/Audit-Repo.py` PASSED (`126` arquivos rastreados, `0` vazamentos).
 - **Artefatos Entregues em `docs/audit/`:**
   - `docs/audit/README.md` (Índice rápido da auditoria e rastreador de execução)
   - `docs/audit/01-AUDIT-FOUNDATION.md` (Camada 1 — Módulos `01–04`, `TSK-001..007`, `SFC-001..006`, `CMP-001..008`, `SCN-001..007`, `G0 ✅`)
@@ -18,5 +18,6 @@
   - `PKG-001` ✅ Concluído (`d6451c7`, `TST-001..003`)
   - `PKG-002` ✅ Concluído (`d6451c7`, `TST-004..006`)
   - `PKG-003` ✅ Concluído (`e6a45f2`, `TST-007..008`)
-  - `PKG-004` 🚧 Em andamento (`TST-009`)
+  - `PKG-004` ✅ Concluído (`42d4218`, `TST-009`)
+  - `PKG-005` ⏳ Próximo (`TST-010`)
 - **OBJ- Críticas Abertas:** `0` (`OBJ-001..005` todas `aceitas` e incorporadas à especificação)
