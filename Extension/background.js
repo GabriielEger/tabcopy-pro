@@ -50,16 +50,16 @@ async function execute(operation,windowId,payload) {
     const opts = payload && typeof payload === 'object' ? payload : {};
     const snapshot = await captureExportSnapshot(chrome, windowId, opts.scope || 'selected');
     const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', filter: opts.filter || '', template: opts.template});
-    if (!formatted.count) throw Error('Nenhuma aba exportável neste escopo.');
+    if (!formatted.count) throw issue('export_empty');
     await clipboard('write', formatted.text);
     return {message:`${formatted.count} aba(s) exportadas para o clipboard.`,meta:{op:operation,count:formatted.count,groupCount:0}};
   }
   if (operation === 'import-open') {
     const opts = payload && typeof payload === 'object' ? payload : {};
     const parsed = parseImportText(opts.text || '', {dedup: Boolean(opts.dedup)});
-    if (!parsed.count) throw Error(parsed.errors[0]?.reason || 'Nenhuma URL válida para abrir.');
+    if (!parsed.count) throw issue('import_empty');
     const filtered = await filterOpenUrls(windowId, parsed, Boolean(opts.skipOpen));
-    if (!filtered.records.length) throw Error('Todas as URLs já estão abertas nesta janela.');
+    if (!filtered.records.length) throw issue('import_all_open');
     await checkNavigationAccess(chrome, filtered.records);
     const result = await appendTabs(chrome.tabs, windowId, filtered.records, {tabGroups: chrome.tabGroups});
     const message = `${result.count} aba(s) abertas` + (filtered.groupCount ? ` em ${filtered.groupCount} grupo(s).` : '.');
@@ -222,7 +222,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
         const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', filter: opts.filter || '', template: opts.template});
         reply({ok:true, ...formatted, skipped: snapshot.skipped, totalGroups: snapshot.totalGroups, totalWindows: snapshot.totalWindows, fallbackReason: snapshot.fallbackReason});
       })
-      .catch(e => reply({ok:false, message: e?.message || 'Não foi possível preparar a exportação.'}));
+      .catch(e => reply({ok:false, message: e?.message || tError('unknown', activeLang)}));
     return true;
   }
   if (msg.operation === 'import-preview') {
@@ -253,11 +253,11 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
       } catch {
         reply({ok:true, hasPacket:false, count:0, groupCount:0});
       }
-    }, () => reply({ok:false, message:'Não foi possível ler o clipboard.'}));
+    }, () => reply({ok:false, message:tError('clipboard_read', activeLang)}));
     return true;
   }
   if (msg.operation === 'clipboard-read-text') {
-    clipboard('read').then(text => reply({ok:true, text}), () => reply({ok:false, message:'Não foi possível ler o clipboard.'}));
+    clipboard('read').then(text => reply({ok:true, text}), () => reply({ok:false, message:tError('clipboard_read', activeLang)}));
     return true;
   }
   if (msg.operation === 'workspace-list') {

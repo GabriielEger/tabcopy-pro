@@ -469,10 +469,13 @@ CompleteClickProof(epoch,detection,retries := 0) {
             Resolving := false
             ResolvingHwnd := 0
             ResolvingClick := 0
-            if region.HasOwnProp("top") && region.HasOwnProp("bottom") && region.kind != "caption" && region.kind != "manual" && region.kind != "tab-band" {
-                if ProvenTabBands.Count >= 24 && !ProvenTabBands.Has(c.hwnd)
-                    ProvenTabBands.Clear()
-                ProvenTabBands[c.hwnd] := {key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,top:region.top,bottom:region.bottom}
+            if region.HasOwnProp("top") && region.HasOwnProp("bottom") && region.HasOwnProp("left") && region.HasOwnProp("right") && region.kind != "caption" && region.kind != "manual" && region.kind != "tab-band" {
+                isTopHorizontal := region.top >= c.wy - 4 && region.bottom <= c.wy + Round(80 * c.dpi / 96) && (region.right - region.left) > (region.bottom - region.top)
+                if isTopHorizontal {
+                    if ProvenTabBands.Count >= 24 && !ProvenTabBands.Has(c.hwnd)
+                        ProvenTabBands.Clear()
+                    ProvenTabBands[c.hwnd] := {key:c.key,wx:c.wx,wy:c.wy,ww:c.ww,wh:c.wh,top:region.top,bottom:region.bottom}
+                }
             }
             if IsObject(PendingCommand)
                 request := PendingCommand

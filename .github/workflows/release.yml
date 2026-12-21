@@ -69,10 +69,11 @@ jobs:
           fi
           echo "value=${TAG}" >> "${GITHUB_OUTPUT}"
 
-      - name: Run hygiene audit & automated test suite
+      - name: Run hygiene audit, A11y/i18n gate & automated test suite
         run: |
           set -euo pipefail
           python3 -B Tools/Audit-Repo.py
+          npm run audit:a11y
           npm test
 
       - name: Build universal release bundles & verify SHA-256 checksums

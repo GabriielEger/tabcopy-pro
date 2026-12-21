@@ -22,6 +22,13 @@ const MESSAGES=Object.freeze({
   close_uncertain:'Fechamento não confirmado, possivelmente parcial. Confira a origem e a recuperação no popup.',
   paste_failed:'Colagem não confirmada. Confira as abas abertas; não repita automaticamente.',
   window_unavailable:'Janela de origem/destino indisponível.',
+  workspace_limit:'Limite de 30 Workspaces locais atingido. Exclua um antes de salvar outro.',
+  workspace_quota:'Limite de armazenamento local de Workspaces atingido (4 MB).',
+  workspace_empty:'Nenhuma aba válida para salvar neste escopo.',
+  workspace_not_found:'Workspace não encontrado.',
+  export_empty:'Nenhuma aba exportável neste escopo.',
+  import_empty:'Nenhuma URL válida para abrir.',
+  import_all_open:'Todas as URLs já estão abertas nesta janela.',
   unknown:'Operação não confirmada; confira as abas e o diagnóstico.'
 });
 class OperationError extends Error {

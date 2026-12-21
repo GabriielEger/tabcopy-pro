@@ -84,12 +84,26 @@ for (const tab of ['transfer', 'export', 'import', 'workspaces']) {
   assert(new RegExp(`id="panel-${tab}"[^>]*role="tabpanel"[^>]*aria-labelledby="tab-${tab}"`).test(html), `Missing ARIA tabpanel wiring for #panel-${tab}`);
 }
 
-// 4. 10-language i18n parity
+// 4. 10-language i18n parity + anti-mojibake UTF-8 gate
 const baseKeys = getAllMessageKeys();
+const enDict = getDictionary('en');
+const extractPh = (s) => (String(s).match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(',');
+const questionKeys = new Set(['recoveryConfirmDiscard']);
 for (const lang of SUPPORTED_LANGS) {
   const dict = getDictionary(lang);
   for (const key of baseKeys) {
-    assert(typeof dict[key] === 'string' && dict[key].length > 0, `Missing/empty i18n key '${key}' in locale '${lang}'`);
+    const val = dict[key];
+    assert(typeof val === 'string' && val.length > 0, `Missing/empty i18n key '${key}' in locale '${lang}'`);
+    if (typeof val === 'string' && val.length > 0) {
+      assert(!val.includes('\uFFFD'), `UTF-8 replacement char (U+FFFD) in '${lang}.${key}'`);
+      assert(!/\?{2,}/.test(val), `Mojibake '??+' detected in '${lang}.${key}': ${val}`);
+      assert(!/[A-Za-zÀ-ÿ]\?[A-Za-zÀ-ÿ]/.test(val), `Mojibake mid-word '?' detected in '${lang}.${key}': ${val}`);
+      assert(!/\s\?\s/.test(val), `Mojibake separator ' ? ' detected in '${lang}.${key}': ${val}`);
+      if (!questionKeys.has(key)) {
+        assert(!/\?$/.test(val.trim()), `Unexpected trailing '?' (possible corrupted ellipsis) in '${lang}.${key}': ${val}`);
+      }
+      assert(extractPh(val) === extractPh(enDict[key]), `Placeholder mismatch in '${lang}.${key}'`);
+    }
   }
 }
 
@@ -99,4 +113,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`A11y/i18n Gate PASSED: 8 WCAG contrast checks, ${buttons.length} typed buttons, 4 tablist panels, ${SUPPORTED_LANGS.length} locales x ${baseKeys.length} keys.`);
+console.log(`A11y/i18n Gate PASSED: 8 WCAG contrast checks, ${buttons.length} typed buttons, 4 tablist panels, ${SUPPORTED_LANGS.length} locales x ${baseKeys.length} keys (0 mojibake).`);

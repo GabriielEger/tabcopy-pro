@@ -7,7 +7,7 @@
 
 | Version | Date | Release Theme | Key Highlights |
 | :--- | :---: | :--- | :--- |
-| **[1.2.0](#120---2026-12-21)** | 2026-12-21 | ? WCAG 2.2 AA, Workspaces & UX Gold | Local Workspaces (`Alt+4`), Undo-First recovery, on-demand Clipboard Peek, Export filter, Skip-open URLs, CI A11y gate, sanitized diagnostic & 201 keys ? 10 locales |
+| **[1.2.0](#120---2026-12-21)** | 2026-12-21 | ✨ WCAG 2.2 AA, Workspaces & 0 ms Tab-Band | Local Workspaces (`Alt+4`), Undo-First recovery, on-demand Clipboard Peek (in Help), Export filter, Skip-open URLs, 0 ms horizontal tab-band cache + rapid consecutive shortcuts, CI A11y + anti-mojibake gate & 204 keys × 10 locales |
 | **[1.1.4](#114---2026-12-18)** | 2026-12-18 | 🌍 100% 10-Language Extension + Companion & Hardcore Stress | Full 10-language Windows Companion tray/dialog i18n, localized Extension operations/errors, loading-tab SSO redirect resilience, 250 ms offscreen recovery & 203-test hardcore stress suite |
 | **[1.1.3](#113---2026-12-18)** | 2026-12-18 | ⚡ Instant Cut on Loading Tabs & Release Sync | Zero-wait `Ctrl+X` on loading tabs (`pendingUrl`), redesigned Changelog & automated GitHub Release sync |
 | **[1.1.2](#112---2026-12-18)** | 2026-12-18 | ⚡ Speed-of-Light Engine | Warm UIA reuse, rapid multi-click worker survival, 5 ms clipboard poll, 10×–20× parallel IPC |
@@ -27,23 +27,24 @@
 ## [Unreleased]
 
 ## [1.2.0] - 2026-12-21
-> **Gold-Standard UX, WCAG 2.2 AA, Local Workspaces & CI A11y Gate** ? Completes the full v5.0 GOLD systemic audit roadmap (`PKG-001`..`PKG-006`) with zero network requests and zero telemetry.
+> **Gold-Standard UX, WCAG 2.2 AA, Local Workspaces & 0 ms Horizontal Tab-Band Engine** — Completes the full v5.0 GOLD systemic audit roadmap (`PKG-001`..`PKG-006`) plus hardcore companion & i18n hardening with zero network requests and zero telemetry.
 
 ### Added
-- **CI A11y/i18n Gate & Store Checklist (`PKG-005`)**: Added zero-dependency `Tools/Audit-A11y.mjs` (`npm run audit:a11y`) wired into `.github/workflows/ci.yml` enforcing WCAG 2.2 AA contrast, `320px` reflow, ARIA wiring, and 10-language parity, plus `docs/STORE-SUBMISSIONS.md`.
+- **CI A11y/i18n + Anti-Mojibake Gate & Store Checklist (`PKG-005`)**: Added zero-dependency `Tools/Audit-A11y.mjs` (`npm run audit:a11y`) wired into both `.github/workflows/ci.yml` and `.github/workflows/release.yml`, enforcing WCAG 2.2 AA contrast, `480px`/`320px` layout & reflow, ARIA wiring, 10-language parity, placeholder parity, and UTF-8 anti-mojibake checks, plus `docs/STORE-SUBMISSIONS.md`.
 - **Sanitized Diagnostic Export & WinGet Template (`PKG-006`)**: Added `Extension/diagnostic-summary.js` and a **Copy diagnostic summary** button inside the Help panel (strictly zero URLs, titles, or clipboard content), plus optional `Packaging/winget/GabriielEger.TabCopyPRO.yaml` manifest template.
 - **Local Workspaces (`workspacesV1` — `PKG-004`)**: New 4th segmented tab (`Alt+4`, 2×2 grid on `<= 380px`) to save, restore, and export named local tab collections (preserving groups, colors, collapsed state, and pinned tabs) with fail-closed `30` snapshots / `4 MB` UTF-8 limits, JSON PRO v1 export, and `6s` / `Ctrl+Z` Undo-First deletion.
-- **On-Demand Clipboard Peek (`PKG-003`)**: Optional check bar in `Transfer` that reports only aggregated tab/group counts on click (0 automatic clipboard reads on popup open, zero URL/title exposure).
+- **On-Demand Clipboard Peek (`PKG-003`)**: Optional check bar inside the **Help** panel (keeping `Transfer` uncluttered) that reports only aggregated tab/group counts on click (0 automatic clipboard reads on popup open, zero URL/title exposure).
 - **Quick Export Filter & Skip Already-Open URLs (`PKG-003`)**: Live text/domain/group filter in `Export` (`150 ms` debounce) and persisted `Skip already open` toggle in `Open URLs`.
 - **Single-Tab Reopen & Undo-First Cut Recovery (`PKG-002`)**: Click any URL inside a Cut Recovery entry to reopen it individually; replaced blocking `window.confirm()` with a fail-safe `6s` / `Ctrl+Z` Undo-First toast (`pagehide`/`beforeunload` cancels deletion).
 - **Systemic Audit & Definitive Roadmap**: Added complete v5.0 GOLD audit artifacts in `docs/audit/` (`README.md`, `CHECKPOINT.md`, `01..03`, `PROTOTYPE.html`) and canonical `docs/ROADMAP.md` (`PKG-001`..`PKG-006`).
 
 ### Improved
-- **WCAG 2.2 AA Accessibility & Responsive Reflow (`PKG-001`)**: Upgraded Light & Dark semantic tokens (`>= 4.5:1` text, `>= 3.4:1` control borders), `320px`–`480px` reflow, `prefers-reduced-motion`, roving `tabindex` + `ArrowLeft/Right/Home/End` tablist navigation, `Escape` help drawer close, `#theme-icon` SVG sync, and `role="alert"` on urgent errors.
-- **Worker Ergonomics & 10-Language Parity (`PKG-002`–`PKG-006`)**: Replaced brittle PT-BR regex parsing with structured `{message, meta}` responses, added OS-aware readiness hint on non-Windows platforms, and expanded `Extension/i18n.js` to **201 keys × 10 locales** (100% parity).
+- **0 ms Horizontal Tab-Band Cache & Rapid Consecutive Shortcuts (`AutoHotkey/TabCopy.ahk`)**: Added per-window `ProvenTabBands` caching (strictly bounded to horizontal top tab strips so vertical/sidebar tabs never false-positive on page content), atomic 6-event hardware scan-code `Ctrl+Shift` chord dispatch, and 3-second monotonic re-arming for rapid consecutive `Ctrl+C`/`Ctrl+X`/`Ctrl+V` presses.
+- **WCAG 2.2 AA Accessibility & Crisp Desktop Layout (`PKG-001`)**: Preserved the spacious `480px` desktop 2+1 Transfer layout, upgraded Light & Dark semantic tokens (`>= 4.5:1` text, `>= 3.4:1` control borders), `<= 380px` reflow, `prefers-reduced-motion`, roving `tabindex` + `ArrowLeft/Right/Home/End` tablist navigation, `Escape` help drawer close, `#theme-icon` SVG sync, and `role="alert"` on urgent errors.
+- **100% 10-Language Error & UI Parity (`PKG-002`–`PKG-006`)**: Replaced brittle PT-BR regex parsing with structured `{message, meta}` responses, migrated all Workspace/Export/Import/Clipboard errors to localized `OperationError` codes, added OS-aware readiness hints on non-Windows platforms, and expanded `Extension/i18n.js` to **204 keys × 10 locales** (100% UTF-8 verified).
 
 ### Verified
-- **217/217** automated tests passing (`Tests/*.test.js`, including `TST-001`..`TST-010`), `npm run audit:a11y` PASSED, and `Tools/Audit-Repo.py` PASSED (`131` tracked files, `0` privacy/secret hits).
+- **217/217** automated tests passing (`Tests/*.test.js`), **65,510-iteration** hardcore stress audit PASSED, `npm run audit:a11y` PASSED (0 mojibake), and `Tools/Audit-Repo.py` PASSED (0 privacy/secret hits).
 
 ## [1.1.4] - 2026-12-18
 > **100% 10-Language Extension + Companion Localization, Cross-Profile Loading Redirect Resilience & Hardcore Stress Suite** — Every tray menu, dialog, status message, badge tooltip, and error across both the Extension and Windows Companion now speaks all 10 languages seamlessly, while cross-profile `Ctrl+X` cuts stay instant even during mid-load SSO/HTTP redirects.

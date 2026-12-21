@@ -1,6 +1,7 @@
 import {captureOrganization, validateOrganization} from './organization.js';
 import {validURL, LIMIT, checkNavigationAccess} from './protocol.js';
 import {appendTabs} from './tabs.js';
+import {issue} from './operation-status.js';
 
 export const WORKSPACES_KEY = 'workspacesV1';
 export const MAX_WORKSPACES = 30;
@@ -68,11 +69,7 @@ export function createWorkspacesStore(api = chrome) {
 
   async function writeAll(list) {
     const bytes = utf8ByteLength(JSON.stringify(list));
-    if (bytes > MAX_STORAGE_BYTES) {
-      const err = Error('Limite de armazenamento local de Workspaces atingido (4 MB).');
-      err.code = 'workspace_quota';
-      throw err;
-    }
+    if (bytes > MAX_STORAGE_BYTES) throw issue('workspace_quota');
     await api.storage.local.set({[WORKSPACES_KEY]: list});
   }
 
@@ -82,21 +79,13 @@ export function createWorkspacesStore(api = chrome) {
     },
 
     async save(windowId, {name = '', scope = 'window'} = {}) {
-      if (!Number.isInteger(windowId) || windowId < 0) {
-        const err = Error('Janela indisponível.');
-        err.code = 'window_unavailable';
-        throw err;
-      }
+      if (!Number.isInteger(windowId) || windowId < 0) throw issue('window_unavailable');
       const query = scope === 'selected' ? {windowId, highlighted: true} : {windowId};
       const rawTabs = await api.tabs.query(query);
       const validTabs = [...rawTabs]
         .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
         .filter(t => validURL(t.pendingUrl || t.url));
-      if (!validTabs.length || validTabs.length > LIMIT) {
-        const err = Error('Nenhuma aba válida para salvar neste escopo.');
-        err.code = 'workspace_empty';
-        throw err;
-      }
+      if (!validTabs.length || validTabs.length > LIMIT) throw issue('workspace_empty');
 
       const captured = await captureOrganization(api, validTabs);
       const validated = validateOrganization(captured);
@@ -106,11 +95,7 @@ export function createWorkspacesStore(api = chrome) {
       }));
 
       const existing = await readAll();
-      if (existing.length >= MAX_WORKSPACES) {
-        const err = Error('Limite de 30 Workspaces locais atingido. Exclua um antes de salvar outro.');
-        err.code = 'workspace_limit';
-        throw err;
-      }
+      if (existing.length >= MAX_WORKSPACES) throw issue('workspace_limit');
 
       const entry = {
         id: `ws-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -133,18 +118,10 @@ export function createWorkspacesStore(api = chrome) {
     },
 
     async restore(windowId, id) {
-      if (!Number.isInteger(windowId) || windowId < 0) {
-        const err = Error('Janela indisponível.');
-        err.code = 'window_unavailable';
-        throw err;
-      }
+      if (!Number.isInteger(windowId) || windowId < 0) throw issue('window_unavailable');
       const list = await readAll();
       const ws = list.find(item => item.id === id);
-      if (!ws) {
-        const err = Error('Workspace não encontrado.');
-        err.code = 'workspace_not_found';
-        throw err;
-      }
+      if (!ws) throw issue('workspace_not_found');
       const cleanRecords = validateOrganization(ws.records);
       await checkNavigationAccess(api, cleanRecords);
       const result = await appendTabs(api.tabs, windowId, cleanRecords, {tabGroups: api.tabGroups});
@@ -158,11 +135,7 @@ export function createWorkspacesStore(api = chrome) {
     async remove(id) {
       const list = await readAll();
       const nextList = list.filter(item => item.id !== id);
-      if (nextList.length === list.length) {
-        const err = Error('Workspace não encontrado.');
-        err.code = 'workspace_not_found';
-        throw err;
-      }
+      if (nextList.length === list.length) throw issue('workspace_not_found');
       await api.storage.local.set({[WORKSPACES_KEY]: nextList});
       return {removed: true, id};
     }
