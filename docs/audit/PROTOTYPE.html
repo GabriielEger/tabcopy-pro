@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabCopy PRO — Micro-Protótipo Interativo (v5.0 GOLD · G3)</title>
+<style>
+  :root {
+    --canvas-bg: #eef2f7;
+    --canvas-ink: #0f1b2d;
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --seg-bg: #e7ecf4;
+    --ink: #0f1b2d;
+    --muted: #4c5b73;
+    --line: #d4dce8;
+    --border-control: #7c8aa3;
+    --primary-bg: #1a5ee0;
+    --primary-bg-2: #1248b8;
+    --primary-ink: #1a5ee0;
+    --primary-text: #ffffff;
+    --soft: #ebf2ff;
+    --soft-ink: #16449e;
+    --warn-bg: #fff6ea;
+    --warn-border: #c98a3b;
+    --warn-ink: #8a420a;
+    --success-bg: #e8f8ef;
+    --success-ink: #13623a;
+    --error-bg: #fdecec;
+    --error-ink: #9e2720;
+    --radius-card: 14px;
+    --radius-btn: 10px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  [data-theme="dark"] {
+    --canvas-bg: #080d16;
+    --canvas-ink: #f1f6ff;
+    --bg: #0f1724;
+    --surface: #172133;
+    --surface-elevated: #202e47;
+    --seg-bg: #121b2b;
+    --ink: #f1f6ff;
+    --muted: #a6b7d0;
+    --line: #2e3e59;
+    --border-control: #6f82a3;
+    --primary-bg: #2059c8;
+    --primary-bg-2: #1847a3;
+    --primary-ink: #78aaff;
+    --primary-text: #ffffff;
+    --soft: #1e3256;
+    --soft-ink: #cfe2ff;
+    --warn-bg: #312419;
+    --warn-border: #b37a3b;
+    --warn-ink: #ffc98b;
+    --success-bg: #133528;
+    --success-ink: #9ef0c3;
+    --error-bg: #3e2226;
+    --error-ink: #ffbdb9;
+  }
+  /* Antes (v1.1.4) regressions toggled for live A/B comparison */
+  .mode-before[data-theme="dark"] {
+    --primary-bg: #3174f0;
+    --primary-ink: #3174f0;
+    --border-control: #28364e;
+  }
+  .mode-before:not([data-theme="dark"]) {
+    --border-control: #dde4ef;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--canvas-bg);
+    color: var(--canvas-ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 12px 36px;
+    gap: 16px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    padding: 10px 14px;
+    max-width: 780px;
+    width: 100%;
+    font-size: 12px;
+  }
+  .toolbar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+  .toolbar select, .toolbar button {
+    font: inherit;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-control);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 28px;
+  }
+  .toolbar button.active { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; }
+  .popup-frame {
+    width: min(480px, 100%);
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border-control);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+    overflow: hidden;
+    transition: width 0.2s ease;
+  }
+  .popup-frame.vp-320 { width: 320px; }
+  .popup-frame.mode-before.vp-320 { overflow-x: auto; }
+  .popup-inner { width: 100%; }
+  .popup-frame.mode-before .popup-inner { width: 480px; }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px; background: var(--primary-bg); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none;
+  }
+  .brand h1 { margin: 0; font-size: 15.5px; line-height: 1.2; display: flex; align-items: center; gap: 6px; }
+  .ver { font-size: 10.5px; font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 99px; background: var(--soft); color: var(--soft-ink); }
+  .brand p { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-control);
+    background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; flex: none;
+  }
+  .tabs-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    margin: 0 14px 12px;
+    padding: 4px;
+    background: var(--seg-bg);
+    border-radius: 11px;
+    border: 1px solid var(--line);
+  }
+  .vp-320:not(.mode-before) .tabs-nav { grid-template-columns: repeat(2, 1fr); }
+  .tab-btn {
+    padding: 7px 6px;
+    min-height: 32px;
+    font: 650 12px/1.2 inherit;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--surface-elevated);
+    color: var(--primary-ink);
+    border-color: var(--line);
+  }
+  button:focus-visible, summary:focus-visible, input:focus-visible {
+    outline: 2.5px solid var(--primary-ink);
+    outline-offset: 2px;
+  }
+  main { display: grid; gap: 10px; padding: 0 14px 14px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    padding: 13px;
+    display: grid;
+    gap: 10px;
+  }
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h2 { margin: 0; font-size: 13.5px; }
+  .pill {
+    font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+    padding: 3px 9px; border-radius: 99px; background: var(--soft); color: var(--soft-ink);
+  }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vp-320:not(.mode-before) .action-grid { grid-template-columns: 1fr; }
+  .action {
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+    padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border-control);
+    background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .action.primary { background: linear-gradient(135deg, var(--primary-bg), var(--primary-bg-2)); color: var(--primary-text); border-color: transparent; }
+  .action.cut { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+  .action-wide { flex-direction: row; align-items: center; justify-content: space-between; }
+  .action small { font-size: 11px; opacity: 0.9; display: block; }
+  kbd { font: 650 10.5px ui-monospace, Consolas, monospace; padding: 2px 6px; border-radius: 6px; border: 1px solid currentColor; }
+  .peek-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); font-size: 11.5px;
+  }
+  .btn-sm {
+    padding: 4px 10px; min-height: 26px; font-size: 11.5px; font-weight: 600;
+    border-radius: 8px; border: 1px solid var(--border-control); background: var(--surface); color: var(--ink); cursor: pointer;
+  }
+  .status {
+    padding: 8px 11px; border-radius: 9px; font-size: 12px; font-weight: 550;
+    background: var(--soft); color: var(--soft-ink); overflow-wrap: anywhere;
+  }
+  .status[data-state="success"] { background: var(--success-bg); color: var(--success-ink); }
+  .status[data-state="error"] { background: var(--error-bg); color: var(--error-ink); }
+  .undo-toast {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 11px; border-radius: 9px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); font-size: 12px;
+  }
+  .recovery-row {
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; background: var(--bg); display: grid; gap: 6px;
+  }
+  .url-btn {
+    text-align: left; width: 100%; padding: 4px 7px; min-height: 26px; font-size: 11px;
+    border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--primary-ink);
+    cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .url-btn:hover { background: var(--soft); border-color: var(--line); }
+  .utility-wrap { display: grid; gap: 8px; }
+  .utility-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .help-panel {
+    padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; color: var(--muted);
+  }
+  footer { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
+  .mode-before footer { opacity: 0.85; }
+  .ws-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+  }
+  .ws-meta { min-width: 0; }
+  .ws-meta strong { display: block; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ws-meta small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="toolbar" role="region" aria-label="Controles do Micro-Protótipo">
+    <button id="btn-after" type="button" class="active">Depois (v1.2+ Padrão Ouro)</button>
+    <button id="btn-before" type="button">Antes (v1.1.4)</button>
+    <label>Estado:
+      <select id="sel-state">
+        <option value="default">Default</option>
+        <option value="loading">Loading</option>
+        <option value="empty">Empty</option>
+        <option value="error">Error</option>
+        <option value="overflow">Overflow (120+ chars)</option>
+      </select>
+    </label>
+    <label>Viewport:
+      <select id="sel-vp">
+        <option value="480">480px (Desktop)</option>
+        <option value="320">320px (Reflow / Zoom 200%)</option>
+      </select>
+    </label>
+    <button id="btn-theme-bar" type="button">Tema: Light / Dark</button>
+  </div>
+
+  <div id="popup" class="popup-frame" data-theme="light">
+    <div class="popup-inner">
+      <header class="header">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">TC</div>
+          <div style="min-width:0">
+            <h1>TabCopy PRO <span class="ver" id="ver-badge">1.2.0</span></h1>
+            <p id="subtitle">High-speed tabs across windows, profiles &amp; browsers</p>
+          </div>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Alternar tema" title="Alternar tema">
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+        </button>
+      </header>
+
+      <nav class="tabs-nav" role="tablist" aria-label="TabCopy PRO">
+        <button id="tab-transfer" class="tab-btn" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="panel-transfer">Transfer</button>
+        <button id="tab-export" class="tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-export">Export</button>
+        <button id="tab-import" class="tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-import">Open URLs</button>
+        <button id="tab-workspaces" class="tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-workspaces">Workspaces</button>
+      </nav>
+
+      <main>
+        <section id="panel-transfer" role="tabpanel" aria-labelledby="tab-transfer">
+          <div class="card">
+            <div class="row-between">
+              <h2>Transfer tabs</h2>
+              <span class="pill" id="sel-count" aria-live="polite">4 selected</span>
+            </div>
+            <div class="action-grid">
+              <button class="action primary" type="button" id="act-copy">
+                <div class="row-between"><strong>Copy tabs</strong><kbd>Ctrl+C</kbd></div>
+                <small>Keep originals open</small>
+              </button>
+              <button class="action cut" type="button" id="act-cut">
+                <div class="row-between"><strong>Cut tabs</strong><kbd>Ctrl+X</kbd></div>
+                <small>Save &amp; close selected</small>
+              </button>
+            </div>
+            <button class="action action-wide" type="button" id="act-paste">
+              <div><strong>Paste tabs</strong><small>Open here preserving groups, colors &amp; pinned tabs</small></div>
+              <kbd>Ctrl+V</kbd>
+            </button>
+            <div class="peek-bar" id="peek-bar">
+              <span id="peek-text">Clipboard not read (100% on-demand)</span>
+              <button id="btn-peek" class="btn-sm" type="button">Ver clipboard</button>
+            </div>
+            <div id="status-bar" class="status" role="status" data-state="idle">Ready to copy, cut, or paste.</div>
+          </div>
+
+          <div class="card" style="margin-top:10px">
+            <div class="row-between">
+              <h2>Cut recovery (Undo-First)</h2>
+              <span class="pill" id="rec-count">1/5</span>
+            </div>
+            <div id="undo-toast" class="undo-toast" role="alert" hidden>
+              <span id="undo-msg">Lote descartado · removendo em 6s</span>
+              <button id="btn-undo" class="btn-sm" type="button">Desfazer (Ctrl+Z)</button>
+            </div>
+            <div id="rec-row" class="recovery-row">
+              <div class="row-between"><strong id="rec-title" style="font-size:12px">3 abas · fechadas · 10:14</strong></div>
+              <button class="url-btn" type="button" title="Reabrir apenas esta aba">↗ https://github.com/GabriielEger/tabcopy-pro</button>
+              <button class="url-btn" type="button" title="Reabrir apenas esta aba">↗ https://developer.chrome.com/docs/extensions/mv3</button>
+              <div class="action-grid" style="margin-top:4px">
+                <button id="btn-restore-batch" class="btn-sm" type="button">Restaurar lote</button>
+                <button id="btn-discard-batch" class="btn-sm" type="button">Descartar lote</button>
+              </div>
+            </div>
+            <p id="rec-empty" style="margin:0;font-size:12px;color:var(--muted)" hidden>Nenhum lote recortado neste perfil.</p>
+          </div>
+
+          <div class="utility-wrap" style="margin-top:10px">
+            <div class="utility-bar">
+              <button class="btn-sm" type="button">Browser shortcuts</button>
+              <button id="btn-help" class="btn-sm" type="button" aria-expanded="false" aria-controls="help-panel">Help</button>
+            </div>
+            <div id="help-panel" class="help-panel" hidden>
+              <strong>Prontidão (Windows):</strong> Atalhos internos <code>Ctrl+Shift+K/U/X</code> prontos. Com TabCopy PRO Companion ativo, clique na barra de abas + <code>Ctrl+C/X/V</code> em 3s.
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-export" role="tabpanel" aria-labelledby="tab-export" hidden>
+          <div class="card">
+            <div class="row-between"><h2>Export tabs</h2><span class="pill">4 tabs · 1 group</span></div>
+            <input type="text" placeholder="Filtrar por título ou domínio..." style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-control);background:var(--bg);color:var(--ink)">
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button class="btn-sm" type="button">{title}</button>
+              <button class="btn-sm" type="button">{url}</button>
+              <button class="btn-sm" type="button">{domain}</button>
+              <button class="btn-sm" type="button">{group}</button>
+            </div>
+            <div class="status" role="status">Debounce 150ms ativo no template — 0 congestionamento IPC.</div>
+          </div>
+        </section>
+
+        <section id="panel-import" role="tabpanel" aria-labelledby="tab-import" hidden>
+          <div class="card">
+            <div class="row-between"><h2>Batch open URLs</h2><span class="pill">3 novas · 2 já abertas</span></div>
+            <label style="font-size:12px;display:flex;align-items:center;gap:6px"><input type="checkbox" checked> Ignorar abas já abertas nesta janela</label>
+            <div class="status" role="status">Pronto para abrir 3 URLs inéditas sem fechar abas existentes.</div>
+          </div>
+        </section>
+
+        <section id="panel-workspaces" role="tabpanel" aria-labelledby="tab-workspaces" hidden>
+          <div class="card">
+            <div class="row-between"><h2>Workspaces locais</h2><span class="pill">2/30</span></div>
+            <button id="btn-save-ws" class="action primary" type="button" style="padding:9px 12px;flex-direction:row;align-items:center;justify-content:center">
+              <strong>+ Salvar janela atual como Workspace</strong>
+            </button>
+            <div class="ws-item">
+              <div class="ws-meta"><strong>Sprint Q1 — Engenharia</strong><small>8 abas · 2 grupos · 2 pins</small></div>
+              <button class="btn-sm" type="button">Restaurar</button>
+            </div>
+            <div class="ws-item">
+              <div class="ws-meta"><strong>Pesquisa Extensões MV3</strong><small>5 abas · 1 grupo</small></div>
+              <button class="btn-sm" type="button">Restaurar</button>
+            </div>
+          </div>
+        </section>
+
+        <footer>100% local · Nothing leaves your computer.</footer>
+      </main>
+    </div>
+  </div>
+
+<script>
+  const popup = document.getElementById('popup');
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+  let theme = 'light', undoTimer = null, undoLeft = 6;
+
+  function selectTab(idx, focusTab = true) {
+    tabs.forEach((t, i) => {
+      const sel = i === idx;
+      t.setAttribute('aria-selected', String(sel));
+      t.tabIndex = sel ? 0 : -1;
+      panels[i].hidden = !sel;
+    });
+    if (focusTab) tabs[idx].focus();
+  }
+
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(i, false));
+    t.addEventListener('keydown', e => {
+      if (popup.classList.contains('mode-before')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((i + 1) % tabs.length); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab((i - 1 + tabs.length) % tabs.length); }
+      else if (e.key === 'Home') { e.preventDefault(); selectTab(0); }
+      else if (e.key === 'End') { e.preventDefault(); selectTab(tabs.length - 1); }
+    });
+  });
+
+  function toggleTheme() {
+    theme = theme === 'light' ? 'dark' : 'light';
+    popup.dataset.theme = theme;
+    document.documentElement.dataset.theme = theme;
+    document.getElementById('theme-icon').textContent = popup.classList.contains('mode-before') ? '☀️' : (theme === 'dark' ? '🌙' : '☀️');
+  }
+  document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+  document.getElementById('btn-theme-bar').addEventListener('click', toggleTheme);
+
+  document.getElementById('btn-before').addEventListener('click', () => {
+    popup.classList.add('mode-before');
+    document.getElementById('btn-before').classList.add('active');
+    document.getElementById('btn-after').classList.remove('active');
+    document.getElementById('ver-badge').textContent = '1.1.4';
+    document.getElementById('theme-icon').textContent = '☀️';
+    document.getElementById('peek-bar').hidden = true;
+  });
+  document.getElementById('btn-after').addEventListener('click', () => {
+    popup.classList.remove('mode-before');
+    document.getElementById('btn-after').classList.add('active');
+    document.getElementById('btn-before').classList.remove('active');
+    document.getElementById('ver-badge').textContent = '1.2.0';
+    document.getElementById('theme-icon').textContent = theme === 'dark' ? '🌙' : '☀️';
+    document.getElementById('peek-bar').hidden = false;
+  });
+
+  document.getElementById('sel-vp').addEventListener('change', e => {
+    popup.classList.toggle('vp-320', e.target.value === '320');
+  });
+
+  document.getElementById('btn-peek').addEventListener('click', () => {
+    document.getElementById('peek-text').textContent = 'Pronto para colar: 6 abas · 2 grupos (copiado há 12s)';
+  });
+
+  const helpBtn = document.getElementById('btn-help');
+  const helpPanel = document.getElementById('help-panel');
+  helpBtn.addEventListener('click', () => {
+    const open = helpPanel.hidden;
+    helpPanel.hidden = !open;
+    helpBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !helpPanel.hidden) { helpPanel.hidden = true; helpBtn.setAttribute('aria-expanded', 'false'); helpBtn.focus(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !document.getElementById('undo-toast').hidden) {
+      e.preventDefault(); cancelUndo();
+    }
+  });
+
+  function cancelUndo() {
+    clearInterval(undoTimer);
+    document.getElementById('undo-toast').hidden = true;
+    document.getElementById('rec-row').hidden = false;
+    document.getElementById('status-bar').textContent = 'Descarte cancelado. Lote preservado.';
+    document.getElementById('status-bar').dataset.state = 'success';
+  }
+  document.getElementById('btn-undo').addEventListener('click', cancelUndo);
+  document.getElementById('btn-discard-batch').addEventListener('click', () => {
+    document.getElementById('rec-row').hidden = true;
+    document.getElementById('undo-toast').hidden = false;
+    undoLeft = 6;
+    document.getElementById('undo-msg').textContent = `Lote descartado · removendo em ${undoLeft}s`;
+    clearInterval(undoTimer);
+    undoTimer = setInterval(() => {
+      undoLeft--;
+      if (undoLeft <= 0) {
+        clearInterval(undoTimer);
+        document.getElementById('undo-toast').hidden = true;
+        document.getElementById('rec-empty').hidden = false;
+        document.getElementById('rec-count').textContent = '0/5';
+        document.getElementById('status-bar').textContent = 'Lote removido definitivamente do perfil.';
+      } else {
+        document.getElementById('undo-msg').textContent = `Lote descartado · removendo em ${undoLeft}s`;
+      }
+    }, 1000);
+  });
+
+  document.getElementById('sel-state').addEventListener('change', e => {
+    const st = e.target.value;
+    const sb = document.getElementById('status-bar');
+    const recRow = document.getElementById('rec-row');
+    const recEmpty = document.getElementById('rec-empty');
+    recRow.hidden = st === 'empty';
+    recEmpty.hidden = st !== 'empty';
+    document.getElementById('rec-title').textContent = st === 'overflow'
+      ? '120 abas · fechadas · Workspace_Projeto_Ultra_Extenso_Com_Mais_De_120_Caracteres_Para_Testar_Quebra_De_Linha_E_Estabilidade_Espacial_Sem_Overflow'
+      : '3 abas · fechadas · 10:14';
+    if (st === 'loading') { sb.textContent = 'Processando 4 abas...'; sb.dataset.state = 'idle'; }
+    else if (st === 'error') { sb.textContent = 'Não foi possível gravar no clipboard. Nenhuma aba foi fechada. Tente novamente.'; sb.dataset.state = 'error'; }
+    else if (st === 'empty') { sb.textContent = 'Nenhuma aba selecionada.'; sb.dataset.state = 'idle'; }
+    else { sb.textContent = 'Ready to copy, cut, or paste.'; sb.dataset.state = 'idle'; }
+  });
+</script>
+</body>
+</html>

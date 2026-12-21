@@ -1,6 +1,8 @@
-# Roadmap — TabCopy PRO
+# Roadmap History — TabCopy PRO
 
-All planned milestones through **`1.0.0` Universal Release** and **`1.1.x` Reliability & Global i18n** are complete and verified.
+All planned milestones through **`1.0.0` Universal Release** and **`1.1.4` Global i18n & Cross-Profile Resilience** are complete and verified.
+
+> **Forward Roadmap (Single Source of Truth):** See [`docs/ROADMAP.md`](../docs/ROADMAP.md) (`PKG-001` .. `PKG-006`, `v1.2.0` -> `v1.4.0`) and the full systemic audit in [`docs/audit/CHECKPOINT.md`](../docs/audit/CHECKPOINT.md).
 
 | Version | Milestone | Scope | Status |
 |---|---|---|---|
@@ -17,7 +19,5 @@ All planned milestones through **`1.0.0` Universal Release** and **`1.1.x` Relia
 | `1.1.0` | **Bulletproof Reliability & 10-Language i18n** | Full vertical/sidebar tab & maximized blank-bar hardening, `260 ms` cross-window activation retries, shortcut normalization, friendly popup cleanup, and 10-language i18n with English fallback | **Completed** |
 | `1.1.1` | **Linux CI Hardening & TabCopy PRO Companion** | Case-sensitive Git index fix, cross-platform `python3` tests, tested `Extract-Release-Notes.py`, `ci.yml` workflow, clean **`TabCopy PRO Companion`** Windows Startup identity, and full repo parity | **Completed** |
 | `1.1.2` | **Speed-of-Light Latency & Stress Engine** | Zero-allocation `WarmUia` reuse, standby survival on rapid multi-clicks + sleep/resume self-healing, `10 ms` cross-window activation + `PendingShortcutContext` fix, `5 ms`/`700 ms` idle-MV3 clipboard wait, parallelized multi-tab/multi-group extension hot path, and `193/193` stress suite | **Completed** |
-
-## Future Ideas
-- `PRO-S01`: Local saved session manager (named snapshots & restore).
-- Optional right-click context menu actions (opt-in only, preserving minimal permissions).
+| `1.1.3` | **Instant Cut on Loading Tabs & Release Sync** | Instant `Ctrl+X` on `pendingUrl` loading tabs (`Extension/instant-cut.js`), automated GitHub Releases changelog sync workflow | **Completed** |
+| `1.1.4` | **100% 10-Language Extension + Companion & SSO Redirect Resilience** | Full 10-language Companion (`CompanionI18n.ahk`), mid-cut SSO/HTTP redirect resilience, `250 ms` orphan offscreen recovery, `203/203` Windows + Linux CI suite, and PROMPT-BASE v3.1 governance | **Completed** |
