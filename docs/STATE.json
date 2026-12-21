@@ -2,14 +2,16 @@
   "schema_version": 1,
   "project": "tabcopy-pro",
   "profile": "full-release",
+  "version_ssot": "Extension/manifest.json",
   "version": "1.2.0",
-  "last_released_tag": "v1.1.4",
   "runtime_platform": "cross-platform",
   "active_gates": [
     "tests",
+    "a11y_i18n_anti_mojibake",
     "privacy_audit",
     "eol_check",
     "version_sync",
-    "packager_sha256"
+    "packager_sha256",
+    "workflow_lint"
   ]
 }

@@ -15,6 +15,7 @@ Canonical map of project documentation, governance files, systemic audit artifac
 
 - [docs/ROADMAP.md](./ROADMAP.md) — Definitive execution roadmap (`PKG-001` .. `PKG-006`, all completed) and protected invariants (`INV-001` .. `INV-006`).
 - [docs/STATE.json](./STATE.json) — Machine-readable structural release state and active quality gates.
+- [docs/RELEASE_NOTES_v1.2.0.md](./RELEASE_NOTES_v1.2.0.md) — Concise user-facing release notes for `v1.2.0`.
 - [docs/STORE-SUBMISSIONS.md](./STORE-SUBMISSIONS.md) — Browser store submission checklist (Chrome Web Store, Edge Add-ons, Firefox AMO).
 
 ## Systemic UI/UX & Reliability Audit (`docs/audit/`)

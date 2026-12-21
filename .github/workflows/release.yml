@@ -82,42 +82,70 @@ jobs:
           python3 -B Tools/Build-Release.py
           (cd dist && sha256sum -c TabCopy-PRO-*-SHA256SUMS.txt)
 
-      - name: Extract release notes and title for tag
+      - name: Prepare release notes and title for tag
         id: notes
         env:
           TAG: ${{ steps.tag.outputs.value }}
         run: |
           set -euo pipefail
-          python3 -B Tools/Extract-Release-Notes.py "${TAG}" RELEASE_NOTES.md
-          TITLE="$(python3 -B Tools/Extract-Release-Notes.py --title "${TAG}")"
-          echo "title=${TITLE}" >> "${GITHUB_OUTPUT}"
+          NOTES_SRC="docs/RELEASE_NOTES_${TAG}.md"
+          if [ -f "${NOTES_SRC}" ]; then
+            FIRST_LINE="$(head -n 1 "${NOTES_SRC}" | tr -d '\r')"
+            if [[ "${FIRST_LINE}" == "# "* ]]; then
+              TITLE="${FIRST_LINE#\# }"
+              tail -n +2 "${NOTES_SRC}" | sed '/./,$!d' > RELEASE_NOTES.md
+            else
+              TITLE="TabCopy PRO ${TAG}"
+              cp "${NOTES_SRC}" RELEASE_NOTES.md
+            fi
+          else
+            python3 -B Tools/Extract-Release-Notes.py "${TAG}" RELEASE_NOTES.md
+            TITLE="$(python3 -B Tools/Extract-Release-Notes.py --title "${TAG}")"
+          fi
+          IS_PRERELEASE="false"
+          if [[ "${TAG}" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+          {
+            echo "title=${TITLE}"
+            echo "prerelease=${IS_PRERELEASE}"
+          } >> "${GITHUB_OUTPUT}"
 
       - name: Attest build provenance for release artifacts
+        if: github.event.repository.private == false
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
             dist/TabCopy-PRO-*.zip
             dist/TabCopy-PRO-*-SHA256SUMS.txt
 
-      - name: Publish or update GitHub Release (idempotent)
+      - name: Publish or update GitHub Release (atomic draft & idempotent)
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.value }}
           TITLE: ${{ steps.notes.outputs.title }}
+          IS_PRERELEASE: ${{ steps.notes.outputs.prerelease }}
         run: |
           set -euo pipefail
-          if gh release view "${TAG}" >/dev/null 2>&1; then
-            gh release edit "${TAG}" \
-              --title "${TITLE}" \
-              --notes-file RELEASE_NOTES.md
+          PRERELEASE_FLAG=""
+          if [ "${IS_PRERELEASE}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          if gh release view "${TAG}" --json isDraft >/tmp/rel.json 2>/dev/null; then
             gh release upload "${TAG}" \
               dist/TabCopy-PRO-*.zip \
               dist/TabCopy-PRO-*-SHA256SUMS.txt \
               --clobber
+            gh release edit "${TAG}" \
+              --title "${TITLE}" \
+              --notes-file RELEASE_NOTES.md \
+              --draft=false ${PRERELEASE_FLAG}
           else
             gh release create "${TAG}" \
               dist/TabCopy-PRO-*.zip \
               dist/TabCopy-PRO-*-SHA256SUMS.txt \
+              --draft \
               --title "${TITLE}" \
-              --notes-file RELEASE_NOTES.md
+              --notes-file RELEASE_NOTES.md ${PRERELEASE_FLAG}
+            gh release edit "${TAG}" --draft=false
           fi
