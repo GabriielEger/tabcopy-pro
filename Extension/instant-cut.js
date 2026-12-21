@@ -35,7 +35,7 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
   async function list(){
     return (await read()).map(({id,at,state,records})=>({id,at,state,count:records.length}));
   }
-  async function cut(windowId){
+  async function cut(windowId,{structured=false}={}){
     // Request the actual selection immediately, before waiting for window
     // metadata. No closure is allowed until the normal-window check succeeds.
     const [selection,window]=await Promise.allSettled([api.tabs.query({windowId,highlighted:true}),api.windows.get(windowId)]);
@@ -88,9 +88,10 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
     entry.state='closed';
     // A failed final status write cannot undo the removal. "closing" remains recoverable.
     try{await save(next);}catch{}
-    return `${ids.length} aba(s) recortadas e fechadas. Cole no destino. Recuperação salva neste perfil.`;
+    const message=`${ids.length} aba(s) recortadas e fechadas. Cole no destino. Recuperação salva neste perfil.`;
+    return structured?{message,count:ids.length}:message;
   }
-  async function restore(windowId,id){
+  async function restore(windowId,id,{structured=false}={}){
     const entry=(await read()).find(b=>b.id===id);
     if(!entry||!Array.isArray(entry.records)||!entry.records.length||entry.records.length>LIMIT||entry.records.some(t=>!validURL(t?.url)))
       throw Error('Recuperação inválida ou ausente.');
@@ -99,7 +100,21 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
     if(w?.id!==windowId||w.type!=='normal'||w.incognito)throw Error('Escolha uma janela normal.');
     await checkNavigationAccess(api,records);
     const result=await append(api.tabs,windowId,records,{tabGroups:api.tabGroups});
-    return `${result.count} aba(s) restauradas. A cópia de recuperação foi mantida.`;
+    const message=`${result.count} aba(s) restauradas. A cópia de recuperação foi mantida.`;
+    return structured?{message,count:result.count}:message;
+  }
+  async function restoreOne(windowId,id,index){
+    const entry=(await read()).find(b=>b.id===id);
+    if(!entry||!Array.isArray(entry.records)||!Number.isInteger(index)||index<0||index>=entry.records.length)
+      throw Error('Recuperação inválida ou ausente.');
+    const raw=entry.records[index];
+    if(!raw||!validURL(raw.url))throw Error('URL inválida na recuperação.');
+    const single=validateOrganization([{url:raw.url,pinned:Boolean(raw.pinned),group:null}]);
+    const w=await api.windows.get(windowId);
+    if(w?.id!==windowId||w.type!=='normal'||w.incognito)throw Error('Escolha uma janela normal.');
+    await checkNavigationAccess(api,single);
+    await append(api.tabs,windowId,single,{tabGroups:api.tabGroups});
+    return {message:'1 aba reaberta da recuperação.',count:1};
   }
   async function discard(id){
     const batches=await read();
@@ -107,5 +122,5 @@ export function instantCuts(api,clipboard,{uuid=()=>crypto.randomUUID(),now=Date
     await save(batches.filter(b=>b.id!==id));
     return 'Cópia de recuperação descartada.';
   }
-  return {cut,list,restore,discard};
+  return {cut,list,restore,restoreOne,discard};
 }

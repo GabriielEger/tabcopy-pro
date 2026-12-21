@@ -28,15 +28,6 @@ chrome.storage?.onChanged?.addListener?.((changes,area)=>{
   }
 });
 
-function extractMeta(operation,message){
-  const raw=String(message||'');
-  const numMatch=raw.match(/(\d+)/);
-  const count=numMatch?Number(numMatch[1]):0;
-  const grpMatch=operation==='import-open'?raw.match(/(\d+)\s+grupo/i):null;
-  const groupCount=grpMatch?Number(grpMatch[1]):0;
-  return {op:operation,count,groupCount};
-}
-
 function reportCopy(code){writeDiagnostic('lastCopyOutcome',{code,at:Date.now()});}
 
 async function execute(operation,windowId,payload) {
@@ -47,7 +38,7 @@ async function execute(operation,windowId,payload) {
     const formatted = formatExport(snapshot, {format: opts.format || 'url', dedup: Boolean(opts.dedup), sort: opts.sort || 'none', template: opts.template});
     if (!formatted.count) throw Error('Nenhuma aba exportável neste escopo.');
     await clipboard('write', formatted.text);
-    return `${formatted.count} aba(s) exportadas para o clipboard.`;
+    return {message:`${formatted.count} aba(s) exportadas para o clipboard.`,meta:{op:operation,count:formatted.count,groupCount:0}};
   }
   if (operation === 'import-open') {
     const opts = payload && typeof payload === 'object' ? payload : {};
@@ -55,11 +46,26 @@ async function execute(operation,windowId,payload) {
     if (!parsed.count) throw Error(parsed.errors[0]?.reason || 'Nenhuma URL válida para abrir.');
     await checkNavigationAccess(chrome, parsed.records);
     const result = await appendTabs(chrome.tabs, windowId, parsed.records, {tabGroups: chrome.tabGroups});
-    return `${result.count} aba(s) abertas` + (parsed.groupCount ? ` em ${parsed.groupCount} grupo(s).` : '.');
+    const message = `${result.count} aba(s) abertas` + (parsed.groupCount ? ` em ${parsed.groupCount} grupo(s).` : '.');
+    return {message,meta:{op:operation,count:result.count,groupCount:parsed.groupCount||0}};
   }
-  if (operation === 'cut-tabs') return cuts.cut(windowId);
-  if (operation === 'restore-cut') return cuts.restore(windowId,payload);
-  if (operation === 'discard-cut') return cuts.discard(payload);
+  if (operation === 'cut-tabs') {
+    const out = await cuts.cut(windowId, {structured:true});
+    return {message:out.message,meta:{op:operation,count:out.count,groupCount:0}};
+  }
+  if (operation === 'restore-cut') {
+    const out = await cuts.restore(windowId, payload, {structured:true});
+    return {message:out.message,meta:{op:operation,count:out.count,groupCount:0}};
+  }
+  if (operation === 'restore-cut-one') {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    const out = await cuts.restoreOne(windowId, opts.id, opts.index);
+    return {message:out.message,meta:{op:operation,count:out.count,groupCount:0}};
+  }
+  if (operation === 'discard-cut') {
+    const message = await cuts.discard(payload);
+    return {message,meta:{op:operation,count:0,groupCount:0}};
+  }
   if (operation === 'copy-tabs') {
     let tabs,text;
     try{tabs=await chrome.tabs.query({windowId,highlighted:true});}catch{reportCopy('selection_invalid');throw issue('selection_query');}
@@ -68,7 +74,7 @@ async function execute(operation,windowId,payload) {
     try {const ordered=[...tabs].sort((a,b)=>a.index-b.index);text=encode(ordered,await captureOrganization(chrome,ordered));} catch {reportCopy('selection_invalid');throw issue('selection_organization');}
     try {await clipboard('write',text);} catch {reportCopy('clipboard_write_failed');throw issue('clipboard_write');}
     reportCopy('copied');
-    return `${tabs.length} aba(s) copiadas`;
+    return {message:`${tabs.length} aba(s) copiadas`,meta:{op:operation,count:tabs.length,groupCount:0}};
   }
   if (operation === 'paste-tabs') {
     let text,records,result;
@@ -85,7 +91,7 @@ async function execute(operation,windowId,payload) {
       throw failure;
     }
     reportCopy('pasted');
-    return `${result.count} aba(s) abertas`;
+    return {message:`${result.count} aba(s) abertas`,meta:{op:operation,count:result.count,groupCount:0}};
   }
   throw Error('Comando desconhecido.');
 }
@@ -129,9 +135,9 @@ const runSingle = singleFlight(async (operation,windowId,payload)=>{
   badge('…',t('opBadgeBusy',null,activeLang),'#555555');
   let result;
   try {
-    const rawMessage = await execute(operation,windowId,payload);
-    const meta = extractMeta(operation,rawMessage);
-    const message = formatOperationResult(meta,activeLang) || rawMessage;
+    const executed = await execute(operation,windowId,payload);
+    const meta = executed.meta || {op:operation,count:0,groupCount:0};
+    const message = formatOperationResult(meta,activeLang) || executed.message;
     badge('OK',message,'#176b39');
     result = {ok:true,message,meta};
   } catch(e) {
@@ -200,12 +206,12 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     clipboard('read').then(text => reply({ok:true, text}), () => reply({ok:false, message:'Não foi possível ler o clipboard.'}));
     return true;
   }
-  if (!['copy-tabs','paste-tabs','cut-tabs','restore-cut','discard-cut','export-copy','import-open'].includes(msg.operation)) return;
+  if (!['copy-tabs','paste-tabs','cut-tabs','restore-cut','restore-cut-one','discard-cut','export-copy','import-open'].includes(msg.operation)) return;
   if (['discard-cut','import-open'].includes(msg.operation) && msg.confirmed !== true) {
     reply({ok:false,message:'Confirmação explícita obrigatória.'});
     return true;
   }
-  const payload = ['export-copy','import-open'].includes(msg.operation) ? msg.options : msg.confirmedId;
+  const payload = ['export-copy','import-open','restore-cut-one'].includes(msg.operation) ? msg.options : msg.confirmedId;
   run(msg.operation,msg.windowId,payload).then(reply,()=>reply({ok:false,message:'Operação falhou.'}));
   return true;
 });
