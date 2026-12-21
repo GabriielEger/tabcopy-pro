@@ -61,9 +61,9 @@ if (rootMatch && darkMatch) {
   }
 }
 
-// 2. Reflow, reduced motion, target size, footer opacity
-assert(/width:\s*min\(480px,\s*100vw\)/.test(css), 'Missing responsive width min(480px, 100vw)');
-assert(/min-width:\s*320px/.test(css), 'Missing min-width: 320px reflow floor');
+// 2. Desktop popup width (480px prevents Chromium MV3 collapse to 320px), narrow breakpoint, reduced motion, target size, footer opacity
+assert(/width:\s*480px/.test(css), 'Missing width: 480px for Chromium MV3 popup');
+assert(/min-width:\s*480px/.test(css), 'Missing min-width: 480px for Chromium MV3 popup');
 assert(/@media\s*\(max-width:\s*380px\)/.test(css), 'Missing <=380px breakpoint');
 assert(/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css), 'Missing prefers-reduced-motion guard');
 assert(/\.chip\s*\{[^}]*min-height:\s*2[4-9]px/.test(css), 'Missing >=24px target height on .chip');

@@ -54,8 +54,8 @@ test('TST-002: popup.css & popup.html enforce 320px reflow, prefers-reduced-moti
   const css = fs.readFileSync(new URL('../Extension/popup.css', import.meta.url), 'utf8');
   const html = fs.readFileSync(new URL('../Extension/popup.html', import.meta.url), 'utf8');
 
-  assert.match(css, /width:\s*min\(480px,\s*100vw\)/);
-  assert.match(css, /min-width:\s*320px/);
+  assert.match(css, /width:\s*480px/);
+  assert.match(css, /min-width:\s*480px/);
   assert.match(css, /@media\s*\(max-width:\s*380px\)/);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(css, /\.chip\s*\{[^}]*min-height:\s*2[4-9]px/);
