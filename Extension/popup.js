@@ -1,6 +1,7 @@
 import {bindingStatus} from './keyboard-bridge.js';
 import {popupOperation} from './popup-keyboard.js';
 import {resolveLang, t, tError, formatOperationResult, applyI18nToDocument} from './i18n.js';
+import {workspaceToJsonExport} from './workspaces.js';
 
 const $=id=>document.getElementById(id);
 const buttons=[...document.querySelectorAll('button[data-command]')];
@@ -116,15 +117,15 @@ document.addEventListener('keydown',event=>{
     helpToggleBtn?.focus?.();
     return;
   }
-  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key?.toLowerCase()==='z'&&pendingDiscard){
-    event.preventDefault();
-    cancelPendingDiscard(true);
-    return;
+  if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key?.toLowerCase()==='z'){
+    if(pendingWorkspaceDelete){event.preventDefault();cancelPendingWorkspaceDelete(true);return;}
+    if(pendingDiscard){event.preventDefault();cancelPendingDiscard(true);return;}
   }
   if(event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey){
     if(event.key==='1'){event.preventDefault();selectTab('transfer',true);return;}
     if(event.key==='2'){event.preventDefault();selectTab('export',true);return;}
     if(event.key==='3'){event.preventDefault();selectTab('import',true);return;}
+    if(event.key==='4'){event.preventDefault();selectTab('workspaces',true);return;}
   }
   if($('panel-transfer')?.hidden)return;
   const id=popupOperation(event,{hasSelection:!!window.getSelection()?.toString(),busy,ready:windowId!==null});
@@ -187,6 +188,7 @@ function applyLanguage(pref,refresh=true){
     void Promise.all([refreshSelection(),refreshRecovery(),refreshBindings(),refreshDiagnostics(false)]);
     if(panelExport&&!panelExport.hidden)void refreshExport();
     if(panelImport&&!panelImport.hidden)void refreshImport();
+    if(panelWorkspaces&&!panelWorkspaces.hidden)void refreshWorkspaces();
   }
 }
 
@@ -320,11 +322,12 @@ async function refreshExport(){
   }
 }
 const tabImport=$('tab-import'),panelImport=$('panel-import');
-const TAB_ORDER=[['transfer',tabTransfer],['export',tabExport],['import',tabImport]];
+const tabWorkspaces=$('tab-workspaces'),panelWorkspaces=$('panel-workspaces');
+const TAB_ORDER=[['transfer',tabTransfer],['export',tabExport],['import',tabImport],['workspaces',tabWorkspaces]].filter(([,btn])=>Boolean(btn));
 
 function selectTab(which,focusTab=false){
-  const isTransfer=which==='transfer',isExport=which==='export',isImport=which==='import';
-  const states={transfer:isTransfer,export:isExport,import:isImport};
+  const isTransfer=which==='transfer',isExport=which==='export',isImport=which==='import',isWorkspaces=which==='workspaces';
+  const states={transfer:isTransfer,export:isExport,import:isImport,workspaces:isWorkspaces};
   for(const [key,btn] of TAB_ORDER){
     if(!btn)continue;
     const sel=Boolean(states[key]);
@@ -335,8 +338,10 @@ function selectTab(which,focusTab=false){
   if(panelTransfer)panelTransfer.hidden=!isTransfer;
   if(panelExport)panelExport.hidden=!isExport;
   if(panelImport)panelImport.hidden=!isImport;
+  if(panelWorkspaces)panelWorkspaces.hidden=!isWorkspaces;
   if(isExport)void refreshExport();
   if(isImport)void refreshImport();
+  if(isWorkspaces)void refreshWorkspaces();
 }
 
 const importInput=$('import-input'),importDedup=$('import-dedup'),importSkipOpen=$('import-skip-open');
@@ -423,6 +428,7 @@ if(tabTransfer&&tabExport&&panelTransfer&&panelExport){
   tabTransfer.addEventListener('click',()=>selectTab('transfer'));
   tabExport.addEventListener('click',()=>selectTab('export'));
   tabImport?.addEventListener('click',()=>selectTab('import'));
+  tabWorkspaces?.addEventListener('click',()=>selectTab('workspaces'));
   TAB_ORDER.forEach(([,btn],idx)=>{
     btn?.addEventListener('keydown',event=>{
       if(event.key==='ArrowRight'){event.preventDefault();selectTab(TAB_ORDER[(idx+1)%TAB_ORDER.length][0],true);}
@@ -545,9 +551,125 @@ function startPendingDiscard(entry,row){
   pendingDiscard={id:entry.id,row,intervalId,timeoutId};
 }
 recoveryUndoBtn?.addEventListener('click',()=>cancelPendingDiscard(true));
+
+const wsNameInput=$('workspace-name'),wsScopeSelect=$('workspace-scope'),wsSaveBtn=$('workspace-save');
+const wsCountBadge=$('workspaces-count'),wsList=$('workspaces-list'),wsStatus=$('workspaces-status');
+const wsUndoBar=$('workspace-undo'),wsUndoMsg=$('workspace-undo-msg'),wsUndoBtn=$('workspace-undo-btn');
+let wsBusy=false,wsRevision=0,pendingWorkspaceDelete=null;
+
+function showWsStatus(message,state='idle'){
+  if(!wsStatus)return;
+  wsStatus.textContent=message;
+  wsStatus.dataset.state=state;
+}
+function cancelPendingWorkspaceDelete(announce=false){
+  if(!pendingWorkspaceDelete)return;
+  clearInterval(pendingWorkspaceDelete.intervalId);
+  clearTimeout(pendingWorkspaceDelete.timeoutId);
+  if(pendingWorkspaceDelete.row)pendingWorkspaceDelete.row.hidden=false;
+  pendingWorkspaceDelete=null;
+  if(wsUndoBar)wsUndoBar.hidden=true;
+  if(announce)showWsStatus(tr('wsDeleteCanceled'),'success');
+}
+function startPendingWorkspaceDelete(ws,row){
+  if(pendingWorkspaceDelete)cancelPendingWorkspaceDelete(false);
+  const totalMs=getUndoDurationMs();
+  let left=Math.max(1,Math.ceil(totalMs/1000));
+  if(row)row.hidden=true;
+  if(wsUndoMsg)wsUndoMsg.textContent=tr('wsPendingDelete',{s:left});
+  if(wsUndoBar)wsUndoBar.hidden=false;
+  wsUndoBtn?.focus?.();
+  const intervalId=totalMs>=1000?setInterval(()=>{
+    left=Math.max(0,left-1);
+    if(wsUndoMsg&&left>0)wsUndoMsg.textContent=tr('wsPendingDelete',{s:left});
+  },1000):null;
+  const timeoutId=setTimeout(async()=>{
+    clearInterval(intervalId);
+    const id=ws.id;
+    pendingWorkspaceDelete=null;
+    if(wsUndoBar)wsUndoBar.hidden=true;
+    try{
+      const res=await chrome.runtime.sendMessage({target:'worker',operation:'workspace-delete',windowId,confirmedId:id,confirmed:true});
+      showWsStatus(localizeWorkerResult(res,tr('wsDeletedOp')),res?.ok?'success':'error');
+    }catch{showWsStatus(tr('statusUnconfirmedCheck'),'error');}
+    finally{void refreshWorkspaces();}
+  },totalMs);
+  pendingWorkspaceDelete={id:ws.id,row,intervalId,timeoutId};
+}
+wsUndoBtn?.addEventListener('click',()=>cancelPendingWorkspaceDelete(true));
+
+function downloadWorkspaceJson(ws){
+  try{
+    const json=workspaceToJsonExport(ws);
+    const slug=String(ws.name||'workspace').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'workspace';
+    const filename=`tabcopy-workspace-${slug}.json`;
+    const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=filename;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    showWsStatus(tr('wsExportedJson',{file:filename}),'success');
+  }catch{showWsStatus(tr('exportErrFile'),'error');}
+}
+
+async function refreshWorkspaces(){
+  if(!wsList)return;
+  const rev=++wsRevision;
+  try{
+    const res=await chrome.runtime.sendMessage({target:'worker',operation:'workspace-list'});
+    if(rev!==wsRevision)return;
+    const list=Array.isArray(res?.workspaces)?res.workspaces:[];
+    const limit=res?.limit||30;
+    if(wsCountBadge)wsCountBadge.textContent=`${list.length}/${limit}`;
+    wsList.replaceChildren();
+    if(!list.length){wsList.textContent=tr('wsEmpty');return;}
+    for(const ws of list){
+      const row=document.createElement('div');row.className='ws-row';
+      if(pendingWorkspaceDelete?.id===ws.id){row.hidden=true;pendingWorkspaceDelete.row=row;}
+      const head=document.createElement('div');head.className='ws-row-head';
+      const title=document.createElement('span');title.className='ws-row-title';title.textContent=ws.name;
+      head.append(title);
+      const meta=document.createElement('div');meta.className='ws-row-meta';
+      const parts=[tr(ws.tabCount===1?'tabOne':'tabMany',{n:ws.tabCount||0})];
+      if(ws.groupCount>0)parts.push(tr(ws.groupCount===1?'groupOne':'groupMany',{n:ws.groupCount}));
+      if(ws.pinnedCount>0)parts.push(tr('wsPinnedCount',{n:ws.pinnedCount}));
+      parts.push(new Date(ws.savedAt).toLocaleString());
+      meta.textContent=parts.join(' · ');
+      const actions=document.createElement('div');actions.className='ws-row-actions';
+      const restoreBtn=document.createElement('button');restoreBtn.type='button';restoreBtn.textContent=tr('wsRestoreBtn');
+      restoreBtn.addEventListener('click',async()=>{
+        if(wsBusy||windowId===null)return;
+        wsBusy=true;showWsStatus(tr('wsRestoring'),'busy');
+        try{
+          const r=await chrome.runtime.sendMessage({target:'worker',operation:'workspace-restore',windowId,confirmedId:ws.id,confirmed:false});
+          showWsStatus(localizeWorkerResult(r,tr('statusUnconfirmed')),r?.ok?'success':'error');
+        }catch{showWsStatus(tr('statusUnconfirmedCheck'),'error');}
+        finally{wsBusy=false;}
+      });
+      const jsonBtn=document.createElement('button');jsonBtn.type='button';jsonBtn.textContent=tr('wsExportJsonBtn');
+      jsonBtn.addEventListener('click',()=>downloadWorkspaceJson(ws));
+      const delBtn=document.createElement('button');delBtn.type='button';delBtn.textContent=tr('wsDeleteBtn');
+      delBtn.addEventListener('click',()=>{if(!wsBusy)startPendingWorkspaceDelete(ws,row);});
+      actions.append(restoreBtn,jsonBtn,delBtn);
+      row.append(head,meta,actions);
+      wsList.append(row);
+    }
+  }catch{if(rev===wsRevision)wsList.textContent=tr('recoveryUnavailable');}
+}
+wsSaveBtn?.addEventListener('click',async()=>{
+  if(wsBusy||windowId===null)return;
+  wsBusy=true;wsSaveBtn.disabled=true;showWsStatus(tr('wsSaving'),'busy');
+  try{
+    const res=await chrome.runtime.sendMessage({target:'worker',operation:'workspace-save',windowId,options:{name:wsNameInput?.value||'',scope:wsScopeSelect?.value||'window'}});
+    if(res?.ok&&wsNameInput)wsNameInput.value='';
+    showWsStatus(localizeWorkerResult(res,tr('statusUnconfirmed')),res?.ok?'success':'error');
+  }catch{showWsStatus(tr('statusUnconfirmedCheck'),'error');}
+  finally{wsBusy=false;wsSaveBtn.disabled=false;void refreshWorkspaces();}
+});
 if(typeof window.addEventListener==='function'){
-  window.addEventListener('pagehide',()=>cancelPendingDiscard(false));
-  window.addEventListener('beforeunload',()=>cancelPendingDiscard(false));
+  window.addEventListener('pagehide',()=>{cancelPendingDiscard(false);cancelPendingWorkspaceDelete(false);});
+  window.addEventListener('beforeunload',()=>{cancelPendingDiscard(false);cancelPendingWorkspaceDelete(false);});
 }
 
 async function refreshRecovery(){
@@ -619,6 +741,7 @@ async function refreshBindings(){
 }
 chrome.storage.onChanged.addListener((changes,area)=>{
   if(area==='local'&&changes.cutRecoveryV1)void refreshRecovery();
+  if(area==='local'&&changes.workspacesV1&&panelWorkspaces&&!panelWorkspaces.hidden)void refreshWorkspaces();
   if(area==='session'&&(changes.lastCommand||changes.lastCopyOutcome))void refreshDiagnostics();
 });
 chrome.tabs.onHighlighted?.addListener(info=>{if(info.windowId===windowId){void refreshSelection();if(!panelExport?.hidden)void refreshExport();}});

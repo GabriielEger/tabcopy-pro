@@ -10,12 +10,14 @@ import {singleFlight} from './single-flight.js';
 import {captureExportSnapshot} from './export-snapshot.js';
 import {formatExport} from './export-formats.js';
 import {parseImportText} from './import-parser.js';
+import {createWorkspacesStore,MAX_WORKSPACES} from './workspaces.js';
 import {t,tError,formatOperationResult,resolveLang} from './i18n.js';
 
 const clipboard=createClipboard();
 const writeDiagnostic=diagnosticWriter(values=>chrome.storage.session.set(values));
 const workerStarted=performance.now();
 const cuts=instantCuts(chrome,clipboard);
+const workspaces=createWorkspacesStore(chrome);
 
 let activeLang=resolveLang('auto');
 void chrome.storage?.local?.get?.('proPrefsV1')?.then?.(res=>{
@@ -38,7 +40,7 @@ async function filterOpenUrls(windowId, parsed, skipOpen) {
   const openUrls = new Set(openTabs.map(tab => String(tab.pendingUrl || tab.url || '').trim()).filter(Boolean));
   const records = parsed.records.filter(r => !openUrls.has(String(r.url || '').trim()));
   const skippedOpen = parsed.records.length - records.length;
-  const groupCount = new Set(records.map(r => r.group?.key).filter(Boolean)).size;
+  const groupCount = new Set(records.map(r => r.group?.key).filter(k => k !== undefined && k !== null)).size;
   return { records, skippedOpen, groupCount };
 }
 
@@ -79,6 +81,19 @@ async function execute(operation,windowId,payload) {
   if (operation === 'discard-cut') {
     const message = await cuts.discard(payload);
     return {message,meta:{op:operation,count:0,groupCount:0}};
+  }
+  if (operation === 'workspace-save') {
+    const opts = payload && typeof payload === 'object' ? payload : {};
+    const saved = await workspaces.save(windowId, {name: opts.name || '', scope: opts.scope || 'window'});
+    return {message:`Workspace salvo (${saved.count} aba(s)).`,meta:{op:operation,count:saved.count,groupCount:saved.groupCount||0},workspace:saved.workspace};
+  }
+  if (operation === 'workspace-restore') {
+    const restored = await workspaces.restore(windowId, payload);
+    return {message:`Workspace restaurado (${restored.count} aba(s)).`,meta:{op:operation,count:restored.count,groupCount:restored.groupCount||0}};
+  }
+  if (operation === 'workspace-delete') {
+    await workspaces.remove(payload);
+    return {message:'Workspace excluído.',meta:{op:operation,count:0,groupCount:0}};
   }
   if (operation === 'copy-tabs') {
     let tabs,text;
@@ -245,12 +260,16 @@ chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
     clipboard('read').then(text => reply({ok:true, text}), () => reply({ok:false, message:'Não foi possível ler o clipboard.'}));
     return true;
   }
-  if (!['copy-tabs','paste-tabs','cut-tabs','restore-cut','restore-cut-one','discard-cut','export-copy','import-open'].includes(msg.operation)) return;
-  if (['discard-cut','import-open'].includes(msg.operation) && msg.confirmed !== true) {
+  if (msg.operation === 'workspace-list') {
+    workspaces.list().then(list => reply({ok:true, workspaces:list, limit:MAX_WORKSPACES}), () => reply({ok:false, workspaces:[], limit:MAX_WORKSPACES}));
+    return true;
+  }
+  if (!['copy-tabs','paste-tabs','cut-tabs','restore-cut','restore-cut-one','discard-cut','export-copy','import-open','workspace-save','workspace-restore','workspace-delete'].includes(msg.operation)) return;
+  if (['discard-cut','import-open','workspace-delete'].includes(msg.operation) && msg.confirmed !== true) {
     reply({ok:false,message:'Confirmação explícita obrigatória.'});
     return true;
   }
-  const payload = ['export-copy','import-open','restore-cut-one'].includes(msg.operation) ? msg.options : msg.confirmedId;
+  const payload = ['export-copy','import-open','restore-cut-one','workspace-save'].includes(msg.operation) ? msg.options : msg.confirmedId;
   run(msg.operation,msg.windowId,payload).then(reply,()=>reply({ok:false,message:'Operação falhou.'}));
   return true;
 });

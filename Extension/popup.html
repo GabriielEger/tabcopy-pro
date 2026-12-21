@@ -66,6 +66,12 @@
       </svg>
       <span data-i18n="tabImport">Open URLs</span>
     </button>
+    <button id="tab-workspaces" class="tab-btn" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="panel-workspaces">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span data-i18n="tabWorkspaces">Workspaces</span>
+    </button>
   </nav>
 
   <main>
@@ -293,6 +299,32 @@
 
         <button id="import-open" class="btn-primary btn-full btn-icon" type="button" disabled>Open 0 tabs</button>
         <p id="import-status" class="status" role="status" data-state="idle" data-i18n="importIdle">Paste your links above — existing tabs will not be closed.</p>
+      </section>
+    </div>
+
+    <div id="panel-workspaces" role="tabpanel" aria-labelledby="tab-workspaces" class="panel" hidden>
+      <section class="actions export-box" aria-label="Workspaces">
+        <div class="section-title">
+          <h2 data-i18n="wsTitle">Local workspaces</h2>
+          <span id="workspaces-count" class="selection" aria-live="polite">0/30</span>
+        </div>
+
+        <div class="ws-create-bar">
+          <input id="workspace-name" type="text" maxlength="80" data-i18n-placeholder="wsNamePlaceholder" data-i18n-aria="wsNamePlaceholder" placeholder="Workspace name (e.g. Sprint Q1)" aria-label="Workspace name">
+          <select id="workspace-scope" data-i18n-aria="exportScope" aria-label="Scope">
+            <option value="window" data-i18n="scopeWindow">Current window</option>
+            <option value="selected" data-i18n="scopeSelected">Selected</option>
+          </select>
+          <button id="workspace-save" class="btn-primary" type="button" data-i18n="wsSaveBtn">Save</button>
+        </div>
+
+        <div id="workspace-undo" class="undo-toast" role="alert" hidden>
+          <span id="workspace-undo-msg"></span>
+          <button id="workspace-undo-btn" class="btn-inline" type="button" data-i18n="recoveryUndoBtn">Undo (Ctrl+Z)</button>
+        </div>
+
+        <div id="workspaces-list" class="ws-list"></div>
+        <p id="workspaces-status" class="status" role="status" data-state="idle" data-i18n="wsIdle">Save named tab sets locally with groups &amp; pins (up to 30).</p>
       </section>
     </div>
 

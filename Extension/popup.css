@@ -228,7 +228,7 @@ h1 {
 /* Segmented Control Navigation */
 .tabs-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   margin: 0 16px 12px;
   padding: 4px;
@@ -241,11 +241,11 @@ h1 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
   min-height: 32px;
-  padding: 7px 8px;
-  font-size: 12.5px;
+  padding: 7px 5px;
+  font-size: 12px;
   font-weight: 650;
   border-radius: 9px;
   color: var(--muted);
@@ -791,6 +791,23 @@ textarea.preview {
   overflow-wrap: anywhere;
 }
 
+.ws-create-bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+.ws-create-bar select { width: auto; max-width: 128px; }
+.ws-create-bar button { white-space: nowrap; padding: 8px 12px; }
+.ws-list { display: grid; gap: 8px; max-height: 240px; overflow: auto; overflow-wrap: anywhere; }
+.ws-row { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; display: grid; gap: 6px; background: var(--bg); }
+.ws-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.ws-row-title { font-weight: 700; font-size: 12.5px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.ws-row-meta { font-size: 11px; color: var(--muted); }
+.ws-row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-row-actions button { min-height: 28px; padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+.ws-row-actions button:first-child { color: var(--soft-ink); font-weight: 650; }
+
 footer {
   padding: 2px 4px 0;
   text-align: center;
@@ -798,10 +815,11 @@ footer {
 
 @media (max-width: 380px) {
   .header { padding: 12px 12px 8px; gap: 8px; flex-wrap: wrap; }
-  .tabs-nav { margin: 0 12px 10px; }
+  .tabs-nav { margin: 0 12px 10px; grid-template-columns: repeat(2, 1fr); }
   .tab-btn { padding: 6px 5px; font-size: 11.5px; gap: 4px; }
   main { padding: 0 12px 12px; }
-  .action-grid, .field-grid.two-col, .export-actions, .recovery-actions { grid-template-columns: 1fr; }
+  .action-grid, .field-grid.two-col, .export-actions, .recovery-actions, .ws-create-bar { grid-template-columns: 1fr; }
+  .ws-create-bar select { width: 100%; max-width: none; }
   .lang-select { max-width: 104px; }
 }
 
