@@ -18,6 +18,7 @@ Canonical map of project documentation, governance files, systemic audit artifac
 
 ## Systemic UI/UX & Reliability Audit (`docs/audit/`)
 
+- [docs/audit/README.md](./audit/README.md) — Quick-start index and live implementation tracker for the audit.
 - [docs/audit/CHECKPOINT.md](./audit/CHECKPOINT.md) — Audit executive checkpoint and gate status (`G0`–`G4` approved).
 - [docs/audit/01-AUDIT-FOUNDATION.md](./audit/01-AUDIT-FOUNDATION.md) — Layer 1: Scope, tasks (`TSK-001..007`), inventories (`SFC-`, `CMP-`, `SCN-`), 7 A11y probes, Gate `G0`.
 - [docs/audit/02-DIAGNOSIS-AND-CONCEPT.md](./audit/02-DIAGNOSIS-AND-CONCEPT.md) — Layer 2: Empirical evidence (`EVD-001..010`), defects (`FND-001..010`), opportunities (`OPP-001..006`), decisions (`DEC-001..003`), Gates `G1–G2`.
