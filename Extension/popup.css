@@ -101,7 +101,6 @@ html, body {
   width: 480px;
   min-width: 480px;
   max-width: 480px;
-  overflow-x: hidden;
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;

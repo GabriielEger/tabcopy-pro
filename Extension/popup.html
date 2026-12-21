@@ -133,11 +133,6 @@
           <kbd>Ctrl+V</kbd>
         </button>
 
-        <div class="peek-bar">
-          <span id="clipboard-peek-text" class="peek-text" aria-live="polite" data-i18n="peekIdle">Clipboard not checked</span>
-          <button id="clipboard-peek-btn" class="btn-inline" type="button" data-i18n="peekBtn">Check</button>
-        </div>
-
         <div id="file-access" class="file-access" hidden>
           <span data-i18n="fileAccessMsg">To move local files, allow access to file URLs in this profile.</span>
           <button id="file-settings" type="button" data-i18n="fileSettingsBtn">Open details</button>
@@ -182,6 +177,10 @@
           </button>
         </div>
         <div id="help-panel" class="help-panel" hidden>
+          <div class="peek-bar">
+            <span id="clipboard-peek-text" class="peek-text" aria-live="polite" data-i18n="peekIdle">Clipboard not checked</span>
+            <button id="clipboard-peek-btn" class="btn-inline" type="button" data-i18n="peekBtn">Check</button>
+          </div>
           <p id="shortcuts" data-i18n="shortcutsChecking">Checking shortcuts…</p>
           <p id="diagnostic"></p>
           <p id="copy-outcome"></p>
