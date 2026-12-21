@@ -7,6 +7,7 @@
 
 | Version | Date | Release Theme | Key Highlights |
 | :--- | :---: | :--- | :--- |
+| **[1.2.0](#120---2026-12-21)** | 2026-12-21 | ? WCAG 2.2 AA, Workspaces & UX Gold | Local Workspaces (`Alt+4`), Undo-First recovery, on-demand Clipboard Peek, Export filter, Skip-open URLs, CI A11y gate, sanitized diagnostic & 201 keys ? 10 locales |
 | **[1.1.4](#114---2026-12-18)** | 2026-12-18 | 🌍 100% 10-Language Extension + Companion & Hardcore Stress | Full 10-language Windows Companion tray/dialog i18n, localized Extension operations/errors, loading-tab SSO redirect resilience, 250 ms offscreen recovery & 203-test hardcore stress suite |
 | **[1.1.3](#113---2026-12-18)** | 2026-12-18 | ⚡ Instant Cut on Loading Tabs & Release Sync | Zero-wait `Ctrl+X` on loading tabs (`pendingUrl`), redesigned Changelog & automated GitHub Release sync |
 | **[1.1.2](#112---2026-12-18)** | 2026-12-18 | ⚡ Speed-of-Light Engine | Warm UIA reuse, rapid multi-click worker survival, 5 ms clipboard poll, 10×–20× parallel IPC |
@@ -24,6 +25,9 @@
 | **[0.9.9](#099---2026-12-18)** | 2026-12-18 | 🔒 Stability Hardening | Offscreen timeout guards, headless AHK v2 `#Warn` fix, IPC epoch validation |
 
 ## [Unreleased]
+
+## [1.2.0] - 2026-12-21
+> **Gold-Standard UX, WCAG 2.2 AA, Local Workspaces & CI A11y Gate** ? Completes the full v5.0 GOLD systemic audit roadmap (`PKG-001`..`PKG-006`) with zero network requests and zero telemetry.
 
 ### Added
 - **CI A11y/i18n Gate & Store Checklist (`PKG-005`)**: Added zero-dependency `Tools/Audit-A11y.mjs` (`npm run audit:a11y`) wired into `.github/workflows/ci.yml` enforcing WCAG 2.2 AA contrast, `320px` reflow, ARIA wiring, and 10-language parity, plus `docs/STORE-SUBMISSIONS.md`.

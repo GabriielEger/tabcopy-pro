@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TabCopy PRO",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "minimum_chrome_version": "116",
   "description": "Copy, cut, paste, and export browser tabs at full speed — preserving groups, colors, and pinned tabs with local FIFO recovery.",
   "permissions": [

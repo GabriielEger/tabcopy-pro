@@ -1,7 +1,7 @@
 ﻿;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Companion
 ;@Ahk2Exe-SetCompanyName TabCopy PRO
-;@Ahk2Exe-SetVersion 1.1.4.0
+;@Ahk2Exe-SetVersion 1.2.0.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Force
@@ -46,7 +46,7 @@ SourceClipboardSeq := -1
 try {
     SelfTest()
 } catch Error as e {
-    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.1.4", "Iconx")
+    MsgBox("Autoteste TabCopy falhou: " e.Message "`nLinha: " e.Line, "TabCopy 1.2.0", "Iconx")
     ExitApp(1)
 }
 if A_Args.Length = 1 && A_Args[1] = "--self-test"
@@ -56,7 +56,7 @@ try {
     InitConfig()
     CompanionInitLang()
     if OtherTabCopyRunning() {
-        MsgBox(CT("otherInstance"), "TabCopy 1.1.4", "Icon!")
+        MsgBox(CT("otherInstance"), "TabCopy 1.2.0", "Icon!")
         ExitApp(2)
     }
     CopyLetter := ReadLetter("Copy", "K")
@@ -79,16 +79,16 @@ try {
     UpdateIconTip()
     Ready := true
     if !BridgeConfigValid
-        MsgBox(CT("badConfig"), "TabCopy 1.1.4", "Icon!")
+        MsgBox(CT("badConfig"), "TabCopy 1.2.0", "Icon!")
 } catch Error as e {
     Ready := false
     Enabled := false
-    MsgBox("TabCopy startup failed: " e.Message "`nLine: " e.Line, "TabCopy 1.1.4", "Iconx")
+    MsgBox("TabCopy startup failed: " e.Message "`nLine: " e.Line, "TabCopy 1.2.0", "Iconx")
     ExitApp(1)
 }
 ; Notification is optional and must not prevent startup.
 if Enabled
-    try TrayTip(CT("startupReady"), "TabCopy 1.1.4")
+    try TrayTip(CT("startupReady"), "TabCopy 1.2.0")
 
 IsSupportedBrowserWindow(hwnd) {
     if !hwnd
@@ -212,7 +212,7 @@ PhysicalClientGeometry(hwnd) {
 #Include %A_ScriptDir%\ProofSupervisor.ahk
 UpdateIconTip() {
     global Enabled, BridgeConfigValid
-    A_IconTip := !BridgeConfigValid ? "TabCopy 1.1.4 — " CT("tipInvalid") : Enabled ? "TabCopy 1.1.4 — " CT("tipActive") : "TabCopy 1.1.4 — " CT("tipDisabled")
+    A_IconTip := !BridgeConfigValid ? "TabCopy 1.2.0 — " CT("tipInvalid") : Enabled ? "TabCopy 1.2.0 — " CT("tipActive") : "TabCopy 1.2.0 — " CT("tipDisabled")
 }
 RebuildTrayMenu() {
     global CompanionLangPref
@@ -1078,7 +1078,7 @@ ShowDiagnostic(*) {
         recent .= entry "`n"
     c := Context()
     contextText := c ? "Browser OK; X/Y DIP: " Round(c.x) "/" Round(c.y) " | DPI: " c.dpi " | calibrated: " YesNoText(Regions.Has(c.key)) " | intent: " YesNoText(TabIntent()) : "Cursor outside active browser window."
-    MsgBox("AHK " A_AhkVersion " | TabCopy PRO 1.1.4 (" CompanionLang ")`nActive: " YesNoText(Enabled) " | Intent: " YesNoText(IntentActive()) " | Regions: " Regions.Count "`nProofs: " ProofStarts " (warm: " ProofWarmHits ") | timeouts: " ProofTimeouts " | failures: " ProofFailures "`nConfig: " (BridgeConfigValid ? CT("valid") : CT("invalidDisabled")) "`nShortcuts: Copy Ctrl+Shift+" CopyLetter " | Paste Ctrl+Shift+" PasteLetter " | Cut Ctrl+Shift+" CutLetter "`n" contextText "`nDetection: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`n`nRecent:`n" recent, CT("diagTitle"))
+    MsgBox("AHK " A_AhkVersion " | TabCopy PRO 1.2.0 (" CompanionLang ")`nActive: " YesNoText(Enabled) " | Intent: " YesNoText(IntentActive()) " | Regions: " Regions.Count "`nProofs: " ProofStarts " (warm: " ProofWarmHits ") | timeouts: " ProofTimeouts " | failures: " ProofFailures "`nConfig: " (BridgeConfigValid ? CT("valid") : CT("invalidDisabled")) "`nShortcuts: Copy Ctrl+Shift+" CopyLetter " | Paste Ctrl+Shift+" PasteLetter " | Cut Ctrl+Shift+" CutLetter "`n" contextText "`nDetection: " LastDetection "`nC: " OperationLog["c"] "`nV: " OperationLog["v"] "`nX: " OperationLog["x"] "`n`nRecent:`n" recent, CT("diagTitle"))
 }
 ShowHelp(*) {
     MsgBox(CT("helpBody"), "TabCopy PRO Companion")

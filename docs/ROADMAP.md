@@ -2,13 +2,13 @@
 
 Canonical, dependency-ordered roadmap derived from the systemic UI/UX, accessibility, and reliability audit ([docs/audit/CHECKPOINT.md](./audit/CHECKPOINT.md)).
 
-## Current Baseline (`v1.1.4`)
+## Current Baseline (`v1.2.0`)
 
 - Universal MV3 WebExtension supporting 10 browsers (Chrome, Edge, Brave, Opera, Vivaldi, Chromium, Firefox, LibreWolf, Zen, Waterfox).
 - Standalone Windows Companion (`TabCopy.exe` + `ProofWorker.exe`, Windows Startup name **TabCopy PRO Companion**) with isolated UIA worker, horizontal/vertical tab-bar support, and zero `nativeMessaging`.
 - 100% 10-language localization across both Extension (`160` keys × `10` locales, 0 missing) and Windows Companion.
 - Cross-profile loading-tab `Ctrl+X` with mid-cut SSO/HTTP redirect resilience and `250 ms` orphan offscreen recovery.
-- `203` automated tests passing on Windows and Linux (`ubuntu-latest`), automated GitHub Actions CI/Release packaging, provenance attestation, and SHA-256 verification.
+- `217` automated tests passing on Windows and Linux (`ubuntu-latest`), automated GitHub Actions CI/Release packaging, provenance attestation, and SHA-256 verification.
 
 ## Definitive Execution Roadmap (`PKG-001` .. `PKG-006`)
 

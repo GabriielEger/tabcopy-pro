@@ -2,7 +2,7 @@
 # Replace the placeholder fields below with values from the published
 # GitHub Release and SHA256SUMS file before submitting to winget-pkgs.
 PackageIdentifier: GabriielEger.TabCopyPRO
-PackageVersion: 1.1.4
+PackageVersion: 1.2.0
 PackageLocale: en-US
 Publisher: GabriielEger
 PackageName: TabCopy PRO

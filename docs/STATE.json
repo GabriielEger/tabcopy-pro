@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": "tabcopy-pro",
   "profile": "full-release",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "last_released_tag": "v1.1.4",
   "runtime_platform": "cross-platform",
   "active_gates": [

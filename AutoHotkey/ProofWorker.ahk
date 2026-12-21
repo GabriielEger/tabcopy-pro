@@ -1,7 +1,7 @@
 ;@Ahk2Exe-SetProductName TabCopy PRO
 ;@Ahk2Exe-SetDescription TabCopy PRO Companion Worker
 ;@Ahk2Exe-SetCompanyName TabCopy PRO
-;@Ahk2Exe-SetVersion 1.1.4.0
+;@Ahk2Exe-SetVersion 1.2.0.0
 ;@Ahk2Exe-SetMainIcon TabCopy.ico
 #Requires AutoHotkey v2.0
 #SingleInstance Off

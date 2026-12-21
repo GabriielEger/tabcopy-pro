@@ -95,7 +95,7 @@ $('copy-diagnostic')?.addEventListener('click',async()=>{
     ]);
     const manifest=chrome.runtime?.getManifest?.();
     const summary=buildSanitizedDiagnosticSummary({
-      version:manifest?.version||'1.1.4',
+      version:manifest?.version||'1.2.0',
       browser:isFirefox?'firefox-gecko':'chromium',
       platform:globalThis.navigator?.platform||globalThis.navigator?.userAgent||'unknown',
       lang:currentLang,
